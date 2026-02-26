@@ -9,8 +9,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { UserPlus, Shield, MoreHorizontal } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function UsersManagementPage() {
+  const { toast } = useToast();
+
+  const handleAddUser = () => {
+    toast({
+      title: "Add User",
+      description: "User creation module is not available in the demo.",
+    });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -19,7 +29,7 @@ export default function UsersManagementPage() {
             <h1 className="text-3xl font-bold tracking-tight font-headline">User Management</h1>
             <p className="text-muted-foreground">Administer platform users and permissions.</p>
           </div>
-          <Button><UserPlus className="mr-2 h-4 w-4" /> Add User</Button>
+          <Button onClick={handleAddUser}><UserPlus className="mr-2 h-4 w-4" /> Add User</Button>
         </div>
 
         <Card className="border-none shadow-sm">
@@ -46,7 +56,7 @@ export default function UsersManagementPage() {
                     </TableCell>
                     <TableCell><Badge className="bg-green-100 text-green-700 border-none">Active</Badge></TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="icon"><MoreHorizontal className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => toast({ title: "User Settings", description: `Managing ${user.name}...` })}><MoreHorizontal className="h-4 w-4" /></Button>
                     </TableCell>
                   </TableRow>
                 ))}

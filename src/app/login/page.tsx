@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon, Info } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, Info, ArrowRight } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -19,26 +19,29 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleLogin = (e?: React.FormEvent, customUser?: string) => {
+    if (e) e.preventDefault();
     setIsLoading(true);
 
+    const loginUsername = customUser || username.trim();
+    const loginPassword = customUser ? 'password' : password;
+
     // Mock authentication logic
-    const user = mockUsers.find(u => u.username === username);
+    const user = mockUsers.find(u => u.username === loginUsername);
     
     setTimeout(() => {
-      if (user && password === 'password') {
+      if (user && loginPassword === 'password') {
         localStorage.setItem('user', JSON.stringify(user));
         toast({
           title: "Login Successful",
-          description: `Welcome back, ${user.name}!`,
+          description: `Welcome back, ${user.name}! Accessing ${user.role} dashboard.`,
         });
         router.push(`/dashboard`);
       } else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: "Invalid username or password.",
+          description: "Invalid username or password. Use 'password' for all demo accounts.",
         });
         setIsLoading(false);
       }
@@ -60,8 +63,8 @@ export default function LoginPage() {
 
         <Card className="border-none shadow-xl">
           <CardHeader>
-            <CardTitle className="text-xl">Welcome Back</CardTitle>
-            <CardDescription>Enter your credentials to access your dashboard</CardDescription>
+            <CardTitle className="text-xl">Sign In</CardTitle>
+            <CardDescription>Enter your credentials or use quick login below</CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4">
@@ -82,7 +85,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
                   <Label htmlFor="password">Password</Label>
-                  <Button variant="link" size="sm" className="px-0 h-auto font-normal text-xs text-primary">
+                  <Button variant="link" size="sm" className="px-0 h-auto font-normal text-xs text-primary" type="button">
                     Forgot password?
                   </Button>
                 </div>
@@ -100,15 +103,31 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              <div className="pt-2 space-y-2">
+                <Label className="text-xs text-muted-foreground">Quick Login (Testing Only)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {mockUsers.map((u) => (
+                    <Button 
+                      key={u.id}
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[10px] h-8 justify-start font-mono"
+                      onClick={() => handleLogin(undefined, u.username)}
+                      disabled={isLoading}
+                    >
+                      <ArrowRight className="mr-1 h-3 w-3" />
+                      {u.username}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
               <Alert variant="default" className="bg-primary/5 border-primary/20">
                 <Info className="h-4 w-4 text-primary" />
-                <AlertTitle className="text-xs font-bold text-primary">Demo Credentials (Password: password)</AlertTitle>
-                <AlertDescription className="text-[10px] text-muted-foreground space-y-1">
-                  <div>• Student: <code className="font-bold">john_doe</code></div>
-                  <div>• Office Staff: <code className="font-bold">office_jane</code></div>
-                  <div>• Hostel Admin: <code className="font-bold">hostel_mgr</code></div>
-                  <div>• Transport Admin: <code className="font-bold">transport_mgr</code></div>
-                  <div>• Super Admin: <code className="font-bold">super_admin</code></div>
+                <AlertTitle className="text-xs font-bold text-primary">Demo Password: password</AlertTitle>
+                <AlertDescription className="text-[10px] text-muted-foreground">
+                  The password for all demo accounts is <span className="font-bold">password</span>.
                 </AlertDescription>
               </Alert>
             </CardContent>

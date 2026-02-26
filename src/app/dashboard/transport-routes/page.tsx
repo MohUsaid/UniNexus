@@ -8,8 +8,25 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Bus, MapPin, Plus } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TransportRoutesPage() {
+  const { toast } = useToast();
+
+  const handleCreateRoute = () => {
+    toast({
+      title: "Create Route",
+      description: "Opening route creation form...",
+    });
+  };
+
+  const handleManage = (route: string) => {
+    toast({
+      title: "Manage Route",
+      description: `Viewing details for ${route}.`,
+    });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -18,7 +35,7 @@ export default function TransportRoutesPage() {
             <h1 className="text-3xl font-bold tracking-tight font-headline">Transport Routes</h1>
             <p className="text-muted-foreground">Manage fleet and route schedules.</p>
           </div>
-          <Button><Plus className="mr-2 h-4 w-4" /> Create Route</Button>
+          <Button onClick={handleCreateRoute}><Plus className="mr-2 h-4 w-4" /> Create Route</Button>
         </div>
 
         <Card className="border-none shadow-sm">
@@ -42,7 +59,7 @@ export default function TransportRoutesPage() {
                   <TableCell>48/50</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700">Active</Badge></TableCell>
                   <TableCell className="text-right pr-6">
-                    <Button variant="ghost" size="sm">Manage</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleManage('Route 1')}>Manage</Button>
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -53,7 +70,7 @@ export default function TransportRoutesPage() {
                   <TableCell>30/50</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700">Active</Badge></TableCell>
                   <TableCell className="text-right pr-6">
-                    <Button variant="ghost" size="sm">Manage</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleManage('Route 2')}>Manage</Button>
                   </TableCell>
                 </TableRow>
               </TableBody>

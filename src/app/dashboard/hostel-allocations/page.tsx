@@ -9,8 +9,25 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Home as HomeIcon, UserPlus, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { useToast } from '@/hooks/use-toast';
 
 export default function HostelAllocationsPage() {
+  const { toast } = useToast();
+
+  const handleNewAllocation = () => {
+    toast({
+      title: "New Allocation",
+      description: "Opening allocation wizard...",
+    });
+  };
+
+  const handleEdit = (room: string) => {
+    toast({
+      title: "Edit Room",
+      description: `Editing details for room ${room}.`,
+    });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -19,7 +36,7 @@ export default function HostelAllocationsPage() {
             <h1 className="text-3xl font-bold tracking-tight font-headline">Room Allocations</h1>
             <p className="text-muted-foreground">Manage student hostel room assignments.</p>
           </div>
-          <Button><UserPlus className="mr-2 h-4 w-4" /> New Allocation</Button>
+          <Button onClick={handleNewAllocation}><UserPlus className="mr-2 h-4 w-4" /> New Allocation</Button>
         </div>
 
         <div className="relative">
@@ -46,7 +63,7 @@ export default function HostelAllocationsPage() {
                   <TableCell>John Doe</TableCell>
                   <TableCell><Badge>Occupied</Badge></TableCell>
                   <TableCell className="text-right pr-6">
-                    <Button variant="ghost" size="sm">Edit</Button>
+                    <Button variant="ghost" size="sm" onClick={() => handleEdit('B-201')}>Edit</Button>
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -55,7 +72,7 @@ export default function HostelAllocationsPage() {
                   <TableCell>-</TableCell>
                   <TableCell><Badge variant="secondary">Vacant</Badge></TableCell>
                   <TableCell className="text-right pr-6">
-                    <Button variant="outline" size="sm">Allocate</Button>
+                    <Button variant="outline" size="sm" onClick={() => toast({ title: "Allocating", description: "Selecting student for B-202..." })}>Allocate</Button>
                   </TableCell>
                 </TableRow>
               </TableBody>

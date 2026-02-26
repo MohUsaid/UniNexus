@@ -1,3 +1,6 @@
+import { redirect } from 'next/navigation';
+
 export default function Home() {
-  return <></>;
+  // In a real app, check server session here
+  redirect('/login');
 }

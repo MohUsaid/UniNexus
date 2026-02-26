@@ -1,0 +1,354 @@
+"use client"
+
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { DashboardLayout } from '@/components/layout/dashboard-layout';
+import { FloatingChatbot } from '@/components/chatbot/floating-chatbot';
+import { User, Role } from '@/lib/types';
+import { 
+  Users, 
+  CheckCircle2, 
+  AlertCircle, 
+  CreditCard, 
+  Home as HomeIcon, 
+  Bus, 
+  Clock, 
+  Plus, 
+  FileText,
+  TrendingUp
+} from 'lucide-react';
+import { StatCard } from '@/components/dashboard/stat-card';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+
+export default function DashboardPage() {
+  const [user, setUser] = React.useState<User | null>(null);
+  const router = useRouter();
+
+  React.useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
+
+  if (!user) return null;
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-8 animate-in fade-in duration-500">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome, {user.name}</h1>
+          <p className="text-muted-foreground">Here is what's happening in UniNexus today.</p>
+        </div>
+
+        {/* Dynamic Content based on Role */}
+        {user.role === 'Student' && <StudentDashboard user={user} />}
+        {user.role === 'Office Staff' && <StaffDashboard />}
+        {user.role === 'Hostel Admin' && <HostelDashboard />}
+        {user.role === 'Transport Admin' && <TransportDashboard />}
+        {user.role === 'Super Admin' && <AdminDashboard />}
+
+        <FloatingChatbot />
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function StudentDashboard({ user }: { user: User }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Admission Status" value="Approved" description="Verified on Aug 25" icon={CheckCircle2} />
+        <StatCard label="Tuition Fee" value="$15,000" description="Paid Full" icon={CreditCard} />
+        <StatCard label="Hostel Status" value="B-201" description="Boys Hostel A" icon={HomeIcon} />
+        <StatCard label="Transport" value="Route 3" description="Bus #007" icon={Bus} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 border-none shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Fee Breakdown</CardTitle>
+              <CardDescription>Current academic year outstanding dues</CardDescription>
+            </div>
+            <Button size="sm" variant="outline">Download All Receipts</Button>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Due Date</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">Tuition Fee</TableCell>
+                  <TableCell>$15,000</TableCell>
+                  <TableCell>Aug 01, 2024</TableCell>
+                  <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Paid</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm">Receipt</Button></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Hostel Fee</TableCell>
+                  <TableCell>$5,000</TableCell>
+                  <TableCell>Sep 15, 2024</TableCell>
+                  <TableCell><Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="default" size="sm">Pay Now</Button></TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Transport Fee</TableCell>
+                  <TableCell>$2,000</TableCell>
+                  <TableCell>Aug 01, 2024</TableCell>
+                  <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Paid</Badge></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm">Receipt</Button></TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg">Recent Notifications</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-4 p-3 rounded-lg bg-primary/5 border border-primary/10">
+              <div className="shrink-0 mt-1"><AlertCircle className="h-4 w-4 text-primary" /></div>
+              <div>
+                <p className="text-sm font-semibold">Hostel Fee Due</p>
+                <p className="text-xs text-muted-foreground">Please pay your hostel fee by Sept 15 to avoid late charges.</p>
+                <p className="text-[10px] text-muted-foreground mt-2">2 hours ago</p>
+              </div>
+            </div>
+            <div className="flex gap-4 p-3 rounded-lg border">
+              <div className="shrink-0 mt-1"><CheckCircle2 className="h-4 w-4 text-green-500" /></div>
+              <div>
+                <p className="text-sm font-semibold">Document Verified</p>
+                <p className="text-xs text-muted-foreground">Your secondary marksheets have been successfully verified.</p>
+                <p className="text-[10px] text-muted-foreground mt-2">3 days ago</p>
+              </div>
+            </div>
+            <Button variant="link" className="w-full text-sm">View All Notifications</Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function StaffDashboard() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Total Applications" value="2,450" description="+12% from last month" icon={Users} trend={{ value: 12, positive: true }} />
+        <StatCard label="Verified" value="1,890" description="77% of total" icon={CheckCircle2} />
+        <StatCard label="Pending Docs" value="430" description="Needs review" icon={Clock} />
+        <StatCard label="Rejected" value="130" description="Incomplete info" icon={AlertCircle} />
+      </div>
+
+      <Card className="border-none shadow-sm">
+        <CardHeader className="flex flex-row items-center justify-between">
+          <div>
+            <CardTitle>Admission Queue</CardTitle>
+            <CardDescription>Recent applications awaiting verification</CardDescription>
+          </div>
+          <Button variant="outline">View All Applications</Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Application ID</TableHead>
+                <TableHead>Student Name</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {['Alice Johnson', 'Bob Smith', 'Charlie Brown'].map((name, i) => (
+                <TableRow key={i}>
+                  <TableCell className="font-mono text-xs">APP-24-00{i+1}</TableCell>
+                  <TableCell className="font-medium">{name}</TableCell>
+                  <TableCell>B.Tech Computer Science</TableCell>
+                  <TableCell><Badge variant="secondary">Pending Review</Badge></TableCell>
+                  <TableCell className="text-right space-x-2">
+                    <Button variant="outline" size="sm">View</Button>
+                    <Button size="sm">Approve</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function HostelDashboard() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Total Rooms" value="500" icon={HomeIcon} />
+        <StatCard label="Available" value="42" description="Ready for allocation" icon={Plus} />
+        <StatCard label="Occupancy Rate" value="91.6%" icon={TrendingUp} />
+        <StatCard label="Pending Fees" value="12" description="Overdue payments" icon={CreditCard} />
+      </div>
+      <Card className="border-none shadow-sm">
+        <CardHeader>
+          <CardTitle>Room Occupancy Tracking</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Wing</TableHead>
+                <TableHead>Total Rooms</TableHead>
+                <TableHead>Occupied</TableHead>
+                <TableHead>Vacant</TableHead>
+                <TableHead>Staff Assigned</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell className="font-medium">Boys Hostel - Wing A</TableCell>
+                <TableCell>150</TableCell>
+                <TableCell>148</TableCell>
+                <TableCell>2</TableCell>
+                <TableCell>John Miller</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell className="font-medium">Boys Hostel - Wing B</TableCell>
+                <TableCell>150</TableCell>
+                <TableCell>135</TableCell>
+                <TableCell>15</TableCell>
+                <TableCell>David Clerk</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell className="font-medium">Girls Hostel - Wing A</TableCell>
+                <TableCell>200</TableCell>
+                <TableCell>175</TableCell>
+                <TableCell>25</TableCell>
+                <TableCell>Emma Watson</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function TransportDashboard() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Total Routes" value="15" icon={Bus} />
+        <StatCard label="Fleet Status" value="14/15" description="Buses Active" icon={CheckCircle2} />
+        <StatCard label="Total Capacity" value="1,200" icon={Users} />
+        <StatCard label="Fee Collection" value="88%" icon={TrendingUp} />
+      </div>
+      <Card className="border-none shadow-sm">
+        <CardHeader>
+          <CardTitle>Live Route Overview</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Route Name</TableHead>
+                <TableHead>Bus Number</TableHead>
+                <TableHead>Driver</TableHead>
+                <TableHead>Assigned Students</TableHead>
+                <TableHead>Occupancy</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell className="font-medium">Route 1 - City Center</TableCell>
+                <TableCell>BUS-001</TableCell>
+                <TableCell>Robert Smith</TableCell>
+                <TableCell>48</TableCell>
+                <TableCell>96%</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell className="font-medium">Route 2 - Suburbs North</TableCell>
+                <TableCell>BUS-004</TableCell>
+                <TableCell>James Dean</TableCell>
+                <TableCell>35</TableCell>
+                <TableCell>70%</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+function AdminDashboard() {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Total Users" value="3,240" icon={Users} />
+        <StatCard label="Collection" value="$1.2M" description="This Semester" icon={CreditCard} />
+        <StatCard label="System Load" value="12%" icon={TrendingUp} />
+        <StatCard label="Active Modules" value="8/8" icon={CheckCircle2} />
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle>System Administration</CardTitle>
+            <CardDescription>Quick actions for super admins</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
+            <Button className="h-20 flex flex-col gap-2">
+              <Plus className="h-5 w-5" />
+              <span>Add New User</span>
+            </Button>
+            <Button variant="outline" className="h-20 flex flex-col gap-2">
+              <Settings className="h-5 w-5" />
+              <span>Configure ERP</span>
+            </Button>
+            <Button variant="outline" className="h-20 flex flex-col gap-2">
+              <FileText className="h-5 w-5" />
+              <span>Generate Reports</span>
+            </Button>
+            <Button variant="outline" className="h-20 flex flex-col gap-2">
+              <AlertCircle className="h-5 w-5" />
+              <span>System Logs</span>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle>Recent Activity</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {[
+              { text: 'Super Admin updated tuition fee structure', time: '10 mins ago' },
+              { text: 'Office Staff approved 24 new applications', time: '1 hour ago' },
+              { text: 'Hostel allocation completed for Wing B', time: '4 hours ago' },
+              { text: 'Transport Route 5 modified by Sarah Connor', time: 'Yesterday' },
+            ].map((item, i) => (
+              <div key={i} className="flex justify-between items-center text-sm border-b pb-2">
+                <span>{item.text}</span>
+                <span className="text-xs text-muted-foreground">{item.time}</span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

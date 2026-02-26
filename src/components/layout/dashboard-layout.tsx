@@ -1,0 +1,183 @@
+"use client"
+
+import * as React from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import { 
+  LayoutDashboard, 
+  UserCircle, 
+  CreditCard, 
+  Home as HomeIcon, 
+  Bus, 
+  Bell, 
+  Settings, 
+  LogOut, 
+  Users, 
+  FileCheck, 
+  BarChart3,
+  Menu,
+  ChevronRight,
+  GraduationCap
+} from 'lucide-react';
+import { 
+  Sidebar, 
+  SidebarContent, 
+  SidebarFooter, 
+  SidebarHeader, 
+  SidebarMenu, 
+  SidebarMenuButton, 
+  SidebarMenuItem, 
+  SidebarProvider, 
+  SidebarTrigger,
+  SidebarRail,
+  SidebarInset
+} from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { User, Role } from '@/lib/types';
+import { mockNotifications } from '@/lib/mock-data';
+
+const roleMenus: Record<Role, any[]> = {
+  'Student': [
+    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Profile', icon: UserCircle, url: '/dashboard/profile' },
+    { title: 'Fees', icon: CreditCard, url: '/dashboard/fees' },
+    { title: 'Hostel', icon: HomeIcon, url: '/dashboard/hostel' },
+    { title: 'Transport', icon: Bus, url: '/dashboard/transport' },
+  ],
+  'Office Staff': [
+    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Applications', icon: FileCheck, url: '/dashboard/applications' },
+    { title: 'Student Records', icon: Users, url: '/dashboard/students' },
+  ],
+  'Hostel Admin': [
+    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Fee Status', icon: CreditCard, url: '/dashboard/hostel-fees' },
+  ],
+  'Transport Admin': [
+    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Routes', icon: Bus, url: '/dashboard/transport-routes' },
+    { title: 'Fee Status', icon: CreditCard, url: '/dashboard/transport-fees' },
+  ],
+  'Super Admin': [
+    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Users', icon: Users, url: '/dashboard/users' },
+    { title: 'Reports', icon: BarChart3, url: '/dashboard/reports' },
+    { title: 'Settings', icon: Settings, url: '/dashboard/settings' },
+  ],
+};
+
+export function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = React.useState<User | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+
+  React.useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      router.push('/login');
+    } else {
+      setUser(JSON.parse(storedUser));
+    }
+  }, [router]);
+
+  if (!user) return null;
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    router.push('/login');
+  };
+
+  const menuItems = roleMenus[user.role] || [];
+  const unreadCount = mockNotifications.filter(n => !n.isRead).length;
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full">
+        <Sidebar className="border-r border-sidebar-border bg-sidebar">
+          <SidebarHeader className="p-4 border-b border-sidebar-border">
+            <div className="flex items-center gap-3 px-2">
+              <div className="p-2 bg-primary rounded-lg">
+                <GraduationCap className="h-5 w-5 text-primary-foreground" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-bold text-lg tracking-tight text-white font-headline">UniNexus</span>
+                <span className="text-[10px] text-sidebar-foreground/60 uppercase tracking-widest font-semibold">{user.role}</span>
+              </div>
+            </div>
+          </SidebarHeader>
+          <SidebarContent className="p-2">
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton 
+                    asChild 
+                    isActive={pathname === item.url}
+                    tooltip={item.title}
+                  >
+                    <a href={item.url} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors">
+                      <item.icon className="h-4 w-4" />
+                      <span className="font-medium">{item.title}</span>
+                      {pathname === item.url && <ChevronRight className="ml-auto h-4 w-4" />}
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter className="p-4 border-t border-sidebar-border">
+            <div className="flex items-center gap-3 px-2 py-3 rounded-xl bg-sidebar-accent/30 mb-2">
+              <Avatar className="h-9 w-9 border-2 border-primary/20">
+                <AvatarImage src={`https://picsum.photos/seed/${user.id}/100/100`} />
+                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-sm font-semibold truncate text-white">{user.name}</span>
+                <span className="text-[10px] text-sidebar-foreground/50 truncate">@{user.username}</span>
+              </div>
+            </div>
+            <Button 
+              variant="ghost" 
+              className="w-full justify-start text-sidebar-foreground/70 hover:text-white hover:bg-destructive/10"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-3 h-4 w-4" />
+              <span>Sign Out</span>
+            </Button>
+          </SidebarFooter>
+          <SidebarRail />
+        </Sidebar>
+
+        <SidebarInset className="flex flex-col flex-1">
+          <header className="h-16 flex items-center justify-between px-6 border-b bg-white/80 backdrop-blur-md sticky top-0 z-30">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="md:hidden" />
+              <div className="hidden md:flex flex-col">
+                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Workspace</h2>
+                <h1 className="text-xl font-bold font-headline">Dashboard</h1>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <Button variant="ghost" size="icon" className="rounded-full">
+                  <Bell className="h-5 w-5 text-muted-foreground" />
+                </Button>
+                {unreadCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-destructive rounded-full" />
+                )}
+              </div>
+              <div className="h-8 w-px bg-border mx-2" />
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-medium hidden sm:flex">
+                Academic Session 2024-25
+              </Badge>
+            </div>
+          </header>
+          <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-background">
+            {children}
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}

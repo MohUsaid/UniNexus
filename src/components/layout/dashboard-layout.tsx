@@ -1,7 +1,9 @@
+
 "use client"
 
 import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { 
   LayoutDashboard, 
   UserCircle, 
@@ -116,11 +118,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     isActive={pathname === item.url}
                     tooltip={item.title}
                   >
-                    <a href={item.url} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors">
+                    <Link href={item.url} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors">
                       <item.icon className="h-4 w-4" />
                       <span className="font-medium">{item.title}</span>
                       {pathname === item.url && <ChevronRight className="ml-auto h-4 w-4" />}
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

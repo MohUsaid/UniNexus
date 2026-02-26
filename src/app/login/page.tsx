@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -6,9 +7,10 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, Info } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function LoginPage() {
   const [username, setUsername] = React.useState('');
@@ -36,16 +38,16 @@ export default function LoginPage() {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: "Please use 'john_doe' or 'office_jane' or 'super_admin' with password 'password'",
+          description: "Invalid username or password.",
         });
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }, 800);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md space-y-8">
+      <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-4">
             <div className="bg-primary p-3 rounded-2xl shadow-lg">
@@ -97,6 +99,14 @@ export default function LoginPage() {
                   />
                 </div>
               </div>
+
+              <Alert variant="default" className="bg-primary/5 border-primary/20">
+                <Info className="h-4 w-4 text-primary" />
+                <AlertTitle className="text-xs font-bold text-primary">Demo Credentials</AlertTitle>
+                <AlertDescription className="text-[10px] text-muted-foreground">
+                  User: <code className="font-bold">john_doe</code> | Password: <code className="font-bold">password</code>
+                </AlertDescription>
+              </Alert>
             </CardContent>
             <CardFooter>
               <Button type="submit" className="w-full font-semibold" disabled={isLoading}>

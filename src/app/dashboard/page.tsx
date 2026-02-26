@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -15,7 +16,8 @@ import {
   Clock, 
   Plus, 
   FileText,
-  TrendingUp
+  TrendingUp,
+  Settings
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';

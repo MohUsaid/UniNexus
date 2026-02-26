@@ -102,9 +102,13 @@ export default function LoginPage() {
 
               <Alert variant="default" className="bg-primary/5 border-primary/20">
                 <Info className="h-4 w-4 text-primary" />
-                <AlertTitle className="text-xs font-bold text-primary">Demo Credentials</AlertTitle>
-                <AlertDescription className="text-[10px] text-muted-foreground">
-                  User: <code className="font-bold">john_doe</code> | Password: <code className="font-bold">password</code>
+                <AlertTitle className="text-xs font-bold text-primary">Demo Credentials (Password: password)</AlertTitle>
+                <AlertDescription className="text-[10px] text-muted-foreground space-y-1">
+                  <div>• Student: <code className="font-bold">john_doe</code></div>
+                  <div>• Office Staff: <code className="font-bold">office_jane</code></div>
+                  <div>• Hostel Admin: <code className="font-bold">hostel_mgr</code></div>
+                  <div>• Transport Admin: <code className="font-bold">transport_mgr</code></div>
+                  <div>• Super Admin: <code className="font-bold">super_admin</code></div>
                 </AlertDescription>
               </Alert>
             </CardContent>

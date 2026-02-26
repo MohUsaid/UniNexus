@@ -17,13 +17,15 @@ import {
   Plus, 
   FileText,
   TrendingUp,
-  Settings
+  Settings,
+  Download
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
@@ -60,6 +62,30 @@ export default function DashboardPage() {
 }
 
 function StudentDashboard({ user }: { user: User }) {
+  const { toast } = useToast();
+  const [isPaid, setIsPaid] = React.useState(false);
+
+  const handlePayHostel = () => {
+    toast({
+      title: "Processing Payment",
+      description: "Redirecting to secure gateway...",
+    });
+    setTimeout(() => {
+      setIsPaid(true);
+      toast({
+        title: "Payment Successful",
+        description: "Your hostel fee for Sep 2024 has been paid.",
+      });
+    }, 1500);
+  };
+
+  const handleDownloadReceipt = (type: string) => {
+    toast({
+      title: "Downloading Receipt",
+      description: `Preparing your ${type} receipt for download...`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -76,7 +102,9 @@ function StudentDashboard({ user }: { user: User }) {
               <CardTitle>Fee Breakdown</CardTitle>
               <CardDescription>Current academic year outstanding dues</CardDescription>
             </div>
-            <Button size="sm" variant="outline">Download All Receipts</Button>
+            <Button size="sm" variant="outline" onClick={() => handleDownloadReceipt('consolidated')}>
+              <Download className="mr-2 h-4 w-4" /> Download All
+            </Button>
           </CardHeader>
           <CardContent>
             <Table>
@@ -95,21 +123,33 @@ function StudentDashboard({ user }: { user: User }) {
                   <TableCell>$15,000</TableCell>
                   <TableCell>Aug 01, 2024</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm">Receipt</Button></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownloadReceipt('tuition')}>Receipt</Button></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Hostel Fee</TableCell>
                   <TableCell>$5,000</TableCell>
                   <TableCell>Sep 15, 2024</TableCell>
-                  <TableCell><Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="default" size="sm">Pay Now</Button></TableCell>
+                  <TableCell>
+                    {isPaid ? (
+                      <Badge className="bg-green-100 text-green-700 border-none">Paid</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {isPaid ? (
+                      <Button variant="ghost" size="sm" onClick={() => handleDownloadReceipt('hostel')}>Receipt</Button>
+                    ) : (
+                      <Button variant="default" size="sm" onClick={handlePayHostel}>Pay Now</Button>
+                    )}
+                  </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-medium">Transport Fee</TableCell>
                   <TableCell>$2,000</TableCell>
                   <TableCell>Aug 01, 2024</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100 border-none">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm">Receipt</Button></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownloadReceipt('transport')}>Receipt</Button></TableCell>
                 </TableRow>
               </TableBody>
             </Table>
@@ -137,7 +177,9 @@ function StudentDashboard({ user }: { user: User }) {
                 <p className="text-[10px] text-muted-foreground mt-2">3 days ago</p>
               </div>
             </div>
-            <Button variant="link" className="w-full text-sm">View All Notifications</Button>
+            <Button variant="link" className="w-full text-sm" onClick={() => toast({ title: "Notifications", description: "You are up to date!" })}>
+              View All Notifications
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -146,6 +188,7 @@ function StudentDashboard({ user }: { user: User }) {
 }
 
 function StaffDashboard() {
+  const { toast } = useToast();
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -182,8 +225,8 @@ function StaffDashboard() {
                   <TableCell>B.Tech Computer Science</TableCell>
                   <TableCell><Badge variant="secondary">Pending Review</Badge></TableCell>
                   <TableCell className="text-right space-x-2">
-                    <Button variant="outline" size="sm">View</Button>
-                    <Button size="sm">Approve</Button>
+                    <Button variant="outline" size="sm" onClick={() => toast({ title: "Viewing Application", description: `Opening record for ${name}...` })}>View</Button>
+                    <Button size="sm" onClick={() => toast({ title: "Application Approved", description: `${name}'s admission has been approved.` })}>Approve</Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -297,6 +340,7 @@ function TransportDashboard() {
 }
 
 function AdminDashboard() {
+  const { toast } = useToast();
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -313,19 +357,19 @@ function AdminDashboard() {
             <CardDescription>Quick actions for super admins</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-4">
-            <Button className="h-20 flex flex-col gap-2">
+            <Button className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Access Denied", description: "You don't have permission to create users in this demo." })}>
               <Plus className="h-5 w-5" />
               <span>Add New User</span>
             </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2">
+            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Settings", description: "Opening ERP configuration..." })}>
               <Settings className="h-5 w-5" />
               <span>Configure ERP</span>
             </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2">
+            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Reports", description: "Generating system-wide reports..." })}>
               <FileText className="h-5 w-5" />
               <span>Generate Reports</span>
             </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2">
+            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Logs", description: "Fetching live system logs..." })}>
               <AlertCircle className="h-5 w-5" />
               <span>System Logs</span>
             </Button>

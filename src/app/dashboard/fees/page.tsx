@@ -10,9 +10,12 @@ import { Button } from '@/components/ui/button';
 import { CreditCard, Download, AlertCircle } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { User } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
 
 export default function FeesPage() {
   const [user, setUser] = React.useState<User | null>(null);
+  const { toast } = useToast();
+  const [hostelPaid, setHostelPaid] = React.useState(false);
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -20,6 +23,34 @@ export default function FeesPage() {
   }, []);
 
   if (!user) return null;
+
+  const handleDownload = (id: string) => {
+    toast({
+      title: "Downloading Invoice",
+      description: `Invoice ${id} is being downloaded as a PDF.`,
+    });
+  };
+
+  const handlePay = () => {
+    toast({
+      title: "Initiating Payment",
+      description: "Secure payment window opening...",
+    });
+    setTimeout(() => {
+      setHostelPaid(true);
+      toast({
+        title: "Payment Successful",
+        description: "Your Hostel Fee has been successfully processed.",
+      });
+    }, 1500);
+  };
+
+  const handleExport = () => {
+    toast({
+      title: "Exporting History",
+      description: "Generating your transaction history report...",
+    });
+  };
 
   return (
     <DashboardLayout>
@@ -30,9 +61,9 @@ export default function FeesPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Paid" value="$17,000" icon={CreditCard} />
-          <StatCard label="Pending Dues" value="$5,000" icon={AlertCircle} className="bg-amber-50" />
-          <StatCard label="Next Due Date" value="Sept 15, 2024" icon={Download} />
+          <StatCard label="Total Paid" value={hostelPaid ? "$22,000" : "$17,000"} icon={CreditCard} />
+          <StatCard label="Pending Dues" value={hostelPaid ? "$0" : "$5,000"} icon={AlertCircle} className={hostelPaid ? "" : "bg-amber-50"} />
+          <StatCard label="Next Due Date" value={hostelPaid ? "N/A" : "Sept 15, 2024"} icon={Download} />
         </div>
 
         <Card className="border-none shadow-sm">
@@ -41,7 +72,7 @@ export default function FeesPage() {
               <CardTitle>Transaction History</CardTitle>
               <CardDescription>A detailed list of all your fee payments.</CardDescription>
             </div>
-            <Button size="sm" variant="outline"><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
+            <Button size="sm" variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
           </CardHeader>
           <CardContent>
             <Table>
@@ -62,7 +93,7 @@ export default function FeesPage() {
                   <TableCell>$15,000</TableCell>
                   <TableCell>Aug 01, 2024</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm">Download</Button></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-001')}>Download</Button></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-mono text-xs">INV-2024-002</TableCell>
@@ -70,15 +101,27 @@ export default function FeesPage() {
                   <TableCell>$2,000</TableCell>
                   <TableCell>Aug 05, 2024</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm">Download</Button></TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-002')}>Download</Button></TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell className="font-mono text-xs">INV-2024-003</TableCell>
                   <TableCell>Hostel Fee</TableCell>
                   <TableCell>$5,000</TableCell>
-                  <TableCell>-</TableCell>
-                  <TableCell><Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="default" size="sm">Pay Now</Button></TableCell>
+                  <TableCell>{hostelPaid ? "Sep 05, 2024" : "-"}</TableCell>
+                  <TableCell>
+                    {hostelPaid ? (
+                      <Badge className="bg-green-100 text-green-700">Paid</Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {hostelPaid ? (
+                      <Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-003')}>Download</Button>
+                    ) : (
+                      <Button variant="default" size="sm" onClick={handlePay}>Pay Now</Button>
+                    )}
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

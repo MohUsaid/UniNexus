@@ -5,10 +5,28 @@ import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bus, Clock, MapPin, Phone, User } from 'lucide-react';
+import { Bus, Clock, MapPin, Phone, User, MessageSquare } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 export default function TransportPage() {
+  const { toast } = useToast();
+
+  const handleCallDriver = () => {
+    toast({
+      title: "Calling Driver",
+      description: "Dialing +1 (555) 123-4567... (Demo)",
+    });
+  };
+
+  const handleMessageDriver = () => {
+    toast({
+      title: "Chat Unavailable",
+      description: "The transport messaging feature is currently in maintenance.",
+    });
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -77,6 +95,14 @@ export default function TransportPage() {
                   <Bus className="h-4 w-4 text-primary" />
                   <span>BUS-007 (Mercedes Benz)</span>
                 </div>
+              </div>
+              <div className="pt-4 flex gap-2">
+                <Button variant="outline" className="flex-1" onClick={handleCallDriver}>
+                  <Phone className="mr-2 h-4 w-4" /> Call
+                </Button>
+                <Button variant="outline" className="flex-1" onClick={handleMessageDriver}>
+                  <MessageSquare className="mr-2 h-4 w-4" /> Msg
+                </Button>
               </div>
             </CardContent>
           </Card>

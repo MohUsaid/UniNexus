@@ -8,10 +8,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, Mail, Phone, MapPin, GraduationCap } from 'lucide-react';
+import { User as UserIcon, Mail, Phone, MapPin, GraduationCap, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<any>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const { toast } = useToast();
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -19,6 +22,18 @@ export default function ProfilePage() {
   }, []);
 
   if (!user) return null;
+
+  const handleSaveChanges = () => {
+    setIsSaving(true);
+    // Simulate network delay
+    setTimeout(() => {
+      setIsSaving(false);
+      toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+      });
+    }, 1200);
+  };
 
   return (
     <DashboardLayout>
@@ -53,7 +68,7 @@ export default function ProfilePage() {
                 <div className="space-y-2">
                   <Label>Full Name</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <UserIcon className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input className="pl-10" defaultValue={user.name} />
                   </div>
                 </div>
@@ -88,7 +103,9 @@ export default function ProfilePage() {
               </div>
             </CardContent>
             <CardFooter className="justify-end border-t pt-6">
-              <Button>Save Changes</Button>
+              <Button onClick={handleSaveChanges} disabled={isSaving}>
+                {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : "Save Changes"}
+              </Button>
             </CardFooter>
           </Card>
         </div>

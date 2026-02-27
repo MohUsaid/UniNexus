@@ -18,7 +18,10 @@ import {
   FileText,
   TrendingUp,
   Settings,
-  Download
+  Download,
+  FileCheck,
+  MapPin,
+  ClipboardList
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -43,9 +46,14 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in duration-500">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline">Welcome, {user.name}</h1>
-          <p className="text-muted-foreground">Here is what's happening in UniNexus today.</p>
+        <div className="flex justify-between items-end">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Welcome, {user.name}</h1>
+            <p className="text-muted-foreground">System status for UniNexus AI is optimal.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => window.print()}><FileText className="mr-2 h-4 w-4" /> Export Report</Button>
+          </div>
         </div>
 
         {/* Dynamic Content based on Role */}
@@ -342,58 +350,119 @@ function TransportDashboard() {
 function AdminDashboard() {
   const { toast } = useToast();
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Total Users" value="3,240" icon={Users} />
-        <StatCard label="Collection" value="$1.2M" description="This Semester" icon={CreditCard} />
-        <StatCard label="System Load" value="12%" icon={TrendingUp} />
-        <StatCard label="Active Modules" value="8/8" icon={CheckCircle2} />
+        <StatCard label="System Users" value="3,240" icon={Users} trend={{ value: 5, positive: true }} />
+        <StatCard label="Admissions" value="1,890" description="Approved this session" icon={FileCheck} />
+        <StatCard label="Hostel Capacity" value="92%" description="455/500 Occupied" icon={HomeIcon} />
+        <StatCard label="Total Revenue" value="$1.24M" description="Fees collected" icon={CreditCard} trend={{ value: 12, positive: true }} />
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 border-none shadow-sm">
           <CardHeader>
-            <CardTitle>System Administration</CardTitle>
-            <CardDescription>Quick actions for super admins</CardDescription>
+            <CardTitle>Module Snapshots</CardTitle>
+            <CardDescription>Real-time status of integrated ERP modules</CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <Button className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Access Denied", description: "You don't have permission to create users in this demo." })}>
-              <Plus className="h-5 w-5" />
-              <span>Add New User</span>
-            </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Settings", description: "Opening ERP configuration..." })}>
-              <Settings className="h-5 w-5" />
-              <span>Configure ERP</span>
-            </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Reports", description: "Generating system-wide reports..." })}>
-              <FileText className="h-5 w-5" />
-              <span>Generate Reports</span>
-            </Button>
-            <Button variant="outline" className="h-20 flex flex-col gap-2" onClick={() => toast({ title: "Logs", description: "Fetching live system logs..." })}>
-              <AlertCircle className="h-5 w-5" />
-              <span>System Logs</span>
-            </Button>
+          <CardContent className="space-y-6">
+            {/* Admission Module Snapshot */}
+            <div className="p-4 rounded-xl border bg-primary/5">
+              <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-2">
+                  <FileCheck className="h-5 w-5 text-primary" />
+                  <span className="font-bold">Admissions Module</span>
+                </div>
+                <Badge variant="outline" className="bg-white">Active</Badge>
+              </div>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div><p className="text-xl font-bold">2.4k</p><p className="text-[10px] text-muted-foreground uppercase">Applied</p></div>
+                <div><p className="text-xl font-bold text-green-600">1.8k</p><p className="text-[10px] text-muted-foreground uppercase">Verified</p></div>
+                <div><p className="text-xl font-bold text-amber-600">430</p><p className="text-[10px] text-muted-foreground uppercase">Pending</p></div>
+              </div>
+            </div>
+
+            {/* Hostel Module Snapshot */}
+            <div className="p-4 rounded-xl border bg-secondary/5">
+              <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-2">
+                  <HomeIcon className="h-5 w-5 text-secondary" />
+                  <span className="font-bold">Hostel Module</span>
+                </div>
+                <Badge variant="outline" className="bg-white">Active</Badge>
+              </div>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div><p className="text-xl font-bold">500</p><p className="text-[10px] text-muted-foreground uppercase">Rooms</p></div>
+                <div><p className="text-xl font-bold text-secondary">455</p><p className="text-[10px] text-muted-foreground uppercase">Occupied</p></div>
+                <div><p className="text-xl font-bold text-amber-600">$5k</p><p className="text-[10px] text-muted-foreground uppercase">Due Fees</p></div>
+              </div>
+            </div>
+
+            {/* Transport Module Snapshot */}
+            <div className="p-4 rounded-xl border bg-amber-50">
+              <div className="flex justify-between items-center mb-4">
+                <div className="flex items-center gap-2">
+                  <Bus className="h-5 w-5 text-amber-600" />
+                  <span className="font-bold text-amber-900">Transport Module</span>
+                </div>
+                <Badge variant="outline" className="bg-white">Active</Badge>
+              </div>
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div><p className="text-xl font-bold">15</p><p className="text-[10px] text-muted-foreground uppercase">Routes</p></div>
+                <div><p className="text-xl font-bold text-amber-600">1.2k</p><p className="text-[10px] text-muted-foreground uppercase">Capacity</p></div>
+                <div><p className="text-xl font-bold text-green-600">88%</p><p className="text-[10px] text-muted-foreground uppercase">Collection</p></div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {[
-              { text: 'Super Admin updated tuition fee structure', time: '10 mins ago' },
-              { text: 'Office Staff approved 24 new applications', time: '1 hour ago' },
-              { text: 'Hostel allocation completed for Wing B', time: '4 hours ago' },
-              { text: 'Transport Route 5 modified by Sarah Connor', time: 'Yesterday' },
-            ].map((item, i) => (
-              <div key={i} className="flex justify-between items-center text-sm border-b pb-2">
-                <span>{item.text}</span>
-                <span className="text-xs text-muted-foreground">{item.time}</span>
+        <div className="space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg">Control Center</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-3">
+              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "User Management", description: "Navigating to user records..." })}>
+                <Users className="h-4 w-4" />
+                <span className="text-[10px]">Add User</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Global Settings", description: "Opening system config..." })}>
+                <Settings className="h-4 w-4" />
+                <span className="text-[10px]">System Config</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Financials", description: "Generating audit trail..." })}>
+                <TrendingUp className="h-4 w-4" />
+                <span className="text-[10px]">Audit Logs</span>
+              </Button>
+              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Backup", description: "Initiating cloud backup..." })}>
+                <Download className="h-4 w-4" />
+                <span className="text-[10px]">Cloud Sync</span>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-lg">System Alerts</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex gap-3 text-xs border-b pb-3">
+                <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
+                <div>
+                  <p className="font-bold">Payment Gateway Lag</p>
+                  <p className="text-muted-foreground">Stripe response time is higher than usual.</p>
+                </div>
               </div>
-            ))}
-          </CardContent>
-        </Card>
+              <div className="flex gap-3 text-xs">
+                <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
+                <div>
+                  <p className="font-bold">Hostel Backup Done</p>
+                  <p className="text-muted-foreground">Allocation tables successfully backed up.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

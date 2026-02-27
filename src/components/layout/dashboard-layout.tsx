@@ -18,7 +18,10 @@ import {
   BarChart3,
   Menu,
   ChevronRight,
-  GraduationCap
+  GraduationCap,
+  ShieldAlert,
+  MapPin,
+  ClipboardList
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -31,11 +34,14 @@ import {
   SidebarProvider, 
   SidebarTrigger,
   SidebarRail,
-  SidebarInset
+  SidebarInset,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/avatar';
 import { User, Role } from '@/lib/types';
 import { mockNotifications } from '@/lib/mock-data';
 
@@ -63,10 +69,19 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'Fee Status', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
   'Super Admin': [
-    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Users', icon: Users, url: '/dashboard/users' },
-    { title: 'Reports', icon: BarChart3, url: '/dashboard/reports' },
-    { title: 'Settings', icon: Settings, url: '/dashboard/settings' },
+    { title: 'Main Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'User Management', icon: ShieldAlert, url: '/dashboard/users' },
+    { title: 'Analytics & Reports', icon: BarChart3, url: '/dashboard/reports' },
+    { title: 'System Settings', icon: Settings, url: '/dashboard/settings' },
+    // Academic & Admission
+    { title: 'Admissions', icon: FileCheck, url: '/dashboard/applications' },
+    { title: 'Student Records', icon: Users, url: '/dashboard/students' },
+    // Hostel
+    { title: 'Room Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Hostel Fees', icon: CreditCard, url: '/dashboard/hostel-fees' },
+    // Transport
+    { title: 'Transport Routes', icon: Bus, url: '/dashboard/transport-routes' },
+    { title: 'Transport Fees', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
 };
 
@@ -156,8 +171,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden" />
               <div className="hidden md:flex flex-col">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Workspace</h2>
-                <h1 className="text-xl font-bold font-headline">Dashboard</h1>
+                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">System Workspace</h2>
+                <h1 className="text-xl font-bold font-headline">
+                  {pathname === '/dashboard' ? 'Overview' : pathname.split('/').pop()?.replace('-', ' ')}
+                </h1>
               </div>
             </div>
             <div className="flex items-center gap-4">
@@ -171,7 +188,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="h-8 w-px bg-border mx-2" />
               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-medium hidden sm:flex">
-                Academic Session 2024-25
+                Session 2024-25
               </Badge>
             </div>
           </header>

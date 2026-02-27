@@ -6,6 +6,11 @@ export interface User {
   name: string;
   role: Role;
   avatar?: string;
+  email?: string;
+  course?: string;
+  semester?: string;
+  attendance?: number;
+  cgpa?: number;
 }
 
 export interface Notification {

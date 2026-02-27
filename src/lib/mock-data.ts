@@ -1,7 +1,28 @@
-import { User, Notification, FeeRecord } from './types';
+import { User, Notification } from './types';
 
 export const mockUsers: User[] = [
-  { id: 'student-123', username: 'john_doe', name: 'John Doe', role: 'Student' },
+  { 
+    id: 'student-123', 
+    username: 'john_doe', 
+    name: 'John Doe', 
+    role: 'Student',
+    email: 'john.doe@uninexus.edu',
+    course: 'B.Tech Computer Science',
+    semester: '5th Semester',
+    attendance: 85,
+    cgpa: 3.8
+  },
+  { 
+    id: 'student-456', 
+    username: 'jane_wilson', 
+    name: 'Jane Wilson', 
+    role: 'Student',
+    email: 'jane.w@uninexus.edu',
+    course: 'B.Sc Physics',
+    semester: '1st Semester',
+    attendance: 92,
+    cgpa: 3.9
+  },
   { id: 'staff-01', username: 'office_jane', name: 'Jane Smith', role: 'Office Staff' },
   { id: 'hostel-01', username: 'hostel_mgr', name: 'Mike Ross', role: 'Hostel Admin' },
   { id: 'transport-01', username: 'transport_mgr', name: 'Sarah Connor', role: 'Transport Admin' },
@@ -13,22 +34,23 @@ export const mockNotifications: Notification[] = [
   { id: '2', title: 'Admission Update', message: 'Your application has been verified.', priority: 'Medium', timestamp: '2024-08-25T14:30:00Z', isRead: true },
 ];
 
-export const mockAdmissionApplications = [
-  { id: 'APP-001', studentName: 'Alice Green', status: 'Pending', docVerified: false },
-  { id: 'APP-002', studentName: 'Bob White', status: 'Approved', docVerified: true },
-  { id: 'APP-003', studentName: 'Charlie Brown', status: 'Rejected', docVerified: false },
-];
-
-export const mockHostelStats = {
-  totalRooms: 500,
-  availableRooms: 45,
-  occupiedRooms: 455,
-  pendingFeesCount: 12
-};
-
-export const mockTransportStats = {
-  routes: 15,
-  capacity: 1200,
-  assigned: 1150,
-  pendingFeesCount: 5
+export const studentSpecificData: Record<string, any> = {
+  'student-123': {
+    hostel: { room: 'B-201', building: 'Boys Hostel A', type: 'Shared' },
+    transport: { route: 'Route 3', bus: 'BUS-007', stop: 'Main Street' },
+    courses: [
+      { name: 'Data Structures', code: 'CS301', grade: 'A' },
+      { name: 'Operating Systems', code: 'CS302', grade: 'A-' },
+      { name: 'Database Systems', code: 'CS303', grade: 'B+' },
+    ]
+  },
+  'student-456': {
+    hostel: { room: 'G-105', building: 'Girls Hostel B', type: 'Single' },
+    transport: { route: 'Route 1', bus: 'BUS-102', stop: 'City Center' },
+    courses: [
+      { name: 'Classical Mechanics', code: 'PH101', grade: 'A' },
+      { name: 'Calculus I', code: 'MA101', grade: 'A' },
+      { name: 'Optics', code: 'PH102', grade: 'A-' },
+    ]
+  }
 };

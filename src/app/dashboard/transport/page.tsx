@@ -105,10 +105,10 @@ export default function TransportPage() {
                       stop.highlight ? "bg-primary/5 border-l-4 border-l-primary" : "hover:bg-muted/50"
                     )}>
                       <div>
-                        <p className={cn("text-sm font-bold", stop.highlight ? "text-primary" : "text-foreground")}>
+                        <div className={cn("text-sm font-bold", stop.highlight ? "text-primary" : "text-foreground")}>
                           {stop.name}
                           {stop.type === 'Personal' && <Badge className="ml-2 bg-primary/20 text-primary border-none text-[10px]">YOUR STOP</Badge>}
-                        </p>
+                        </div>
                         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stop.type} Station</p>
                       </div>
                       <div className="text-right">

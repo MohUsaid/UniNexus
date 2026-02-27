@@ -14,17 +14,20 @@ import {
   Home as HomeIcon, 
   Bus, 
   Clock, 
-  FileText,
-  TrendingUp,
-  Settings,
-  Download,
-  FileCheck,
-  BookOpen,
-  Calendar,
-  GraduationCap,
-  ArrowRight,
-  Upload,
-  IdCard
+  FileText, 
+  TrendingUp, 
+  Settings, 
+  Download, 
+  FileCheck, 
+  BookOpen, 
+  Calendar, 
+  GraduationCap, 
+  ArrowRight, 
+  Upload, 
+  IdCard,
+  QrCode,
+  ShieldCheck,
+  Printer
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -34,16 +37,25 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { studentSpecificData, mockUsers } from '@/lib/mock-data';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger,
+  DialogDescription
+} from '@/components/ui/dialog';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
   const router = useRouter();
+  const { toast } = useToast();
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       const parsed = JSON.parse(storedUser);
-      // Find the full user data from mockUsers to get extra fields
       const fullUser = mockUsers.find(u => u.id === parsed.id) || parsed;
       setUser(fullUser);
     }
@@ -68,12 +80,76 @@ export default function DashboardPage() {
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => window.print()}><FileText className="mr-2 h-4 w-4" /> Export Report</Button>
             {user.role === 'Student' && (
-              <Button size="sm" className="shadow-lg shadow-primary/20"><IdCard className="mr-2 h-4 w-4" /> Virtual ID</Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="shadow-lg shadow-primary/20">
+                    <IdCard className="mr-2 h-4 w-4" /> Virtual ID
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[425px] p-0 overflow-hidden border-none bg-transparent">
+                  <DialogHeader className="hidden">
+                    <DialogTitle>Student Virtual ID</DialogTitle>
+                    <DialogDescription>Your official UniNexus Digital Identity card.</DialogDescription>
+                  </DialogHeader>
+                  <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative group">
+                    {/* ID Card Header */}
+                    <div className="bg-primary p-6 text-white flex justify-between items-center relative overflow-hidden">
+                      <div className="absolute -right-10 -top-10 bg-white/10 w-40 h-40 rounded-full blur-2xl" />
+                      <div className="relative z-10 flex items-center gap-2">
+                        <GraduationCap className="h-6 w-6" />
+                        <span className="font-black text-lg tracking-tight uppercase">UniNexus AI</span>
+                      </div>
+                      <Badge variant="outline" className="border-white/30 text-white bg-white/10">STUDENT ID</Badge>
+                    </div>
+
+                    {/* ID Card Body */}
+                    <div className="p-8 text-center space-y-6">
+                      <Avatar className="h-32 w-32 mx-auto border-4 border-primary/20 shadow-xl ring-8 ring-primary/5">
+                        <AvatarImage src={`https://picsum.photos/seed/${user.id}/200/200`} />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+
+                      <div className="space-y-1">
+                        <h2 className="text-2xl font-black text-foreground">{user.name}</h2>
+                        <p className="text-primary font-bold text-sm tracking-wide uppercase">{user.course}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-dashed">
+                        <div className="text-left">
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold">Student ID</p>
+                          <p className="text-sm font-mono font-bold">{user.id}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold">Valid Thru</p>
+                          <p className="text-sm font-mono font-bold">JUL 2026</p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border-2 border-slate-100 relative group">
+                        <QrCode className="h-24 w-24 text-primary opacity-80" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-white/90 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <p className="text-[10px] font-bold text-primary uppercase">Scan to Verify</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-green-600 bg-green-50 py-2 rounded-full px-4">
+                        <ShieldCheck className="h-3 w-3" /> VERIFIED DIGITAL IDENTITY
+                      </div>
+                    </div>
+
+                    {/* ID Card Footer */}
+                    <div className="bg-slate-900 p-4 text-center">
+                      <Button variant="ghost" className="text-white hover:text-white hover:bg-white/10 w-full text-xs font-bold uppercase tracking-widest h-auto py-2" onClick={() => window.print()}>
+                        <Printer className="mr-2 h-3 w-3" /> Print ID
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             )}
           </div>
         </div>
 
-        {/* Dynamic Content based on Role */}
         {user.role === 'Student' && <StudentDashboard user={user} />}
         {user.role === 'Office Staff' && <StaffDashboard />}
         {user.role === 'Hostel Admin' && <HostelDashboard />}
@@ -380,7 +456,6 @@ function AdminDashboard() {
   const { toast } = useToast();
   return (
     <div className="space-y-8">
-      {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="System Users" value="3,240" icon={Users} trend={{ value: 5, positive: true }} />
         <StatCard label="Admissions" value="1,890" description="Approved this session" icon={FileCheck} />
@@ -395,7 +470,6 @@ function AdminDashboard() {
             <CardDescription>Real-time status of integrated ERP modules</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Admission Module Snapshot */}
             <div className="p-4 rounded-xl border bg-primary/5">
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2">
@@ -411,7 +485,6 @@ function AdminDashboard() {
               </div>
             </div>
 
-            {/* Hostel Module Snapshot */}
             <div className="p-4 rounded-xl border bg-secondary/5">
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2">
@@ -427,7 +500,6 @@ function AdminDashboard() {
               </div>
             </div>
 
-            {/* Transport Module Snapshot */}
             <div className="p-4 rounded-xl border bg-amber-50">
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2">

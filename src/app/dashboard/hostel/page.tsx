@@ -1,13 +1,11 @@
-
 "use client"
 
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   Home as HomeIcon, 
-  User, 
   MapPin, 
   Calendar, 
   ShieldCheck, 
@@ -15,7 +13,12 @@ import {
   Zap, 
   Thermometer, 
   Info,
-  Users
+  Users,
+  UtensilsCrossed,
+  Coffee,
+  Soup,
+  Cookie,
+  Clock
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -30,6 +33,37 @@ export default function HostelPage() {
   }, []);
 
   if (!user) return null;
+
+  const mealSchedule = [
+    { 
+      type: 'Breakfast', 
+      time: '07:30 AM - 09:00 AM', 
+      menu: 'Oats, Scrambled Eggs, Toast & Juice', 
+      icon: Coffee,
+      color: 'bg-amber-100 text-amber-700'
+    },
+    { 
+      type: 'Lunch', 
+      time: '12:30 PM - 02:00 PM', 
+      menu: 'Steamed Rice, Dal Tadka, Seasonal Veggies & Curd', 
+      icon: UtensilsCrossed,
+      color: 'bg-blue-100 text-blue-700'
+    },
+    { 
+      type: 'Evening Snacks', 
+      time: '04:30 PM - 05:30 PM', 
+      menu: 'Masala Tea, Samosas or Biscuits', 
+      icon: Cookie,
+      color: 'bg-orange-100 text-orange-700'
+    },
+    { 
+      type: 'Dinner', 
+      time: '07:30 PM - 09:00 PM', 
+      menu: 'Whole Wheat Roti, Paneer Butter Masala & Salad', 
+      icon: Soup,
+      color: 'bg-indigo-100 text-indigo-700'
+    }
+  ];
 
   return (
     <DashboardLayout>
@@ -52,8 +86,44 @@ export default function HostelPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Room Details & Roommates */}
+          {/* Main Content Area */}
           <div className="lg:col-span-2 space-y-8">
+            {/* Mess Schedule Card */}
+            <Card className="border-none shadow-sm overflow-hidden">
+              <CardHeader className="pb-4 border-b bg-muted/5">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle className="text-xl flex items-center gap-2">
+                      <UtensilsCrossed className="h-5 w-5 text-primary" /> Daily Mess Schedule
+                    </CardTitle>
+                    <CardDescription>Timings and menu for today's services.</CardDescription>
+                  </div>
+                  <Badge variant="outline" className="font-mono text-[10px] uppercase">Session: 2024-25</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {mealSchedule.map((meal) => (
+                    <div key={meal.type} className="flex gap-4 p-4 rounded-xl border bg-card hover:shadow-md transition-shadow group">
+                      <div className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${meal.color}`}>
+                        <meal.icon className="h-6 w-6" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-bold">{meal.type}</p>
+                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
+                            <Clock className="h-3 w-3" /> {meal.time.split(' - ')[0]}
+                          </div>
+                        </div>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{meal.time}</p>
+                        <p className="text-xs text-foreground/80 leading-relaxed italic">"{meal.menu}"</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="border-none shadow-sm overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xl flex items-center gap-2">
@@ -111,7 +181,7 @@ export default function HostelPage() {
             </Card>
           </div>
 
-          {/* Rules & Information */}
+          {/* Rules & Information Sidebar */}
           <div className="space-y-8">
             <Card className="border-none shadow-sm bg-primary text-primary-foreground">
               <CardHeader>

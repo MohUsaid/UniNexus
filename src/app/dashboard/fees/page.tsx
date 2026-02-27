@@ -7,15 +7,33 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CreditCard, Download, AlertCircle } from 'lucide-react';
+import { CreditCard, Download, AlertCircle, Printer, FileText, GraduationCap } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
+interface Invoice {
+  id: string;
+  type: string;
+  amount: string;
+  date: string;
+  status: 'Paid' | 'Pending';
+}
 
 export default function FeesPage() {
   const [user, setUser] = React.useState<User | null>(null);
   const { toast } = useToast();
   const [hostelPaid, setHostelPaid] = React.useState(false);
+  const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null);
+  const [isReceiptOpen, setIsReceiptOpen] = React.useState(false);
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -24,11 +42,19 @@ export default function FeesPage() {
 
   if (!user) return null;
 
-  const handleDownload = (id: string) => {
-    toast({
-      title: "Downloading Invoice",
-      description: `Invoice ${id} is being downloaded as a PDF.`,
-    });
+  const invoices: Invoice[] = [
+    { id: 'INV-2024-001', type: 'Tuition Fee (Sem 1)', amount: '$15,000', date: 'Aug 01, 2024', status: 'Paid' },
+    { id: 'INV-2024-002', type: 'Transport Fee', amount: '$2,000', date: 'Aug 05, 2024', status: 'Paid' },
+    { id: 'INV-2024-003', type: 'Hostel Fee', amount: '$5,000', date: hostelPaid ? 'Sep 05, 2024' : '-', status: hostelPaid ? 'Paid' : 'Pending' },
+  ];
+
+  const handleShowReceipt = (invoice: Invoice) => {
+    setSelectedInvoice(invoice);
+    setIsReceiptOpen(true);
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const handlePay = () => {
@@ -45,19 +71,12 @@ export default function FeesPage() {
     }, 1500);
   };
 
-  const handleExport = () => {
-    toast({
-      title: "Exporting History",
-      description: "Generating your transaction history report...",
-    });
-  };
-
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 print:hidden">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-headline">Fee Management</h1>
-          <p className="text-muted-foreground">View and manage your academic and service fees.</p>
+          <p className="text-muted-foreground font-medium">View and manage your academic and service fees.</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -70,9 +89,8 @@ export default function FeesPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Transaction History</CardTitle>
-              <CardDescription>A detailed list of all your fee payments.</CardDescription>
+              <CardDescription>A detailed list of all your fee payments and receipts.</CardDescription>
             </div>
-            <Button size="sm" variant="outline" onClick={handleExport}><Download className="mr-2 h-4 w-4" /> Export PDF</Button>
           </CardHeader>
           <CardContent>
             <Table>
@@ -83,51 +101,141 @@ export default function FeesPage() {
                   <TableHead>Amount</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Receipt</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                <TableRow>
-                  <TableCell className="font-mono text-xs">INV-2024-001</TableCell>
-                  <TableCell>Tuition Fee (Sem 1)</TableCell>
-                  <TableCell>$15,000</TableCell>
-                  <TableCell>Aug 01, 2024</TableCell>
-                  <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-001')}>Download</Button></TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-mono text-xs">INV-2024-002</TableCell>
-                  <TableCell>Transport Fee</TableCell>
-                  <TableCell>$2,000</TableCell>
-                  <TableCell>Aug 05, 2024</TableCell>
-                  <TableCell><Badge className="bg-green-100 text-green-700 hover:bg-green-100">Paid</Badge></TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-002')}>Download</Button></TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell className="font-mono text-xs">INV-2024-003</TableCell>
-                  <TableCell>Hostel Fee</TableCell>
-                  <TableCell>$5,000</TableCell>
-                  <TableCell>{hostelPaid ? "Sep 05, 2024" : "-"}</TableCell>
-                  <TableCell>
-                    {hostelPaid ? (
-                      <Badge className="bg-green-100 text-green-700">Paid</Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Pending</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {hostelPaid ? (
-                      <Button variant="ghost" size="sm" onClick={() => handleDownload('INV-2024-003')}>Download</Button>
-                    ) : (
-                      <Button variant="default" size="sm" onClick={handlePay}>Pay Now</Button>
-                    )}
-                  </TableCell>
-                </TableRow>
+                {invoices.map((inv) => (
+                  <TableRow key={inv.id}>
+                    <TableCell className="font-mono text-xs font-bold">{inv.id}</TableCell>
+                    <TableCell className="font-medium">{inv.type}</TableCell>
+                    <TableCell>{inv.amount}</TableCell>
+                    <TableCell>{inv.date}</TableCell>
+                    <TableCell>
+                      <Badge 
+                        className={inv.status === 'Paid' ? 'bg-green-100 text-green-700 hover:bg-green-100' : 'bg-amber-100 text-amber-700 hover:bg-amber-100'}
+                        variant="outline"
+                      >
+                        {inv.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {inv.status === 'Paid' ? (
+                        <Button variant="ghost" size="sm" onClick={() => handleShowReceipt(inv)}>
+                          <FileText className="mr-2 h-4 w-4" /> Receipt
+                        </Button>
+                      ) : (
+                        <Button variant="default" size="sm" onClick={handlePay}>Pay Now</Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
       </div>
+
+      {/* Receipt Dialog / Bill Page */}
+      <Dialog open={isReceiptOpen} onOpenChange={setIsReceiptOpen}>
+        <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
+          <div className="bg-white p-8 space-y-8" id="printable-receipt">
+            {/* Invoice Header */}
+            <div className="flex justify-between items-start border-b pb-8">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-primary">
+                  <GraduationCap className="h-8 w-8" />
+                  <span className="text-2xl font-black tracking-tight">UniNexus AI</span>
+                </div>
+                <div className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
+                  Integrated Student ERP Platform<br />
+                  Campus Road, Cyber City, 11001
+                </div>
+              </div>
+              <div className="text-right space-y-1">
+                <h2 className="text-3xl font-black uppercase text-slate-900">Receipt</h2>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Digital Payment Confirmation</p>
+              </div>
+            </div>
+
+            {/* Student & Invoice Info */}
+            <div className="grid grid-cols-2 gap-8">
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase text-muted-foreground">Billed To</p>
+                <p className="text-lg font-bold">{user.name}</p>
+                <p className="text-sm text-muted-foreground">{user.course}</p>
+                <p className="text-sm text-muted-foreground font-mono">{user.id}</p>
+              </div>
+              <div className="text-right space-y-1">
+                <p className="text-[10px] font-black uppercase text-muted-foreground">Invoice Details</p>
+                <p className="text-sm font-bold">No: <span className="font-mono">{selectedInvoice?.id}</span></p>
+                <p className="text-sm font-bold">Date: {selectedInvoice?.date}</p>
+                <p className="text-sm font-bold text-green-600">Status: FULLY PAID</p>
+              </div>
+            </div>
+
+            {/* Table of Charges */}
+            <div className="border rounded-xl overflow-hidden">
+              <Table>
+                <TableHeader className="bg-slate-50">
+                  <TableRow>
+                    <TableHead className="font-bold text-slate-900">Description</TableHead>
+                    <TableHead className="text-right font-bold text-slate-900">Amount</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="py-6">
+                      <p className="font-bold">{selectedInvoice?.type}</p>
+                      <p className="text-xs text-muted-foreground">Academic Year 2024-25 • Session 1</p>
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-bold text-lg">{selectedInvoice?.amount}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Total Section */}
+            <div className="flex justify-end pt-4">
+              <div className="w-64 space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-bold">{selectedInvoice?.amount}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Tax (Inclusive)</span>
+                  <span className="font-bold">$0.00</span>
+                </div>
+                <div className="flex justify-between items-center border-t pt-3">
+                  <span className="text-lg font-black uppercase">Total Paid</span>
+                  <span className="text-2xl font-black text-primary">{selectedInvoice?.amount}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer / Notes */}
+            <div className="pt-8 border-t text-center space-y-4">
+              <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                This is a computer generated document. No signature required.
+              </div>
+              <p className="text-[10px] text-muted-foreground italic">
+                Thank you for your payment. For any discrepancies, please contact the accounts department at accounts@uninexus.edu.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter className="bg-slate-50 p-4 border-t flex flex-row justify-between items-center print:hidden">
+            <p className="text-xs text-muted-foreground font-medium">UniNexus Secure Billing v2.4</p>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" onClick={() => setIsReceiptOpen(false)}>Close</Button>
+              <Button size="sm" onClick={handlePrint}>
+                <Printer className="mr-2 h-4 w-4" /> Print Receipt
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

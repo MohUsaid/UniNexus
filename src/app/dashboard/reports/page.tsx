@@ -9,12 +9,12 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const data = [
-  { name: 'Jan', collection: 4000 },
-  { name: 'Feb', collection: 3000 },
-  { name: 'Mar', collection: 2000 },
-  { name: 'Apr', collection: 2780 },
-  { name: 'May', collection: 1890 },
-  { name: 'Jun', collection: 2390 },
+  { name: 'Jan', collection: 400000 },
+  { name: 'Feb', collection: 300000 },
+  { name: 'Mar', collection: 200000 },
+  { name: 'Apr', collection: 278000 },
+  { name: 'May', collection: 189000 },
+  { name: 'Jun', collection: 239000 },
 ];
 
 export default function ReportsPage() {
@@ -33,7 +33,7 @@ export default function ReportsPage() {
           <Card className="border-none shadow-sm">
             <CardHeader>
               <CardTitle>Fee Collection Trends</CardTitle>
-              <CardDescription>Monthly revenue from all modules</CardDescription>
+              <CardDescription>Monthly revenue (in ₹)</CardDescription>
             </CardHeader>
             <CardContent className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -41,7 +41,10 @@ export default function ReportsPage() {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" axisLine={false} tickLine={false} />
                   <YAxis axisLine={false} tickLine={false} />
-                  <Tooltip cursor={{fill: '#f3f4f6'}} />
+                  <Tooltip 
+                    cursor={{fill: '#f3f4f6'}} 
+                    formatter={(value) => [`₹${(Number(value) / 1000).toFixed(0)}k`, 'Collection']}
+                  />
                   <Bar dataKey="collection" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

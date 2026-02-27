@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for an AI chatbot that answers student-specific queries
@@ -11,10 +12,6 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-/**
- * Mock data for demonstration purposes.
- * In a real application, these would be calls to a database or other backend services.
- */
 const mockStudentData: Record<string, any> = {
   'student-123': {
     admission: { status: 'Approved', message: 'Welcome to UniNexus AI!' },
@@ -51,27 +48,22 @@ const mockStudentData: Record<string, any> = {
 const mockFAQData: Record<string, string> = {
   'how to apply': 'You can apply online through the admissions portal on our website. Please navigate to the "Admissions" section and follow the instructions.',
   'admission process': 'The admission process involves submitting an online application, uploading required documents, and attending an interview. You will receive updates via email.',
-  'payment methods': 'We accept online payments via credit card, debit card, and net banking. Bank transfers are also accepted. Please refer to the fee payment section for details.',
-  'contact support': 'For any assistance, please contact our support team at support@uninexus.edu or call us at +1-123-456-7890.',
+  'payment methods': 'We accept online payments via credit card, debit card, and UPI. Bank transfers are also accepted. Please refer to the fee payment section for details.',
+  'contact support': 'For any assistance, please contact our support team at support@uninexus.edu or call us at +91-123-456-7890.',
   'hostel application': 'To apply for hostel accommodation, please fill out the hostel application form available in your student portal after your admission is confirmed.',
 };
 
-// Input schema for the chatbot query
 const StudentErpDataQueryChatbotInputSchema = z.object({
   studentId: z.string().describe('The unique identifier for the student.'),
   query: z.string().describe('The student\'s question to the AI chatbot.'),
 });
 export type StudentErpDataQueryChatbotInput = z.infer<typeof StudentErpDataQueryChatbotInputSchema>;
 
-// Output schema for the chatbot's response
 const StudentErpDataQueryChatbotOutputSchema = z.object({
   answer: z.string().describe('The AI chatbot\'s answer to the student\'s query.'),
 });
 export type StudentErpDataQueryChatbotOutput = z.infer<typeof StudentErpDataQueryChatbotOutputSchema>;
 
-/**
- * Tool to get a student's admission status.
- */
 const getStudentAdmissionStatus = ai.defineTool(
   {
     name: 'getStudentAdmissionStatus',
@@ -94,9 +86,6 @@ const getStudentAdmissionStatus = ai.defineTool(
   }
 );
 
-/**
- * Tool to get a student's fee details (tuition, hostel, transport).
- */
 const getStudentFeeDetails = ai.defineTool(
   {
     name: 'getStudentFeeDetails',
@@ -127,9 +116,6 @@ const getStudentFeeDetails = ai.defineTool(
   }
 );
 
-/**
- * Tool to get a student's hostel allocation details.
- */
 const getStudentHostelAllocation = ai.defineTool(
   {
     name: 'getStudentHostelAllocation',
@@ -153,9 +139,6 @@ const getStudentHostelAllocation = ai.defineTool(
   }
 );
 
-/**
- * Tool to get a student's transport route details.
- */
 const getStudentTransportRoute = ai.defineTool(
   {
     name: 'getStudentTransportRoute',
@@ -180,9 +163,6 @@ const getStudentTransportRoute = ai.defineTool(
   }
 );
 
-/**
- * Tool to get an answer to a general FAQ.
- */
 const getFAQAnswer = ai.defineTool(
   {
     name: 'getFAQAnswer',
@@ -205,10 +185,6 @@ const getFAQAnswer = ai.defineTool(
   }
 );
 
-/**
- * The Genkit prompt for the student ERP data query chatbot.
- * It leverages tools to fetch real-time student data and answers general FAQs.
- */
 const studentErpDataQueryChatbotPrompt = ai.definePrompt({
   name: 'studentErpDataQueryChatbotPrompt',
   input: { schema: StudentErpDataQueryChatbotInputSchema },
@@ -220,7 +196,7 @@ const studentErpDataQueryChatbotPrompt = ai.definePrompt({
     getStudentTransportRoute,
     getFAQAnswer,
   ],
-  prompt: `You are UniNexus AI, an intelligent assistant for a Student ERP platform. Your goal is to provide accurate, real-time answers to student queries.
+  prompt: `You are UniNexus AI, an intelligent assistant for a Student ERP platform. Your goal is to provide accurate, real-time answers to student queries. All currency values mentioned must be in Indian Rupees (₹).
 
 The student\'s unique ID is: {{{studentId}}}
 
@@ -233,10 +209,6 @@ Be concise and direct in your answers. Do not make up information. If you cannot
 Student's Query: {{{query}}}`,
 });
 
-/**
- * Implements the Genkit flow for the Student ERP Data Query Chatbot.
- * This flow uses a prompt that leverages various tools to answer student-specific questions.
- */
 const studentErpDataQueryChatbotFlow = ai.defineFlow(
   {
     name: 'studentErpDataQueryChatbotFlow',
@@ -249,11 +221,6 @@ const studentErpDataQueryChatbotFlow = ai.defineFlow(
   }
 );
 
-/**
- * Wrapper function to invoke the student ERP data query chatbot flow.
- * @param input - The input containing the student ID and their query.
- * @returns The chatbot's answer to the query.
- */
 export async function studentErpDataQueryChatbot(
   input: StudentErpDataQueryChatbotInput
 ): Promise<StudentErpDataQueryChatbotOutput> {

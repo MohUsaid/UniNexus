@@ -43,9 +43,9 @@ export default function FeesPage() {
   if (!user) return null;
 
   const invoices: Invoice[] = [
-    { id: 'INV-2024-001', type: 'Tuition Fee (Sem 1)', amount: '$15,000', date: 'Aug 01, 2024', status: 'Paid' },
-    { id: 'INV-2024-002', type: 'Transport Fee', amount: '$2,000', date: 'Aug 05, 2024', status: 'Paid' },
-    { id: 'INV-2024-003', type: 'Hostel Fee', amount: '$5,000', date: hostelPaid ? 'Sep 05, 2024' : '-', status: hostelPaid ? 'Paid' : 'Pending' },
+    { id: 'INV-2024-001', type: 'Tuition Fee (Sem 1)', amount: '₹15,000', date: 'Aug 01, 2024', status: 'Paid' },
+    { id: 'INV-2024-002', type: 'Transport Fee', amount: '₹2,000', date: 'Aug 05, 2024', status: 'Paid' },
+    { id: 'INV-2024-003', type: 'Hostel Fee', amount: '₹5,000', date: hostelPaid ? 'Sep 05, 2024' : '-', status: hostelPaid ? 'Paid' : 'Pending' },
   ];
 
   const handleShowReceipt = (invoice: Invoice) => {
@@ -80,8 +80,8 @@ export default function FeesPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Paid" value={hostelPaid ? "$22,000" : "$17,000"} icon={CreditCard} />
-          <StatCard label="Pending Dues" value={hostelPaid ? "$0" : "$5,000"} icon={AlertCircle} className={hostelPaid ? "" : "bg-amber-50"} />
+          <StatCard label="Total Paid" value={hostelPaid ? "₹22,000" : "₹17,000"} icon={CreditCard} />
+          <StatCard label="Pending Dues" value={hostelPaid ? "₹0" : "₹5,000"} icon={AlertCircle} className={hostelPaid ? "" : "bg-amber-50"} />
           <StatCard label="Next Due Date" value={hostelPaid ? "N/A" : "Sept 15, 2024"} icon={Download} />
         </div>
 
@@ -136,7 +136,6 @@ export default function FeesPage() {
         </Card>
       </div>
 
-      {/* Receipt Dialog / Bill Page */}
       <Dialog open={isReceiptOpen} onOpenChange={setIsReceiptOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
           <DialogHeader className="sr-only">
@@ -146,7 +145,6 @@ export default function FeesPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="bg-white p-8 space-y-8" id="printable-receipt">
-            {/* Invoice Header */}
             <div className="flex justify-between items-start border-b pb-8">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-primary">
@@ -164,7 +162,6 @@ export default function FeesPage() {
               </div>
             </div>
 
-            {/* Student & Invoice Info */}
             <div className="grid grid-cols-2 gap-8">
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase text-muted-foreground">Billed To</p>
@@ -180,7 +177,6 @@ export default function FeesPage() {
               </div>
             </div>
 
-            {/* Table of Charges */}
             <div className="border rounded-xl overflow-hidden">
               <Table>
                 <TableHeader className="bg-slate-50">
@@ -201,7 +197,6 @@ export default function FeesPage() {
               </Table>
             </div>
 
-            {/* Total Section */}
             <div className="flex justify-end pt-4">
               <div className="w-64 space-y-3">
                 <div className="flex justify-between text-sm">
@@ -210,7 +205,7 @@ export default function FeesPage() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tax (Inclusive)</span>
-                  <span className="font-bold">$0.00</span>
+                  <span className="font-bold">₹0.00</span>
                 </div>
                 <div className="flex justify-between items-center border-t pt-3">
                   <span className="text-lg font-black uppercase">Total Paid</span>
@@ -219,7 +214,6 @@ export default function FeesPage() {
               </div>
             </div>
 
-            {/* Footer / Notes */}
             <div className="pt-8 border-t text-center space-y-4">
               <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                 <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />

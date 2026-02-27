@@ -43,7 +43,7 @@ export default function TransportFeesPage() {
                 <TableRow>
                   <TableCell className="pl-6 font-medium">John Doe</TableCell>
                   <TableCell>Route 3</TableCell>
-                  <TableCell>$2,000</TableCell>
+                  <TableCell>₹2,000</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700">Paid</Badge></TableCell>
                   <TableCell className="text-right pr-6">
                     <Button variant="ghost" size="sm">View</Button>
@@ -52,7 +52,7 @@ export default function TransportFeesPage() {
                 <TableRow>
                   <TableCell className="pl-6 font-medium">Jane Wilson</TableCell>
                   <TableCell>Route 1</TableCell>
-                  <TableCell>$2,500</TableCell>
+                  <TableCell>₹2,500</TableCell>
                   <TableCell><Badge variant="destructive">Overdue</Badge></TableCell>
                   <TableCell className="text-right pr-6">
                     <Button variant="ghost" size="sm" className="text-destructive">Send Alert</Button>

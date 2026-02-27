@@ -16,12 +16,12 @@ import {
   Users, 
   FileCheck, 
   BarChart3,
-  Menu,
   ChevronRight,
   GraduationCap,
   ShieldAlert,
-  MapPin,
-  ClipboardList
+  CheckCircle2,
+  Clock,
+  AlertCircle
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -34,16 +34,16 @@ import {
   SidebarProvider, 
   SidebarTrigger,
   SidebarRail,
-  SidebarInset,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent
+  SidebarInset
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { User, Role } from '@/lib/types';
 import { mockNotifications } from '@/lib/mock-data';
+import { cn } from '@/lib/utils';
 
 const roleMenus: Record<Role, any[]> = {
   'Student': [
@@ -73,13 +73,10 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'User Management', icon: ShieldAlert, url: '/dashboard/users' },
     { title: 'Analytics & Reports', icon: BarChart3, url: '/dashboard/reports' },
     { title: 'System Settings', icon: Settings, url: '/dashboard/settings' },
-    // Academic & Admission
     { title: 'Admissions', icon: FileCheck, url: '/dashboard/applications' },
     { title: 'Student Records', icon: Users, url: '/dashboard/students' },
-    // Hostel
     { title: 'Room Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
     { title: 'Hostel Fees', icon: CreditCard, url: '/dashboard/hostel-fees' },
-    // Transport
     { title: 'Transport Routes', icon: Bus, url: '/dashboard/transport-routes' },
     { title: 'Transport Fees', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
@@ -87,6 +84,7 @@ const roleMenus: Record<Role, any[]> = {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser] = React.useState<User | null>(null);
+  const [notifications, setNotifications] = React.useState(mockNotifications);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -106,8 +104,12 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     router.push('/login');
   };
 
+  const handleMarkAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+  };
+
   const menuItems = roleMenus[user.role] || [];
-  const unreadCount = mockNotifications.filter(n => !n.isRead).length;
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (
     <SidebarProvider>
@@ -179,12 +181,63 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
             <div className="flex items-center gap-4">
               <div className="relative">
-                <Button variant="ghost" size="icon" className="rounded-full">
-                  <Bell className="h-5 w-5 text-muted-foreground" />
-                </Button>
-                {unreadCount > 0 && (
-                  <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-destructive rounded-full" />
-                )}
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="icon" className="rounded-full relative">
+                      <Bell className="h-5 w-5 text-muted-foreground" />
+                      {unreadCount > 0 && (
+                        <span className="absolute top-2 right-2 h-2.5 w-2.5 bg-destructive rounded-full border-2 border-white" />
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-80 p-0 mr-4 shadow-2xl border-none">
+                    <div className="bg-primary p-4 text-white flex justify-between items-center rounded-t-lg">
+                      <h3 className="font-bold text-sm">Notifications</h3>
+                      {unreadCount > 0 && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-[10px] h-auto p-0 text-white hover:bg-transparent hover:text-white/80"
+                          onClick={handleMarkAllRead}
+                        >
+                          Mark all read
+                        </Button>
+                      )}
+                    </div>
+                    <ScrollArea className="h-[350px]">
+                      {notifications.length > 0 ? (
+                        <div className="divide-y">
+                          {notifications.map((n) => (
+                            <div key={n.id} className={cn("p-4 transition-colors", !n.isRead && "bg-primary/5")}>
+                              <div className="flex gap-3">
+                                {n.priority === 'High' ? (
+                                  <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
+                                ) : n.isRead ? (
+                                  <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
+                                ) : (
+                                  <Clock className="h-4 w-4 text-primary shrink-0" />
+                                )}
+                                <div className="space-y-1">
+                                  <p className={cn("text-xs font-bold", !n.isRead ? "text-primary" : "text-foreground")}>{n.title}</p>
+                                  <p className="text-[11px] text-muted-foreground leading-relaxed">{n.message}</p>
+                                  <p className="text-[9px] text-muted-foreground/60">{new Date(n.timestamp).toLocaleDateString()} • {new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="p-8 text-center space-y-2">
+                          <Bell className="h-8 w-8 text-muted/30 mx-auto" />
+                          <p className="text-xs text-muted-foreground">All caught up!</p>
+                        </div>
+                      )}
+                    </ScrollArea>
+                    <div className="p-2 border-t bg-muted/20 rounded-b-lg">
+                      <Button variant="ghost" className="w-full text-[10px] font-bold h-8">View All Activity</Button>
+                    </div>
+                  </PopoverContent>
+                </Popover>
               </div>
               <div className="h-8 w-px bg-border mx-2" />
               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-medium hidden sm:flex">

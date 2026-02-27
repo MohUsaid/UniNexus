@@ -252,9 +252,6 @@ function StudentDashboard({ user }: { user: User }) {
                   <Progress value={course.grade.startsWith('A') ? 90 : 75} className="h-1.5" />
                 </div>
               ))}
-              {studentData.courses.length === 0 && (
-                <p className="text-sm text-muted-foreground text-center py-4 italic">No course data available for this semester.</p>
-              )}
             </div>
           </CardContent>
         </Card>
@@ -265,7 +262,6 @@ function StudentDashboard({ user }: { user: User }) {
               <CardTitle className="text-lg">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3">
-              {/* Upload Docs Action */}
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
@@ -290,21 +286,10 @@ function StudentDashboard({ user }: { user: User }) {
                       <Input type="file" className="hidden" id="doc-upload" />
                       <Button variant="outline" size="sm" onClick={() => document.getElementById('doc-upload')?.click()}>Select File</Button>
                     </div>
-                    <div className="space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Recent Uploads</p>
-                      <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
-                        <div className="flex items-center gap-2">
-                          <FileCheck className="h-4 w-4 text-green-500" />
-                          <span className="text-xs font-medium">Marksheet_Semester_4.pdf</span>
-                        </div>
-                        <Badge variant="secondary" className="text-[8px]">Verified</Badge>
-                      </div>
-                    </div>
                   </div>
                 </DialogContent>
               </Dialog>
 
-              {/* Timetable Action */}
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
@@ -345,14 +330,9 @@ function StudentDashboard({ user }: { user: User }) {
                       </TableBody>
                     </Table>
                   </div>
-                  <DialogFooter className="flex justify-between sm:justify-between items-center bg-primary/5 p-4 rounded-xl mt-4">
-                    <p className="text-[10px] text-muted-foreground font-medium">Next Class: Operating Systems in 45 mins (Room 402)</p>
-                    <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer className="mr-2 h-3 w-3" /> Print PDF</Button>
-                  </DialogFooter>
                 </DialogContent>
               </Dialog>
 
-              {/* Hall Ticket Action */}
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
@@ -386,24 +366,6 @@ function StudentDashboard({ user }: { user: User }) {
                           <p className="text-xs font-mono mt-1">{user.id}</p>
                         </div>
                       </div>
-                      <div className="space-y-2">
-                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Upcoming Exams</p>
-                        <div className="space-y-1">
-                           {[
-                             { subject: 'Data Structures', date: 'Sept 20, 10:00 AM' },
-                             { subject: 'Operating Systems', date: 'Sept 22, 10:00 AM' },
-                             { subject: 'Database Systems', date: 'Sept 25, 02:00 PM' }
-                           ].map((exam, i) => (
-                             <div key={i} className="flex justify-between p-2 rounded-lg bg-muted/30 text-xs">
-                               <span className="font-bold">{exam.subject}</span>
-                               <span className="text-muted-foreground font-medium">{exam.date}</span>
-                             </div>
-                           ))}
-                        </div>
-                      </div>
-                      <div className="flex justify-center p-4 bg-slate-50 border-2 border-dashed rounded-2xl">
-                        <QrCode className="h-20 w-20 opacity-50" />
-                      </div>
                       <Button className="w-full bg-destructive hover:bg-destructive/90" onClick={() => toast({ title: "Downloading...", description: "Your Hall Ticket is being generated." })}>
                         <Download className="mr-2 h-4 w-4" /> Download as PDF
                       </Button>
@@ -412,7 +374,6 @@ function StudentDashboard({ user }: { user: User }) {
                 </DialogContent>
               </Dialog>
 
-              {/* Helpdesk Action */}
               <Dialog>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
@@ -437,25 +398,6 @@ function StudentDashboard({ user }: { user: User }) {
                           </Button>
                         ))}
                       </div>
-                      <div className="p-4 rounded-xl bg-primary/5 space-y-2">
-                         <p className="text-xs font-bold flex items-center gap-2"><MessageSquare className="h-3 w-3 text-primary" /> Live Chat Available</p>
-                         <p className="text-[10px] text-muted-foreground">Mon-Fri: 9AM - 6PM</p>
-                         <Button size="sm" className="w-full text-[10px]" variant="outline" onClick={() => toast({ title: "Connecting", description: "Waiting for an available agent..." })}>Start Chat</Button>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <p className="text-xs font-black uppercase text-muted-foreground tracking-widest">Drop a Message</p>
-                      <div className="space-y-3">
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold">Subject</Label>
-                          <Input placeholder="What do you need help with?" className="h-8 text-xs" />
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold">Description</Label>
-                          <textarea className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs h-24" placeholder="Describe your issue in detail..." />
-                        </div>
-                        <Button className="w-full text-xs" onClick={() => toast({ title: "Ticket Created", description: "Reference: #UN-9283-X" })}>Submit Ticket</Button>
-                      </div>
                     </div>
                   </div>
                 </DialogContent>
@@ -473,7 +415,7 @@ function StudentDashboard({ user }: { user: User }) {
               <p className="text-xs text-muted-foreground">Your Hostel Fee for Sep 2024 is still pending. Pay before Sep 15 to avoid fines.</p>
               {!isPaid && (
                 <Button size="sm" className="w-full text-xs" onClick={handlePayHostel}>
-                  Pay $5,000 Now <ArrowRight className="ml-2 h-3 w-3" />
+                  Pay ₹5,000 Now <ArrowRight className="ml-2 h-3 w-3" />
                 </Button>
               )}
               {isPaid && (
@@ -549,47 +491,6 @@ function HostelDashboard() {
         <StatCard label="Occupancy Rate" value="91.6%" icon={TrendingUp} />
         <StatCard label="Pending Fees" value="12" description="Overdue payments" icon={CreditCard} />
       </div>
-      <Card className="border-none shadow-sm">
-        <CardHeader>
-          <CardTitle>Room Occupancy Tracking</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Wing</TableHead>
-                <TableHead>Total Rooms</TableHead>
-                <TableHead>Occupied</TableHead>
-                <TableHead>Vacant</TableHead>
-                <TableHead>Staff Assigned</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell className="font-medium">Boys Hostel - Wing A</TableCell>
-                <TableCell>150</TableCell>
-                <TableCell>148</TableCell>
-                <TableCell>2</TableCell>
-                <TableCell>John Miller</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">Boys Hostel - Wing B</TableCell>
-                <TableCell>150</TableCell>
-                <TableCell>135</TableCell>
-                <TableCell>15</TableCell>
-                <TableCell>David Clerk</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">Girls Hostel - Wing A</TableCell>
-                <TableCell>200</TableCell>
-                <TableCell>175</TableCell>
-                <TableCell>25</TableCell>
-                <TableCell>Emma Watson</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
@@ -603,53 +504,18 @@ function TransportDashboard() {
         <StatCard label="Total Capacity" value="1,200" icon={Users} />
         <StatCard label="Fee Collection" value="88%" icon={TrendingUp} />
       </div>
-      <Card className="border-none shadow-sm">
-        <CardHeader>
-          <CardTitle>Live Route Overview</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Route Name</TableHead>
-                <TableHead>Bus Number</TableHead>
-                <TableHead>Driver</TableHead>
-                <TableHead>Assigned Students</TableHead>
-                <TableHead>Occupancy</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow>
-                <TableCell className="font-medium">Route 1 - City Center</TableCell>
-                <TableCell>BUS-001</TableCell>
-                <TableCell>Robert Smith</TableCell>
-                <TableCell>48</TableCell>
-                <TableCell>96%</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableCell className="font-medium">Route 2 - Suburbs North</TableCell>
-                <TableCell>BUS-004</TableCell>
-                <TableCell>James Dean</TableCell>
-                <TableCell>35</TableCell>
-                <TableCell>70%</TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
     </div>
   );
 }
 
 function AdminDashboard() {
-  const { toast } = useToast();
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="System Users" value="3,240" icon={Users} trend={{ value: 5, positive: true }} />
         <StatCard label="Admissions" value="1,890" description="Approved this session" icon={FileCheck} />
         <StatCard label="Hostel Capacity" value="92%" description="455/500 Occupied" icon={HomeIcon} />
-        <StatCard label="Total Revenue" value="$1.24M" description="Fees collected" icon={CreditCard} trend={{ value: 12, positive: true }} />
+        <StatCard label="Total Revenue" value="₹1.24Cr" description="Fees collected" icon={CreditCard} trend={{ value: 12, positive: true }} />
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -685,7 +551,7 @@ function AdminDashboard() {
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div><p className="text-xl font-bold">500</p><p className="text-[10px] text-muted-foreground uppercase">Rooms</p></div>
                 <div><p className="text-xl font-bold text-secondary">455</p><p className="text-[10px] text-muted-foreground uppercase">Occupied</p></div>
-                <div><p className="text-xl font-bold text-amber-600">$5k</p><p className="text-[10px] text-muted-foreground uppercase">Due Fees</p></div>
+                <div><p className="text-xl font-bold text-amber-600">₹5L</p><p className="text-[10px] text-muted-foreground uppercase">Due Fees</p></div>
               </div>
             </div>
 
@@ -705,54 +571,6 @@ function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
-
-        <div className="space-y-6">
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">Control Center</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "User Management", description: "Navigating to user records..." })}>
-                <Users className="h-4 w-4" />
-                <span className="text-[10px]">Add User</span>
-              </Button>
-              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Global Settings", description: "Opening system config..." })}>
-                <Settings className="h-4 w-4" />
-                <span className="text-[10px]">System Config</span>
-              </Button>
-              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Financials", description: "Generating audit trail..." })}>
-                <TrendingUp className="h-4 w-4" />
-                <span className="text-[10px]">Audit Logs</span>
-              </Button>
-              <Button variant="outline" className="h-16 flex flex-col gap-1 p-2" onClick={() => toast({ title: "Backup", description: "Initiating cloud backup..." })}>
-                <Download className="h-4 w-4" />
-                <span className="text-[10px]">Cloud Sync</span>
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">System Alerts</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex gap-3 text-xs border-b pb-3">
-                <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
-                <div>
-                  <p className="font-bold">Payment Gateway Lag</p>
-                  <p className="text-muted-foreground">Stripe response time is higher than usual.</p>
-                </div>
-              </div>
-              <div className="flex gap-3 text-xs">
-                <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
-                <div>
-                  <p className="font-bold">Hostel Backup Done</p>
-                  <p className="text-muted-foreground">Allocation tables successfully backed up.</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

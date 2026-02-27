@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CreditCard, Filter } from 'lucide-react';
+import { Filter } from 'lucide-react';
 
 export default function HostelFeesPage() {
   return (
@@ -38,7 +38,7 @@ export default function HostelFeesPage() {
                 <TableRow>
                   <TableCell className="pl-6 font-medium">John Doe</TableCell>
                   <TableCell>B-201</TableCell>
-                  <TableCell>$5,000</TableCell>
+                  <TableCell>₹5,000</TableCell>
                   <TableCell><Badge variant="outline" className="text-amber-600 border-amber-200">Pending</Badge></TableCell>
                   <TableCell className="text-right pr-6">
                     <Button variant="ghost" size="sm">Notify</Button>
@@ -47,7 +47,7 @@ export default function HostelFeesPage() {
                 <TableRow>
                   <TableCell className="pl-6 font-medium">Mike Ross</TableCell>
                   <TableCell>B-305</TableCell>
-                  <TableCell>$5,000</TableCell>
+                  <TableCell>₹5,000</TableCell>
                   <TableCell><Badge className="bg-green-100 text-green-700">Paid</Badge></TableCell>
                   <TableCell className="text-right pr-6">
                     <Button variant="ghost" size="sm">Receipt</Button>

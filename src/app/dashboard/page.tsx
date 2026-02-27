@@ -27,7 +27,10 @@ import {
   IdCard,
   QrCode,
   ShieldCheck,
-  Printer
+  Printer,
+  Search,
+  MessageSquare,
+  HelpCircle
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -43,9 +46,12 @@ import {
   DialogHeader, 
   DialogTitle, 
   DialogTrigger,
-  DialogDescription
+  DialogDescription,
+  DialogFooter
 } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
@@ -66,7 +72,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1">
               {user.role === 'Student' ? `Hello, ${user.name.split(' ')[0]}!` : `Welcome, ${user.name}`}
@@ -92,7 +98,6 @@ export default function DashboardPage() {
                     <DialogDescription>Your official UniNexus Digital Identity card and scannable verification code.</DialogDescription>
                   </DialogHeader>
                   <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative group">
-                    {/* ID Card Header */}
                     <div className="bg-primary p-6 text-white flex justify-between items-center relative overflow-hidden">
                       <div className="absolute -right-10 -top-10 bg-white/10 w-40 h-40 rounded-full blur-2xl" />
                       <div className="relative z-10 flex items-center gap-2">
@@ -102,9 +107,8 @@ export default function DashboardPage() {
                       <Badge variant="outline" className="border-white/30 text-white bg-white/10">STUDENT ID</Badge>
                     </div>
 
-                    {/* ID Card Body */}
                     <div className="p-8 text-center space-y-6">
-                      <Avatar className="h-32 w-32 mx-auto border-4 border-primary/20 shadow-xl ring-8 ring-primary/5">
+                      <Avatar className="h-32 w-32 mx-auto border-4 border-primary/10 shadow-xl ring-8 ring-primary/5">
                         <AvatarImage src={`https://picsum.photos/seed/${user.id}/200/200`} />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                       </Avatar>
@@ -137,7 +141,6 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    {/* ID Card Footer */}
                     <div className="bg-slate-900 p-4 text-center">
                       <Button variant="ghost" className="text-white hover:text-white hover:bg-white/10 w-full text-xs font-bold uppercase tracking-widest h-auto py-2" onClick={() => window.print()}>
                         <Printer className="mr-2 h-3 w-3" /> Print ID
@@ -171,6 +174,13 @@ function StudentDashboard({ user }: { user: User }) {
     transport: { route: 'TBD', bus: 'TBD', stop: 'TBD' },
     courses: []
   };
+
+  const timetable = [
+    { time: '09:00 - 10:00', mon: 'CS301', tue: 'CS302', wed: 'CS303', thu: 'CS301', fri: 'Lab CS' },
+    { time: '10:00 - 11:00', mon: 'CS302', tue: 'CS301', wed: 'CS301', thu: 'CS302', fri: 'Lab CS' },
+    { time: '11:15 - 12:15', mon: 'MA101', tue: 'CS303', wed: 'MA101', thu: 'MA101', fri: 'Seminar' },
+    { time: '01:30 - 02:30', mon: 'Sports', tue: 'Seminar', wed: 'Sports', thu: 'CS303', fri: 'Mentorship' },
+  ];
 
   const handlePayHostel = () => {
     toast({
@@ -255,22 +265,201 @@ function StudentDashboard({ user }: { user: User }) {
               <CardTitle className="text-lg">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="h-20 flex flex-col gap-2 bg-white hover:bg-white/90" onClick={() => toast({ title: "Upload Docs", description: "Opening document portal..." })}>
-                <Upload className="h-4 w-4 text-primary" />
-                <span className="text-[10px] font-bold">Upload Docs</span>
-              </Button>
-              <Button variant="outline" className="h-20 flex flex-col gap-2 bg-white hover:bg-white/90" onClick={() => toast({ title: "Schedule", description: "Loading your timetable..." })}>
-                <Calendar className="h-4 w-4 text-primary" />
-                <span className="text-[10px] font-bold">Timetable</span>
-              </Button>
-              <Button variant="outline" className="h-20 flex flex-col gap-2 bg-white hover:bg-white/90" onClick={() => toast({ title: "Hall Ticket", description: "Generating exam admit card..." })}>
-                <FileText className="h-4 w-4 text-primary" />
-                <span className="text-[10px] font-bold">Hall Ticket</span>
-              </Button>
-              <Button variant="outline" className="h-20 flex flex-col gap-2 bg-white hover:bg-white/90" onClick={() => toast({ title: "Support", description: "Connecting to student helpdesk..." })}>
-                <Users className="h-4 w-4 text-primary" />
-                <span className="text-[10px] font-bold">Helpdesk</span>
-              </Button>
+              {/* Upload Docs Action */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
+                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                      <Upload className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider">Upload Docs</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Document Upload Portal</DialogTitle>
+                    <DialogDescription>Submit your required documents for verification.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="border-2 border-dashed border-muted-foreground/20 rounded-xl p-8 text-center space-y-3">
+                      <Upload className="h-8 w-8 text-primary mx-auto opacity-50" />
+                      <div>
+                        <p className="text-sm font-bold">Click to upload or drag and drop</p>
+                        <p className="text-[10px] text-muted-foreground">PDF, JPG or PNG (max. 10MB)</p>
+                      </div>
+                      <Input type="file" className="hidden" id="doc-upload" />
+                      <Button variant="outline" size="sm" onClick={() => document.getElementById('doc-upload')?.click()}>Select File</Button>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Recent Uploads</p>
+                      <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border">
+                        <div className="flex items-center gap-2">
+                          <FileCheck className="h-4 w-4 text-green-500" />
+                          <span className="text-xs font-medium">Marksheet_Semester_4.pdf</span>
+                        </div>
+                        <Badge variant="secondary" className="text-[8px]">Verified</Badge>
+                      </div>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Timetable Action */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
+                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                      <Clock className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider">Timetable</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-3xl">
+                  <DialogHeader>
+                    <DialogTitle>Semester Timetable</DialogTitle>
+                    <DialogDescription>Your scheduled classes for the current week.</DialogDescription>
+                  </DialogHeader>
+                  <div className="border rounded-xl overflow-hidden mt-4">
+                    <Table>
+                      <TableHeader className="bg-muted/50">
+                        <TableRow>
+                          <TableHead className="w-32 font-bold">Time</TableHead>
+                          <TableHead className="font-bold">Mon</TableHead>
+                          <TableHead className="font-bold">Tue</TableHead>
+                          <TableHead className="font-bold">Wed</TableHead>
+                          <TableHead className="font-bold">Thu</TableHead>
+                          <TableHead className="font-bold">Fri</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {timetable.map((row, idx) => (
+                          <TableRow key={idx}>
+                            <TableCell className="font-mono text-xs font-bold text-muted-foreground">{row.time}</TableCell>
+                            <TableCell className="text-xs font-medium">{row.mon}</TableCell>
+                            <TableCell className="text-xs font-medium">{row.tue}</TableCell>
+                            <TableCell className="text-xs font-medium">{row.wed}</TableCell>
+                            <TableCell className="text-xs font-medium">{row.thu}</TableCell>
+                            <TableCell className="text-xs font-medium">{row.fri}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                  <DialogFooter className="flex justify-between sm:justify-between items-center bg-primary/5 p-4 rounded-xl mt-4">
+                    <p className="text-[10px] text-muted-foreground font-medium">Next Class: Operating Systems in 45 mins (Room 402)</p>
+                    <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer className="mr-2 h-3 w-3" /> Print PDF</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Hall Ticket Action */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
+                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                      <FileText className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider">Hall Ticket</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="p-0 border-none bg-transparent overflow-hidden max-w-md">
+                   <DialogHeader className="sr-only">
+                    <DialogTitle>Exam Hall Ticket</DialogTitle>
+                    <DialogDescription>Official admit card for your upcoming examinations.</DialogDescription>
+                  </DialogHeader>
+                  <div className="bg-white rounded-3xl overflow-hidden shadow-2xl">
+                    <div className="bg-destructive p-6 text-white flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-6 w-6" />
+                        <span className="font-black tracking-tight uppercase">Exam Admit Card</span>
+                      </div>
+                      <Badge variant="outline" className="border-white/30 text-white">SEM 5</Badge>
+                    </div>
+                    <div className="p-8 space-y-6">
+                      <div className="flex gap-4 border-b pb-6">
+                        <Avatar className="h-20 w-20 rounded-xl border-2 border-muted">
+                           <AvatarImage src={`https://picsum.photos/seed/${user.id}/100/100`} />
+                        </Avatar>
+                        <div className="flex-1">
+                          <p className="text-lg font-black">{user.name}</p>
+                          <p className="text-xs font-bold text-muted-foreground">{user.course}</p>
+                          <p className="text-xs font-mono mt-1">{user.id}</p>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Upcoming Exams</p>
+                        <div className="space-y-1">
+                           {[
+                             { subject: 'Data Structures', date: 'Sept 20, 10:00 AM' },
+                             { subject: 'Operating Systems', date: 'Sept 22, 10:00 AM' },
+                             { subject: 'Database Systems', date: 'Sept 25, 02:00 PM' }
+                           ].map((exam, i) => (
+                             <div key={i} className="flex justify-between p-2 rounded-lg bg-muted/30 text-xs">
+                               <span className="font-bold">{exam.subject}</span>
+                               <span className="text-muted-foreground font-medium">{exam.date}</span>
+                             </div>
+                           ))}
+                        </div>
+                      </div>
+                      <div className="flex justify-center p-4 bg-slate-50 border-2 border-dashed rounded-2xl">
+                        <QrCode className="h-20 w-20 opacity-50" />
+                      </div>
+                      <Button className="w-full bg-destructive hover:bg-destructive/90" onClick={() => toast({ title: "Downloading...", description: "Your Hall Ticket is being generated." })}>
+                        <Download className="mr-2 h-4 w-4" /> Download as PDF
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* Helpdesk Action */}
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2 bg-white hover:bg-primary/5 transition-all group">
+                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                      <Users className="h-4 w-4 text-primary" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider">Helpdesk</span>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Student Support Center</DialogTitle>
+                    <DialogDescription>Get help with your academic or campus queries.</DialogDescription>
+                  </DialogHeader>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+                    <div className="space-y-4">
+                      <p className="text-xs font-black uppercase text-muted-foreground tracking-widest">Common Topics</p>
+                      <div className="space-y-2">
+                        {['Fee Payment Issues', 'Hostel Maintenance', 'Course Registration', 'Transport Route Changes'].map((topic, i) => (
+                          <Button key={i} variant="ghost" className="w-full justify-start text-xs h-9 border bg-background hover:bg-primary/5">
+                            <HelpCircle className="mr-2 h-3 w-3 text-primary" /> {topic}
+                          </Button>
+                        ))}
+                      </div>
+                      <div className="p-4 rounded-xl bg-primary/5 space-y-2">
+                         <p className="text-xs font-bold flex items-center gap-2"><MessageSquare className="h-3 w-3 text-primary" /> Live Chat Available</p>
+                         <p className="text-[10px] text-muted-foreground">Mon-Fri: 9AM - 6PM</p>
+                         <Button size="sm" className="w-full text-[10px]" variant="outline" onClick={() => toast({ title: "Connecting", description: "Waiting for an available agent..." })}>Start Chat</Button>
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <p className="text-xs font-black uppercase text-muted-foreground tracking-widest">Drop a Message</p>
+                      <div className="space-y-3">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Subject</Label>
+                          <Input placeholder="What do you need help with?" className="h-8 text-xs" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Description</Label>
+                          <textarea className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs h-24" placeholder="Describe your issue in detail..." />
+                        </div>
+                        <Button className="w-full text-xs" onClick={() => toast({ title: "Ticket Created", description: "Reference: #UN-9283-X" })}>Submit Ticket</Button>
+                      </div>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
 

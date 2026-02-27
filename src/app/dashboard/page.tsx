@@ -87,9 +87,9 @@ export default function DashboardPage() {
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px] p-0 overflow-hidden border-none bg-transparent">
-                  <DialogHeader className="hidden">
+                  <DialogHeader className="sr-only">
                     <DialogTitle>Student Virtual ID</DialogTitle>
-                    <DialogDescription>Your official UniNexus Digital Identity card.</DialogDescription>
+                    <DialogDescription>Your official UniNexus Digital Identity card and scannable verification code.</DialogDescription>
                   </DialogHeader>
                   <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative group">
                     {/* ID Card Header */}

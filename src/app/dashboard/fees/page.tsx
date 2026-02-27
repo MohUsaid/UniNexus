@@ -139,6 +139,12 @@ export default function FeesPage() {
       {/* Receipt Dialog / Bill Page */}
       <Dialog open={isReceiptOpen} onOpenChange={setIsReceiptOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Fee Payment Receipt</DialogTitle>
+            <DialogDescription>
+              Digital confirmation of your fee payment for {selectedInvoice?.type}.
+            </DialogDescription>
+          </DialogHeader>
           <div className="bg-white p-8 space-y-8" id="printable-receipt">
             {/* Invoice Header */}
             <div className="flex justify-between items-start border-b pb-8">

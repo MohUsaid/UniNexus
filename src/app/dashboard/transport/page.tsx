@@ -5,107 +5,177 @@ import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Bus, Clock, MapPin, Phone, User, MessageSquare } from 'lucide-react';
+import { 
+  Bus, 
+  Clock, 
+  MapPin, 
+  Phone, 
+  User, 
+  MessageSquare, 
+  Navigation,
+  CheckCircle2,
+  Calendar,
+  AlertCircle
+} from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 export default function TransportPage() {
   const { toast } = useToast();
 
+  const stops = [
+    { name: 'City Terminal', time: '07:00 AM', type: 'Start' },
+    { name: 'Main Street Mall', time: '07:15 AM', type: 'Stop' },
+    { name: 'Green Valley', time: '07:30 AM', type: 'Personal', highlight: true },
+    { name: 'Corporate Hub', time: '07:45 AM', type: 'Stop' },
+    { name: 'UniNexus Campus', time: '08:00 AM', type: 'End' },
+  ];
+
   const handleCallDriver = () => {
     toast({
       title: "Calling Driver",
-      description: "Dialing +1 (555) 123-4567... (Demo)",
+      description: "Connecting to Robert Smith (+1-555-123-4567)...",
     });
   };
 
-  const handleMessageDriver = () => {
+  const handleTrackBus = () => {
     toast({
-      title: "Chat Unavailable",
-      description: "The transport messaging feature is currently in maintenance.",
+      title: "Live Tracking",
+      description: "Opening real-time bus location map...",
     });
   };
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline">Transport Route</h1>
-          <p className="text-muted-foreground">Details about your daily commute and bus schedule.</p>
+      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Commute</h1>
+            <p className="text-muted-foreground font-medium text-lg">Route 3 (Downtown) • BUS-007</p>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={handleTrackBus}>
+              <Navigation className="mr-2 h-4 w-4 text-primary" /> Track Live
+            </Button>
+            <Badge className="px-4 py-1.5 text-sm font-bold bg-green-100 text-green-700 border-none shadow-sm">
+              <CheckCircle2 className="mr-2 h-4 w-4" /> Service Active
+            </Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Route" value="Route 3" icon={MapPin} />
-          <StatCard label="Bus No" value="BUS-007" icon={Bus} />
-          <StatCard label="Pick-up" value="07:30 AM" icon={Clock} />
-          <StatCard label="Drop-off" value="05:30 PM" icon={Clock} />
+          <StatCard label="Assigned Bus" value="BUS-007" icon={Bus} description="Mercedes Sprinter" />
+          <StatCard label="Pick-up Time" value="07:30 AM" icon={Clock} description="At Green Valley" />
+          <StatCard label="Drop-off Time" value="05:30 PM" icon={Clock} description="At Green Valley" />
+          <StatCard label="Route Name" value="Route 3" icon={MapPin} description="Downtown Express" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="md:col-span-2 border-none shadow-sm">
-            <CardHeader>
-              <CardTitle>Route Map & Stops</CardTitle>
-              <CardDescription>Major stops for Route 3 (Downtown)</CardDescription>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Route Timeline */}
+          <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
+            <CardHeader className="border-b bg-muted/20">
+              <div className="flex justify-between items-center">
+                <div>
+                  <CardTitle>Route Map & Schedule</CardTitle>
+                  <CardDescription>Visual timeline of stops for Route 3.</CardDescription>
+                </div>
+                <Calendar className="h-5 w-5 text-muted-foreground" />
+              </div>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="relative pl-6 space-y-6 border-l-2 border-primary/20 ml-2">
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-1 h-4 w-4 rounded-full bg-primary" />
-                  <p className="text-sm font-semibold">City Terminal (Start)</p>
-                  <p className="text-xs text-muted-foreground">Departure: 07:00 AM</p>
-                </div>
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-1 h-4 w-4 rounded-full bg-primary" />
-                  <p className="text-sm font-semibold">Main Street Mall</p>
-                  <p className="text-xs text-muted-foreground">Arrival: 07:15 AM</p>
-                </div>
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-1 h-5 w-5 rounded-full bg-white border-4 border-primary" />
-                  <p className="text-sm font-bold text-primary">Your Stop: Green Valley</p>
-                  <p className="text-xs text-muted-foreground">Arrival: 07:30 AM</p>
-                </div>
-                <div className="relative">
-                  <div className="absolute -left-[31px] top-1 h-4 w-4 rounded-full bg-primary" />
-                  <p className="text-sm font-semibold">UniNexus Campus (End)</p>
-                  <p className="text-xs text-muted-foreground">Arrival: 08:00 AM</p>
-                </div>
+            <CardContent className="pt-8 pb-12">
+              <div className="relative pl-8 space-y-12">
+                {/* Vertical line connector */}
+                <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gradient-to-b from-primary via-primary/50 to-muted-foreground/20" />
+                
+                {stops.map((stop, index) => (
+                  <div key={index} className="relative group">
+                    {/* Stop marker */}
+                    <div 
+                      className={cn(
+                        "absolute -left-[27px] top-1 h-5 w-5 rounded-full border-4 transition-transform group-hover:scale-125",
+                        stop.highlight ? "bg-primary border-white ring-4 ring-primary/20" : "bg-white border-primary"
+                      )} 
+                    />
+                    
+                    <div className={cn(
+                      "flex justify-between items-start rounded-xl p-4 transition-colors",
+                      stop.highlight ? "bg-primary/5 border-l-4 border-l-primary" : "hover:bg-muted/50"
+                    )}>
+                      <div>
+                        <p className={cn("text-sm font-bold", stop.highlight ? "text-primary" : "text-foreground")}>
+                          {stop.name}
+                          {stop.type === 'Personal' && <Badge className="ml-2 bg-primary/20 text-primary border-none text-[10px]">YOUR STOP</Badge>}
+                        </p>
+                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stop.type} Station</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-mono font-bold">{stop.time}</p>
+                        <p className="text-[10px] text-muted-foreground">Estimated</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle>Driver Info</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-col items-center gap-2 mb-4">
-                <div className="h-20 w-20 rounded-full bg-muted flex items-center justify-center">
-                  <User className="h-10 w-10 text-muted-foreground" />
+          {/* Driver Info & Quick Actions */}
+          <div className="space-y-6">
+            <Card className="border-none shadow-sm overflow-hidden">
+              <CardHeader className="text-center pb-2 pt-8">
+                <div className="relative mx-auto w-24 h-24 mb-4">
+                  <Avatar className="w-full h-full border-4 border-primary/10">
+                    <AvatarImage src="https://picsum.photos/seed/driver-1/200/200" />
+                    <AvatarFallback>RS</AvatarFallback>
+                  </Avatar>
+                  <div className="absolute bottom-0 right-0 h-6 w-6 bg-green-500 border-2 border-white rounded-full flex items-center justify-center">
+                    <CheckCircle2 className="h-3 w-3 text-white" />
+                  </div>
                 </div>
-                <p className="font-bold">Robert Smith</p>
-                <Badge variant="outline">License Verified</Badge>
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <Phone className="h-4 w-4 text-primary" />
-                  <span>+1 (555) 123-4567</span>
+                <CardTitle className="text-xl">Robert Smith</CardTitle>
+                <CardDescription>Senior Fleet Captain</CardDescription>
+                <Badge variant="secondary" className="mt-2 px-3">5.0 ★ Rating</Badge>
+              </CardHeader>
+              <CardContent className="space-y-4 pt-4">
+                <div className="p-4 rounded-xl bg-muted/30 space-y-3">
+                  <div className="flex items-center gap-3 text-sm">
+                    <Phone className="h-4 w-4 text-primary" />
+                    <span className="font-semibold">+1 (555) 123-4567</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <Bus className="h-4 w-4 text-primary" />
+                    <span className="font-semibold">White Mercedes Sprinter</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <AlertCircle className="h-4 w-4 text-primary" />
+                    <span className="font-semibold">ID: DS-992-007</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <Bus className="h-4 w-4 text-primary" />
-                  <span>BUS-007 (Mercedes Benz)</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant="outline" className="h-12" onClick={handleCallDriver}>
+                    <Phone className="mr-2 h-4 w-4" /> Call
+                  </Button>
+                  <Button variant="outline" className="h-12" onClick={() => toast({ title: "Opening Chat", description: "Connecting to secure messenger..." })}>
+                    <MessageSquare className="mr-2 h-4 w-4" /> Message
+                  </Button>
                 </div>
-              </div>
-              <div className="pt-4 flex gap-2">
-                <Button variant="outline" className="flex-1" onClick={handleCallDriver}>
-                  <Phone className="mr-2 h-4 w-4" /> Call
-                </Button>
-                <Button variant="outline" className="flex-1" onClick={handleMessageDriver}>
-                  <MessageSquare className="mr-2 h-4 w-4" /> Msg
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-sm border-l-4 border-l-amber-500 bg-amber-50/50">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2 text-amber-900">
+                  <AlertCircle className="h-4 w-4 text-amber-500" /> Holiday Notice
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-xs text-amber-800">
+                Transport services will be suspended on <strong>Sept 15th</strong> due to the Regional Festival. Plan your commute accordingly.
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </DashboardLayout>

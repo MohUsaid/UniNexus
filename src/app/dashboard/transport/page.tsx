@@ -33,6 +33,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 
 export default function TransportPage() {
   const { toast } = useToast();
@@ -132,7 +133,7 @@ export default function TransportPage() {
                       <div>
                         <div className={cn("text-sm font-bold", stop.highlight ? "text-primary" : "text-foreground")}>
                           {stop.name}
-                          {stop.type === 'Personal' && <Badge className="ml-2 bg-primary/20 text-primary border-none text-[10px]">YOUR STOP</Badge>}
+                          {stop.type === 'Personal' && <Badge variant="outline" className="ml-2 bg-primary/20 text-primary border-none text-[10px]">YOUR STOP</Badge>}
                         </div>
                         <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stop.type} Station</p>
                       </div>

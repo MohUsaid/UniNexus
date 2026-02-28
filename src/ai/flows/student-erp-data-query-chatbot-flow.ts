@@ -44,6 +44,23 @@ const mockStudentData: Record<string, any> = {
     hostel: { roomNumber: 'G-105', building: 'Hostel B', allocationDate: '2024-07-20' },
     transport: { routeName: 'N/A', busNumber: 'N/A', stop: 'N/A', timings: 'N/A' },
   },
+  'student-789': {
+    name: 'Sarah',
+    admission: { status: 'Approved', message: 'Welcome back Sarah!' },
+    fees: {
+      tuition: 18000, 
+      hostel: 4000, 
+      transport: 2500, 
+      totalOutstanding: 24500,
+      details: [
+        { type: 'Tuition Fee', amount: 18000, status: 'Paid', dueDate: '2024-08-01' },
+        { type: 'Hostel Fee', amount: 4000, status: 'Paid', dueDate: '2024-08-10' },
+        { type: 'Transport Fee', amount: 2500, status: 'Pending', dueDate: '2024-09-20' }
+      ]
+    },
+    hostel: { roomNumber: 'A-102', building: 'Hostel A', allocationDate: '2024-07-15' },
+    transport: { routeName: 'Route 1 (City)', busNumber: 'BUS-101', stop: 'City Terminal', timings: '07:00 AM / 06:00 PM' },
+  },
 };
 
 const mockFAQData: Record<string, string> = {

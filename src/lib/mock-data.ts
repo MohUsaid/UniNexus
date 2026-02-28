@@ -23,6 +23,17 @@ export const mockUsers: User[] = [
     attendance: 95,
     cgpa: 3.9
   },
+  { 
+    id: 'student-789', 
+    username: 'sarah_w', 
+    name: 'Sarah', 
+    role: 'Student',
+    email: 'sarah@uninexus.edu',
+    course: 'MBA Marketing',
+    semester: '3rd Semester',
+    attendance: 92,
+    cgpa: 3.8
+  },
   { id: 'staff-01', username: 'office_jane', name: 'Jane Smith', role: 'Office Staff' },
   { id: 'hostel-01', username: 'hostel_mgr', name: 'Mike Ross', role: 'Hostel Admin' },
   { id: 'transport-01', username: 'transport_mgr', name: 'Sarah Connor', role: 'Transport Admin' },
@@ -49,6 +60,14 @@ export const studentSpecificData: Record<string, any> = {
     courses: [
       { name: 'Classical Mechanics', code: 'PH101', grade: 'A' },
       { name: 'Calculus I', code: 'MA101', grade: 'A' },
+    ]
+  },
+  'student-789': {
+    hostel: { room: 'A-102', building: 'Hostel A', type: 'Shared' },
+    transport: { route: 'Route 1', bus: 'BUS-101', stop: 'City Terminal' },
+    courses: [
+      { name: 'Marketing Management', code: 'MG101', grade: 'A+' },
+      { name: 'Business Ethics', code: 'MG102', grade: 'A' },
     ]
   }
 };

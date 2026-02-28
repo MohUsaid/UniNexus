@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -57,6 +56,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);

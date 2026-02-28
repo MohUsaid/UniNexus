@@ -11,6 +11,7 @@ import { CreditCard, Download, AlertCircle, Printer, FileText, GraduationCap } f
 import { StatCard } from '@/components/dashboard/stat-card';
 import { User } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import { studentSpecificData } from '@/lib/mock-data';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +24,7 @@ import {
 interface Invoice {
   id: string;
   type: string;
-  amount: string;
+  amount: number;
   date: string;
   status: 'Paid' | 'Pending';
 }
@@ -42,11 +43,34 @@ export default function FeesPage() {
 
   if (!user) return null;
 
-  const invoices: Invoice[] = [
-    { id: 'INV-2024-001', type: 'Tuition Fee (Sem 1)', amount: '₹15,000', date: 'Aug 01, 2024', status: 'Paid' },
-    { id: 'INV-2024-002', type: 'Transport Fee', amount: '₹2,000', date: 'Aug 05, 2024', status: 'Paid' },
-    { id: 'INV-2024-003', type: 'Hostel Fee', amount: '₹5,000', date: hostelPaid ? 'Sep 05, 2024' : '-', status: hostelPaid ? 'Paid' : 'Pending' },
+  const enrollment = studentSpecificData[user.id] || {};
+
+  // Dynamically generate invoices based on enrollment
+  const allInvoices: Invoice[] = [
+    { id: 'INV-2024-001', type: 'Tuition Fee (Sem 1)', amount: 15000, date: 'Aug 01, 2024', status: 'Paid' },
   ];
+
+  if (enrollment.transport) {
+    allInvoices.push({ id: 'INV-2024-002', type: 'Transport Fee', amount: 2000, date: 'Aug 05, 2024', status: 'Paid' });
+  }
+
+  if (enrollment.hostel) {
+    allInvoices.push({ 
+      id: 'INV-2024-003', 
+      type: 'Hostel Fee', 
+      amount: 5000, 
+      date: hostelPaid ? 'Sep 05, 2024' : '-', 
+      status: hostelPaid ? 'Paid' : 'Pending' 
+    });
+  }
+
+  const totalPaid = allInvoices
+    .filter(inv => inv.status === 'Paid')
+    .reduce((sum, inv) => sum + inv.amount, 0);
+
+  const pendingDues = allInvoices
+    .filter(inv => inv.status === 'Pending')
+    .reduce((sum, inv) => sum + inv.amount, 0);
 
   const handleShowReceipt = (invoice: Invoice) => {
     setSelectedInvoice(invoice);
@@ -80,9 +104,14 @@ export default function FeesPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Paid" value={hostelPaid ? "₹22,000" : "₹17,000"} icon={CreditCard} />
-          <StatCard label="Pending Dues" value={hostelPaid ? "₹0" : "₹5,000"} icon={AlertCircle} className={hostelPaid ? "" : "bg-amber-50"} />
-          <StatCard label="Next Due Date" value={hostelPaid ? "N/A" : "Sept 15, 2024"} icon={Download} />
+          <StatCard label="Total Paid" value={`₹${totalPaid.toLocaleString()}`} icon={CreditCard} />
+          <StatCard 
+            label="Pending Dues" 
+            value={`₹${pendingDues.toLocaleString()}`} 
+            icon={AlertCircle} 
+            className={pendingDues > 0 ? "bg-amber-50" : ""} 
+          />
+          <StatCard label="Next Due Date" value={pendingDues > 0 ? "Sept 15, 2024" : "N/A"} icon={Download} />
         </div>
 
         <Card className="border-none shadow-sm">
@@ -105,11 +134,11 @@ export default function FeesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {invoices.map((inv) => (
+                {allInvoices.map((inv) => (
                   <TableRow key={inv.id}>
                     <TableCell className="font-mono text-xs font-bold">{inv.id}</TableCell>
                     <TableCell className="font-medium">{inv.type}</TableCell>
-                    <TableCell>{inv.amount}</TableCell>
+                    <TableCell>₹{inv.amount.toLocaleString()}</TableCell>
                     <TableCell>{inv.date}</TableCell>
                     <TableCell>
                       <Badge 
@@ -191,7 +220,7 @@ export default function FeesPage() {
                       <p className="font-bold">{selectedInvoice?.type}</p>
                       <p className="text-xs text-muted-foreground">Academic Year 2024-25 • Session 1</p>
                     </TableCell>
-                    <TableCell className="text-right font-mono font-bold text-lg">{selectedInvoice?.amount}</TableCell>
+                    <TableCell className="text-right font-mono font-bold text-lg">₹{selectedInvoice?.amount.toLocaleString()}</TableCell>
                   </TableRow>
                 </TableBody>
               </Table>
@@ -201,7 +230,7 @@ export default function FeesPage() {
               <div className="w-64 space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-bold">{selectedInvoice?.amount}</span>
+                  <span className="font-bold">₹{selectedInvoice?.amount.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">Tax (Inclusive)</span>
@@ -209,7 +238,7 @@ export default function FeesPage() {
                 </div>
                 <div className="flex justify-between items-center border-t pt-3">
                   <span className="text-lg font-black uppercase">Total Paid</span>
-                  <span className="text-2xl font-black text-primary">{selectedInvoice?.amount}</span>
+                  <span className="text-2xl font-black text-primary">₹{selectedInvoice?.amount.toLocaleString()}</span>
                 </div>
               </div>
             </div>

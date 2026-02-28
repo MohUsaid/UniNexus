@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -25,7 +26,9 @@ import {
   Ticket,
   ClipboardList,
   Search,
-  MessageSquare
+  MessageSquare,
+  FileCheck,
+  Clock
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -273,6 +276,10 @@ function StudentDashboard({ user }: { user: User }) {
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-md p-0 overflow-hidden border-none shadow-2xl">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Exam Admit Card</DialogTitle>
+              <DialogDescription>Your personalized sessional exam hall ticket with venue details.</DialogDescription>
+            </DialogHeader>
             <div className="bg-primary p-6 text-white text-center">
                <GraduationCap className="h-10 w-10 mx-auto mb-2" />
                <h3 className="text-lg font-black tracking-tight uppercase">Exam Admit Card</h3>

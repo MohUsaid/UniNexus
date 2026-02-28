@@ -12,34 +12,25 @@ import {
   CreditCard, 
   Home as HomeIcon, 
   Bus, 
-  Clock, 
   FileText, 
-  TrendingUp, 
-  Settings, 
-  Download, 
-  FileCheck, 
-  BookOpen, 
-  Calendar, 
   GraduationCap, 
   ArrowRight, 
-  Upload, 
   IdCard,
   QrCode,
   ShieldCheck,
   Printer,
-  Search,
-  MessageSquare,
-  HelpCircle,
-  Activity,
   Zap,
-  BellRing
+  BellRing,
+  Calendar,
+  Ticket,
+  ClipboardList,
+  Search,
+  MessageSquare
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { studentSpecificData, mockUsers } from '@/lib/mock-data';
 import { 
@@ -52,9 +43,7 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
@@ -84,7 +73,7 @@ export default function DashboardPage() {
             </h1>
             <p className="text-muted-foreground font-medium">
               {user.role === 'Student' 
-                ? `Campus Life • ${user.semester}` 
+                ? `Campus Life • ${user.semester || 'Academic Year 2024-25'}` 
                 : 'System status for UniNexus AI is optimal.'}
             </p>
           </div>
@@ -172,51 +161,166 @@ export default function DashboardPage() {
 
 function StudentDashboard({ user }: { user: User }) {
   const { toast } = useToast();
-  
-  const studentData = studentSpecificData[user.id] || {
-    hostel: null,
-    transport: null,
+  const studentData = studentSpecificData[user.id] || { hostel: null, transport: null };
+
+  const handleQuickAction = (action: string) => {
+    toast({
+      title: action,
+      description: `Opening ${action} portal...`,
+    });
   };
 
   return (
     <div className="space-y-6">
+      {/* Dynamic Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="Active Requests" value="02" description="In progress" icon={FileText} className="bg-primary/5 border-primary/20" />
-        <StatCard label="Grievances" value="01" description="Status: Resolved" icon={HelpCircle} />
+        <StatCard label="Grievances" value="01" description="Status: Resolved" icon={AlertCircle} />
         
-        {studentData.hostel ? (
+        {studentData.hostel && (
           <StatCard 
             label="Hostel Allocation" 
             value={studentData.hostel.room} 
             description={studentData.hostel.building} 
             icon={HomeIcon} 
           />
-        ) : (
-          <StatCard 
-            label="Hostel" 
-            value="Not Enrolled" 
-            description="Day Scholar" 
-            icon={HomeIcon} 
-            className="opacity-60"
-          />
         )}
 
-        {studentData.transport ? (
+        {studentData.transport && (
           <StatCard 
             label="Transport Stop" 
             value={studentData.transport.bus} 
             description={studentData.transport.route} 
             icon={Bus} 
           />
-        ) : (
-          <StatCard 
-            label="Transport" 
-            value="Not Enrolled" 
-            description="Private Commute" 
-            icon={Bus} 
-            className="opacity-60"
-          />
         )}
+      </div>
+
+      {/* Quick Actions Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-auto flex-col py-6 gap-3 border-dashed hover:border-primary hover:bg-primary/5">
+              <Calendar className="h-6 w-6 text-primary" />
+              <span className="text-xs font-bold uppercase">Time Table</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>Weekly Academic Schedule</DialogTitle>
+              <DialogDescription>Your personalized class timings and venues for Semester 5.</DialogDescription>
+            </DialogHeader>
+            <div className="border rounded-xl overflow-hidden mt-4">
+              <Table>
+                <TableHeader className="bg-slate-50">
+                  <TableRow>
+                    <TableHead className="font-bold">Time</TableHead>
+                    <TableHead className="font-bold">Monday</TableHead>
+                    <TableHead className="font-bold">Tuesday</TableHead>
+                    <TableHead className="font-bold">Wednesday</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <TableRow>
+                    <TableCell className="font-mono text-xs">09:00 - 10:30</TableCell>
+                    <TableCell className="text-xs font-medium">Data Structures (LT-1)</TableCell>
+                    <TableCell className="text-xs font-medium">OS Lab (CL-3)</TableCell>
+                    <TableCell className="text-xs font-medium">Networking (LT-2)</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell className="font-mono text-xs">11:00 - 12:30</TableCell>
+                    <TableCell className="text-xs font-medium">Mathematics IV (LT-1)</TableCell>
+                    <TableCell className="text-xs font-medium">Data Structures (LT-1)</TableCell>
+                    <TableCell className="text-xs font-medium">Soft Skills (Audi)</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-auto flex-col py-6 gap-3 border-dashed hover:border-primary hover:bg-primary/5">
+              <ClipboardList className="h-6 w-6 text-primary" />
+              <span className="text-xs font-bold uppercase">Docs Portal</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Documents Verification</DialogTitle>
+              <DialogDescription>Upload and track your mandatory campus documents.</DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+               {['ID Proof (Aadhar)', 'Address Proof', 'Health Insurance'].map((doc) => (
+                 <div key={doc} className="flex items-center justify-between p-3 border rounded-xl bg-slate-50/50">
+                   <div className="flex items-center gap-3">
+                     <FileText className="h-4 w-4 text-muted-foreground" />
+                     <span className="text-sm font-medium">{doc}</span>
+                   </div>
+                   <Badge className="bg-green-100 text-green-700">Verified</Badge>
+                 </div>
+               ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-auto flex-col py-6 gap-3 border-dashed hover:border-primary hover:bg-primary/5">
+              <Ticket className="h-6 w-6 text-primary" />
+              <span className="text-xs font-bold uppercase">Hall Ticket</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md p-0 overflow-hidden border-none shadow-2xl">
+            <div className="bg-primary p-6 text-white text-center">
+               <GraduationCap className="h-10 w-10 mx-auto mb-2" />
+               <h3 className="text-lg font-black tracking-tight uppercase">Exam Admit Card</h3>
+               <p className="text-[10px] opacity-70">Sessional Examination • Sept 2024</p>
+            </div>
+            <div className="p-8 space-y-6">
+              <div className="flex justify-between border-b pb-4">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-black uppercase text-muted-foreground">Candidate</p>
+                  <p className="font-bold">{user.name}</p>
+                  <p className="text-xs">{user.id}</p>
+                </div>
+                <div className="text-right space-y-1">
+                  <QrCode className="h-12 w-12 text-slate-800" />
+                  <p className="text-[8px] font-bold">SECURE ID</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <p className="text-[10px] font-black uppercase text-muted-foreground">Exam Venue</p>
+                <p className="text-sm font-bold">Block C, Room 204 • Ground Floor</p>
+              </div>
+              <Button className="w-full" variant="outline" size="sm" onClick={() => window.print()}>
+                <Printer className="mr-2 h-4 w-4" /> Download PDF
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-auto flex-col py-6 gap-3 border-dashed hover:border-primary hover:bg-primary/5">
+              <MessageSquare className="h-6 w-6 text-primary" />
+              <span className="text-xs font-bold uppercase">Helpdesk</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>UniNexus Helpdesk</DialogTitle>
+              <DialogDescription>Direct communication with campus administration.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-3 pt-4">
+              <Button variant="secondary" className="justify-start h-12 text-xs font-bold" onClick={() => handleQuickAction('Fee Support')}>Accounts Query</Button>
+              <Button variant="secondary" className="justify-start h-12 text-xs font-bold" onClick={() => handleQuickAction('IT Support')}>IT Helpdesk</Button>
+              <Button variant="secondary" className="justify-start h-12 text-xs font-bold" onClick={() => handleQuickAction('Hostel Support')}>Warden Office</Button>
+              <Button variant="secondary" className="justify-start h-12 text-xs font-bold" onClick={() => handleQuickAction('Library Support')}>Library Desk</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -280,6 +384,12 @@ function StudentDashboard({ user }: { user: User }) {
                   <p className="text-xs font-medium leading-relaxed">Route 3 timings adjusted for Monday morning commute.</p>
                 </div>
               )}
+              {studentData.hostel && (
+                <div className="p-3 rounded-xl bg-slate-50 space-y-1">
+                  <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Hostel</p>
+                  <p className="text-xs font-medium leading-relaxed">Weekly maintenance check scheduled for Wing A this Sunday.</p>
+                </div>
+              )}
               <Button variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase">View Notification Center</Button>
             </CardContent>
           </Card>
@@ -323,31 +433,33 @@ function StaffDashboard() {
           <Button variant="outline">View All Applications</Button>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Application ID</TableHead>
-                <TableHead>Student Name</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {['Alice Johnson', 'Bob Smith', 'Charlie Brown'].map((name, i) => (
-                <TableRow key={i}>
-                  <TableCell className="font-mono text-xs">APP-24-00{i+1}</TableCell>
-                  <TableCell className="font-medium">{name}</TableCell>
-                  <TableCell>B.Tech Computer Science</TableCell>
-                  <TableCell><Badge variant="secondary">Pending Review</Badge></TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <Button variant="outline" size="sm" onClick={() => toast({ title: "Viewing Application", description: `Opening record for ${name}...` })}>View</Button>
-                    <Button size="sm" onClick={() => toast({ title: "Application Approved", description: `${name}'s admission has been approved.` })}>Approve</Button>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Application ID</TableHead>
+                  <TableHead>Student Name</TableHead>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {['Alice Johnson', 'Bob Smith', 'Charlie Brown'].map((name, i) => (
+                  <TableRow key={i}>
+                    <TableCell className="font-mono text-xs">APP-24-00{i+1}</TableCell>
+                    <TableCell className="font-medium">{name}</TableCell>
+                    <TableCell>B.Tech Computer Science</TableCell>
+                    <TableCell><Badge variant="secondary">Pending Review</Badge></TableCell>
+                    <TableCell className="text-right space-x-2">
+                      <Button variant="outline" size="sm" onClick={() => toast({ title: "Viewing Application", description: `Opening record for ${name}...` })}>View</Button>
+                      <Button size="sm" onClick={() => toast({ title: "Application Approved", description: `${name}'s admission has been approved.` })}>Approve</Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
@@ -360,7 +472,7 @@ function HostelDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="Total Rooms" value="500" icon={HomeIcon} />
         <StatCard label="Available" value="42" description="Ready for allocation" icon={Clock} />
-        <StatCard label="Occupancy Rate" value="91.6%" icon={TrendingUp} />
+        <StatCard label="Occupancy Rate" value="91.6%" icon={Zap} />
         <StatCard label="Pending Fees" value="12" description="Overdue payments" icon={CreditCard} />
       </div>
     </div>
@@ -374,7 +486,7 @@ function TransportDashboard() {
         <StatCard label="Total Routes" value="15" icon={Bus} />
         <StatCard label="Fleet Status" value="14/15" description="Buses Active" icon={CheckCircle2} />
         <StatCard label="Total Capacity" value="1,200" icon={Users} />
-        <StatCard label="Fee Collection" value="88%" icon={TrendingUp} />
+        <StatCard label="Fee Collection" value="88%" icon={Zap} />
       </div>
     </div>
   );

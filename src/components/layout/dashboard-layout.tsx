@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -44,7 +43,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User, Role } from '@/lib/types';
-import { mockNotifications } from '@/lib/mock-data';
+import { mockNotifications, studentSpecificData } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
 const roleMenus: Record<Role, any[]> = {
@@ -112,7 +111,19 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  const menuItems = roleMenus[user.role] || [];
+  // Dynamic Menu Filtering for Students
+  let menuItems = roleMenus[user.role] || [];
+  if (user.role === 'Student') {
+    const enrollment = studentSpecificData[user.id];
+    if (enrollment) {
+      menuItems = menuItems.filter(item => {
+        if (item.title === 'Hostel Stay' && !enrollment.hostel) return false;
+        if (item.title === 'Transport' && !enrollment.transport) return false;
+        return true;
+      });
+    }
+  }
+
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (

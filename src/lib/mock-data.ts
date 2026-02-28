@@ -1,4 +1,4 @@
-import { User, Notification } from './types';
+import { User, Notification, ServiceRequest, Grievance } from './types';
 
 export const mockUsers: User[] = [
   { 
@@ -54,3 +54,13 @@ export const studentSpecificData: Record<string, any> = {
     ]
   }
 };
+
+export const mockServiceRequests: ServiceRequest[] = [
+  { id: 'REQ-001', type: 'Bonafide Certificate', status: 'Approved', timestamp: '2024-08-28T09:00:00Z', remarks: 'For passport application' },
+  { id: 'REQ-002', type: 'Hostel Leave', status: 'Under Review', timestamp: '2024-08-31T14:20:00Z', remarks: 'Weekend trip home' },
+];
+
+export const mockGrievances: Grievance[] = [
+  { id: 'GRV-101', category: 'Hostel', status: 'In Progress', description: 'Water heater in Wing B floor 2 not working.', isAnonymous: false, timestamp: '2024-08-29T11:15:00Z' },
+  { id: 'GRV-102', category: 'Transport', status: 'Resolved', description: 'Bus was 20 mins late at Green Valley stop.', isAnonymous: true, timestamp: '2024-08-20T08:10:00Z' },
+];

@@ -15,13 +15,24 @@ import {
   Navigation,
   CheckCircle2,
   Calendar,
-  AlertCircle
+  AlertCircle,
+  CalendarDays
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from '@/components/ui/label';
 
 export default function TransportPage() {
   const { toast } = useToast();
@@ -41,13 +52,6 @@ export default function TransportPage() {
     });
   };
 
-  const handleTrackBus = () => {
-    toast({
-      title: "Live Tracking",
-      description: "Opening real-time bus location map...",
-    });
-  };
-
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -57,19 +61,40 @@ export default function TransportPage() {
             <p className="text-muted-foreground font-medium text-lg">Route 3 (Downtown) • BUS-007</p>
           </div>
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={handleTrackBus}>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="outline">
+                  <CalendarDays className="mr-2 h-4 w-4 text-primary" /> Mark Absence
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Mark Planned Absence</DialogTitle>
+                  <DialogDescription>Notify the transport department if you won't be using the service on specific dates.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <Label>Select Date</Label>
+                    <Input type="date" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Reason (Optional)</Label>
+                    <Input placeholder="e.g., Working from home, personal leave" />
+                  </div>
+                  <Button className="w-full" onClick={() => toast({ title: "Absence Marked", description: "The bus driver has been notified." })}>Confirm Absence</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Button size="sm" variant="outline" onClick={() => toast({ title: "Tracking...", description: "Connecting to GPS..." })}>
               <Navigation className="mr-2 h-4 w-4 text-primary" /> Track Live
             </Button>
-            <Badge className="px-4 py-1.5 text-sm font-bold bg-green-100 text-green-700 border-none shadow-sm">
-              <CheckCircle2 className="mr-2 h-4 w-4" /> Service Active
-            </Badge>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatCard label="Assigned Bus" value="BUS-007" icon={Bus} description="Mercedes Sprinter" />
           <StatCard label="Pick-up Time" value="07:30 AM" icon={Clock} description="At Green Valley" />
-          <StatCard label="Drop-off Time" value="05:30 PM" icon={Clock} description="At Green Valley" />
+          <StatCard label="Usage History" value="100%" icon={CheckCircle2} description="Service Active" />
           <StatCard label="Route Name" value="Route 3" icon={MapPin} description="Downtown Express" />
         </div>
 
@@ -149,10 +174,6 @@ export default function TransportPage() {
                     <Bus className="h-4 w-4 text-primary" />
                     <span className="font-semibold">White Mercedes Sprinter</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <AlertCircle className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">ID: DS-992-007</span>
-                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="outline" className="h-12" onClick={handleCallDriver}>
@@ -168,11 +189,11 @@ export default function TransportPage() {
             <Card className="border-none shadow-sm border-l-4 border-l-amber-500 bg-amber-50/50">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2 text-amber-900">
-                  <AlertCircle className="h-4 w-4 text-amber-500" /> Holiday Notice
+                  <AlertCircle className="h-4 w-4 text-amber-500" /> Service Alert
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-amber-800">
-                Transport services will be suspended on <strong>Sept 15th</strong> due to the Regional Festival. Plan your commute accordingly.
+                Transport services will be suspended on <strong>Sept 15th</strong> due to regional holidays. Plan your commute.
               </CardContent>
             </Card>
           </div>

@@ -1,8 +1,9 @@
+
 "use client"
 
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   Home as HomeIcon, 
@@ -18,13 +19,31 @@ import {
   Coffee,
   Soup,
   Cookie,
-  Clock
+  Clock,
+  AlertCircle,
+  LogOut,
+  Wrench
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function HostelPage() {
+  const { toast } = useToast();
   const [user, setUser] = React.useState<any>(null);
 
   React.useEffect(() => {
@@ -71,18 +90,84 @@ export default function HostelPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Living Space</h1>
-            <p className="text-muted-foreground font-medium">Manage your stay at Boys Hostel Wing A.</p>
+            <p className="text-muted-foreground font-medium">Manage your stay and hostel services.</p>
           </div>
-          <Badge className="px-4 py-1.5 text-sm font-bold bg-green-100 text-green-700 border-none shadow-sm">
-            Status: Allocated
-          </Badge>
+          <div className="flex gap-2">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="font-bold">
+                  <LogOut className="mr-2 h-4 w-4" /> Request Leave
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Apply for Hostel Leave</DialogTitle>
+                  <DialogDescription>Submit your leave details for warden approval.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <Label>Leave Duration</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="short">Short Leave (1 Day)</SelectItem>
+                        <SelectItem value="weekend">Weekend Leave</SelectItem>
+                        <SelectItem value="long">Vacation / Long Leave</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Reason</Label>
+                    <Textarea placeholder="Explain your reason for leave..." />
+                  </div>
+                  <Button className="w-full" onClick={() => toast({ title: "Leave Requested", description: "Warden has been notified." })}>Submit Leave Request</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="destructive" size="sm" className="font-bold">
+                  <Wrench className="mr-2 h-4 w-4" /> Report Issue
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Report Maintenance Issue</DialogTitle>
+                  <DialogDescription>Let us know if something needs fixing in your room or wing.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <Label>Issue Category</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="What's wrong?" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="elec">Electricity / Lighting</SelectItem>
+                        <SelectItem value="plumb">Plumbing / Water</SelectItem>
+                        <SelectItem value="furn">Furniture / Civil</SelectItem>
+                        <SelectItem value="wifi">WiFi / Connectivity</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Details</Label>
+                    <Textarea placeholder="Describe the specific problem..." />
+                  </div>
+                  <Button variant="destructive" className="w-full" onClick={() => toast({ title: "Issue Logged", description: "Maintenance team is on their way." })}>Create Support Ticket</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <StatCard label="Room Number" value="B-201" icon={HomeIcon} />
           <StatCard label="Block / Wing" value="Wing A" icon={MapPin} />
           <StatCard label="Floor" value="2nd Floor" icon={ShieldCheck} />
-          <StatCard label="Contract" value="Aug 2025" icon={Calendar} description="Renewal date" />
+          <StatCard label="Compliance" value="100%" icon={ShieldCheck} description="Perfect conduct" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -150,35 +235,6 @@ export default function HostelPage() {
                 ))}
               </CardContent>
             </Card>
-
-            <Card className="border-none shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-xl">Amenities & Services</CardTitle>
-                <CardDescription>Included utilities with your accommodation.</CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div className="flex flex-col items-center gap-2 text-center p-4 rounded-xl bg-primary/5">
-                  <Wifi className="h-6 w-6 text-primary" />
-                  <span className="text-xs font-bold">Fiber WiFi</span>
-                  <span className="text-[10px] text-muted-foreground">Unlimited 100Mbps</span>
-                </div>
-                <div className="flex flex-col items-center gap-2 text-center p-4 rounded-xl bg-primary/5">
-                  <Zap className="h-6 w-6 text-primary" />
-                  <span className="text-xs font-bold">24/7 Power</span>
-                  <span className="text-[10px] text-muted-foreground">UPS Backup</span>
-                </div>
-                <div className="flex flex-col items-center gap-2 text-center p-4 rounded-xl bg-primary/5">
-                  <Thermometer className="h-6 w-6 text-primary" />
-                  <span className="text-xs font-bold">Hot Water</span>
-                  <span className="text-[10px] text-muted-foreground">Central Geyser</span>
-                </div>
-                <div className="flex flex-col items-center gap-2 text-center p-4 rounded-xl bg-primary/5">
-                  <ShieldCheck className="h-6 w-6 text-primary" />
-                  <span className="text-xs font-bold">Laundry</span>
-                  <span className="text-[10px] text-muted-foreground">Weekly Service</span>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           {/* Rules & Information Sidebar */}
@@ -198,28 +254,22 @@ export default function HostelPage() {
 
             <Card className="border-none shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg">Hostel Policies</CardTitle>
+                <CardTitle className="text-lg">Amenities Status</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  {[
-                    "Curfew time is strictly 10:00 PM.",
-                    "No loud music after 9:00 PM.",
-                    "Cooking in rooms is prohibited.",
-                    "Cleaning happens every Saturday.",
-                  ].map((rule, i) => (
-                    <div key={i} className="flex gap-3 text-sm">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
-                      <p className="text-muted-foreground">{rule}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-4 border-t">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-xs font-bold">Hostel Compliance</span>
-                    <span className="text-xs font-bold">100%</span>
-                  </div>
-                  <Progress value={100} className="h-2" />
+                <div className="grid grid-cols-1 gap-3">
+                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                      <div className="flex items-center gap-2"><Wifi className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Campus WiFi</span></div>
+                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
+                   </div>
+                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                      <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-primary" /><span className="text-xs font-bold">24/7 Power</span></div>
+                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
+                   </div>
+                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                      <div className="flex items-center gap-2"><UtensilsCrossed className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Mess Service</span></div>
+                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">OPEN</Badge>
+                   </div>
                 </div>
               </CardContent>
             </Card>

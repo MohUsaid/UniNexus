@@ -21,7 +21,9 @@ import {
   ShieldAlert,
   CheckCircle2,
   Clock,
-  AlertCircle
+  AlertCircle,
+  FileText,
+  MessageSquareHeart
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -48,10 +50,12 @@ import { cn } from '@/lib/utils';
 const roleMenus: Record<Role, any[]> = {
   'Student': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Profile', icon: UserCircle, url: '/dashboard/profile' },
-    { title: 'Fees', icon: CreditCard, url: '/dashboard/fees' },
-    { title: 'Hostel', icon: HomeIcon, url: '/dashboard/hostel' },
+    { title: 'Campus Services', icon: FileText, url: '/dashboard/services' },
+    { title: 'Support & Issues', icon: MessageSquareHeart, url: '/dashboard/grievances' },
+    { title: 'Hostel Stay', icon: HomeIcon, url: '/dashboard/hostel' },
     { title: 'Transport', icon: Bus, url: '/dashboard/transport' },
+    { title: 'Fees & Billing', icon: CreditCard, url: '/dashboard/fees' },
+    { title: 'Profile', icon: UserCircle, url: '/dashboard/profile' },
   ],
   'Office Staff': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },

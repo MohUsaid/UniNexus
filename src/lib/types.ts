@@ -28,3 +28,20 @@ export interface FeeRecord {
   status: 'Paid' | 'Pending' | 'Overdue';
   dueDate: string;
 }
+
+export interface ServiceRequest {
+  id: string;
+  type: 'Bonafide Certificate' | 'ID Card Reissue' | 'Fee Extension' | 'Hostel Leave' | 'Bus Pass Renewal';
+  status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected';
+  timestamp: string;
+  remarks?: string;
+}
+
+export interface Grievance {
+  id: string;
+  category: 'Hostel' | 'Transport' | 'Office Services';
+  status: 'Open' | 'In Progress' | 'Resolved';
+  description: string;
+  isAnonymous: boolean;
+  timestamp: string;
+}

@@ -172,11 +172,10 @@ export default function DashboardPage() {
 
 function StudentDashboard({ user }: { user: User }) {
   const { toast } = useToast();
-  const [isPaid, setIsPaid] = React.useState(false);
   
   const studentData = studentSpecificData[user.id] || {
-    hostel: { room: 'TBD', building: 'TBD', type: 'TBD' },
-    transport: { route: 'TBD', bus: 'TBD', stop: 'TBD' },
+    hostel: null,
+    transport: null,
   };
 
   return (
@@ -184,12 +183,43 @@ function StudentDashboard({ user }: { user: User }) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="Active Requests" value="02" description="In progress" icon={FileText} className="bg-primary/5 border-primary/20" />
         <StatCard label="Grievances" value="01" description="Status: Resolved" icon={HelpCircle} />
-        <StatCard label="Hostel Space" value={studentData.hostel.room} description={studentData.hostel.building} icon={HomeIcon} />
-        <StatCard label="Transport Stop" value={studentData.transport.bus} description={studentData.transport.route} icon={Bus} />
+        
+        {studentData.hostel ? (
+          <StatCard 
+            label="Hostel Allocation" 
+            value={studentData.hostel.room} 
+            description={studentData.hostel.building} 
+            icon={HomeIcon} 
+          />
+        ) : (
+          <StatCard 
+            label="Hostel" 
+            value="Not Enrolled" 
+            description="Day Scholar" 
+            icon={HomeIcon} 
+            className="opacity-60"
+          />
+        )}
+
+        {studentData.transport ? (
+          <StatCard 
+            label="Transport Stop" 
+            value={studentData.transport.bus} 
+            description={studentData.transport.route} 
+            icon={Bus} 
+          />
+        ) : (
+          <StatCard 
+            label="Transport" 
+            value="Not Enrolled" 
+            description="Private Commute" 
+            icon={Bus} 
+            className="opacity-60"
+          />
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Service Automation Hub */}
         <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
           <CardHeader className="pb-4 bg-muted/20">
             <div className="flex justify-between items-center">
@@ -208,7 +238,7 @@ function StudentDashboard({ user }: { user: User }) {
              <div className="divide-y">
                {[
                  { title: 'Bonafide Certificate', status: 'Approved', id: 'REQ-001', color: 'text-green-600 bg-green-50' },
-                 { title: 'Hostel Leave Request', status: 'Under Review', id: 'REQ-002', color: 'text-amber-600 bg-amber-50' },
+                 { title: 'ID Card Reissue', status: 'Under Review', id: 'REQ-002', color: 'text-amber-600 bg-amber-50' },
                ].map((req) => (
                  <div key={req.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
                    <div className="flex items-center gap-4">
@@ -233,7 +263,6 @@ function StudentDashboard({ user }: { user: User }) {
         </Card>
 
         <div className="space-y-6">
-          {/* Urgent Announcements */}
           <Card className="border-none shadow-sm border-l-4 border-l-primary">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
@@ -242,26 +271,27 @@ function StudentDashboard({ user }: { user: User }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="p-3 rounded-xl bg-slate-50 space-y-1">
-                <p className="text-[10px] font-black text-primary uppercase tracking-widest">Office</p>
-                <p className="text-xs font-medium leading-relaxed">Collect your updated ID card from the admin office Wing A.</p>
+                <p className="text-[10px] font-black text-primary uppercase tracking-widest">General</p>
+                <p className="text-xs font-medium leading-relaxed">Semester fee portal is now open. Due date: 15th Sept.</p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 space-y-1">
-                <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest">Transport</p>
-                <p className="text-xs font-medium leading-relaxed">Route 3 timings adjusted for Monday morning commute.</p>
-              </div>
+              {studentData.transport && (
+                <div className="p-3 rounded-xl bg-slate-50 space-y-1">
+                  <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest">Transport</p>
+                  <p className="text-xs font-medium leading-relaxed">Route 3 timings adjusted for Monday morning commute.</p>
+                </div>
+              )}
               <Button variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase">View Notification Center</Button>
             </CardContent>
           </Card>
 
-          {/* Quick Support Link */}
           <Card className="border-none shadow-sm bg-destructive/5 border-l-4 border-l-destructive">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2 text-destructive">
-                <AlertCircle className="h-4 w-4" /> Need Help?
+                <AlertCircle className="h-4 w-4" /> Helpdesk
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <p className="text-xs text-muted-foreground leading-relaxed">Facing issues with your hostel room or the campus transport? Raise a grievance ticket now.</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">Facing technical or campus issues? Raise a grievance ticket now.</p>
               <Button variant="destructive" size="sm" className="w-full text-xs font-bold" asChild>
                 <Link href="/dashboard/grievances">Open Helpdesk Ticket</Link>
               </Button>

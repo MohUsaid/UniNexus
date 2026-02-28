@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -11,12 +10,6 @@ import { GraduationCap, ShieldCheck, User as UserIcon, Info, ArrowRight } from '
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-
-/**
- * @fileOverview Unified login page for the Student ERP.
- * Handles authentication for all user roles using a single interface.
- * Role detection is performed automatically after successful validation.
- */
 
 export default function LoginPage() {
   const [institutionalId, setInstitutionalId] = React.useState('');
@@ -58,7 +51,6 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 animate-in fade-in duration-700">
       <div className="w-full max-w-md space-y-6">
-        {/* Branding Section */}
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-2">
             <div className="bg-primary p-4 rounded-3xl shadow-xl shadow-primary/20 transition-transform hover:scale-105">
@@ -73,7 +65,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Unified Login Card */}
         <Card className="border-none shadow-2xl rounded-3xl overflow-hidden bg-white/90 backdrop-blur-sm">
           <CardHeader className="pb-4">
             <CardTitle className="text-2xl font-bold tracking-tight">Portal Access</CardTitle>
@@ -127,7 +118,6 @@ export default function LoginPage() {
                 <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Quick Test Access</span></div>
               </div>
 
-              {/* All Testing Access Buttons */}
               <div className="grid grid-cols-2 gap-2">
                 {mockUsers.map((u) => (
                   <Button 
@@ -141,9 +131,11 @@ export default function LoginPage() {
                   >
                     <div className="flex items-center w-full">
                       <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50 group-hover:opacity-100" />
-                      <span className="font-bold truncate">{u.username}</span>
+                      <span className="font-bold truncate">{u.name || u.username}</span>
                     </div>
-                    <span className="text-[7px] opacity-60 uppercase tracking-tighter">{u.role}</span>
+                    <span className="text-[7px] opacity-60 uppercase tracking-tighter">
+                      {u.role === 'Student' ? (u.username.includes('bobby') ? 'Bobby (Transp)' : 'Mike (Hostel)') : u.role}
+                    </span>
                   </Button>
                 ))}
               </div>

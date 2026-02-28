@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview This file implements a Genkit flow for an AI chatbot that answers student-specific queries
@@ -14,33 +13,35 @@ import { z } from 'genkit';
 
 const mockStudentData: Record<string, any> = {
   'student-123': {
-    admission: { status: 'Approved', message: 'Welcome to UniNexus AI!' },
+    name: 'Bobby',
+    admission: { status: 'Approved', message: 'Welcome back Bobby!' },
     fees: {
       tuition: 15000, 
-      hostel: 5000, 
+      hostel: 0, 
       transport: 2000, 
-      totalOutstanding: 22000,
+      totalOutstanding: 17000,
       details: [
         { type: 'Tuition Fee', amount: 15000, status: 'Paid', dueDate: '2024-08-01' },
-        { type: 'Hostel Fee', amount: 5000, status: 'Pending', dueDate: '2024-09-15' },
         { type: 'Transport Fee', amount: 2000, status: 'Paid', dueDate: '2024-08-01' }
       ]
     },
-    hostel: { roomNumber: 'B-201', building: 'Boys Hostel A', allocationDate: '2024-07-20' },
+    hostel: { roomNumber: 'N/A', building: 'N/A', allocationDate: 'N/A' },
     transport: { routeName: 'Route 3 (Downtown)', busNumber: 'BUS-007', stop: 'Main Street', timings: '07:30 AM / 05:30 PM' },
   },
   'student-456': {
-    admission: { status: 'Pending Review', message: 'Your application is currently under review.' },
+    name: 'Mike',
+    admission: { status: 'Approved', message: 'Welcome back Mike!' },
     fees: {
       tuition: 16000, 
-      hostel: 0, 
+      hostel: 5000, 
       transport: 0, 
-      totalOutstanding: 16000,
+      totalOutstanding: 21000,
       details: [
-        { type: 'Tuition Fee', amount: 16000, status: 'Pending', dueDate: '2024-08-01' }
+        { type: 'Tuition Fee', amount: 16000, status: 'Paid', dueDate: '2024-08-01' },
+        { type: 'Hostel Fee', amount: 5000, status: 'Pending', dueDate: '2024-09-15' }
       ]
     },
-    hostel: { roomNumber: 'N/A', building: 'N/A', allocationDate: 'N/A' },
+    hostel: { roomNumber: 'G-105', building: 'Hostel B', allocationDate: '2024-07-20' },
     transport: { routeName: 'N/A', busNumber: 'N/A', stop: 'N/A', timings: 'N/A' },
   },
 };
@@ -131,10 +132,10 @@ const getStudentHostelAllocation = ai.defineTool(
   },
   async (input) => {
     const data = mockStudentData[input.studentId];
-    if (data && data.hostel) {
+    if (data && data.hostel && data.hostel.roomNumber !== 'N/A') {
       return data.hostel;
     } else {
-      return { roomNumber: 'N/A', building: 'N/A', allocationDate: 'N/A' };
+      return { roomNumber: 'Not Allocated', building: 'Day Scholar', allocationDate: 'N/A' };
     }
   }
 );
@@ -155,10 +156,10 @@ const getStudentTransportRoute = ai.defineTool(
   },
   async (input) => {
     const data = mockStudentData[input.studentId];
-    if (data && data.transport) {
+    if (data && data.transport && data.transport.routeName !== 'N/A') {
       return data.transport;
     } else {
-      return { routeName: 'N/A', busNumber: 'N/A', stop: 'N/A', timings: 'N/A' };
+      return { routeName: 'None', busNumber: 'N/A', stop: 'Private Commute', timings: 'N/A' };
     }
   }
 );
@@ -181,7 +182,7 @@ const getFAQAnswer = ai.defineTool(
         return { answer: mockFAQData[key] };
       }
     }
-    return { answer: 'I \'m sorry, I could not find an answer to that specific FAQ.' };
+    return { answer: 'I\'m sorry, I could not find an answer to that specific FAQ.' };
   }
 );
 
@@ -201,6 +202,8 @@ const studentErpDataQueryChatbotPrompt = ai.definePrompt({
 The student\'s unique ID is: {{{studentId}}}
 
 Carefully analyze the student\'s query and use the available tools to fetch relevant information. If the query asks for personal student data (like admission status, fees, hostel, or transport), always use the appropriate tool with the provided student ID. If the query is a general question, use the 'getFAQAnswer' tool.
+
+If a student like Bobby asks about hostel, and he is a day scholar, the tools will return 'Not Allocated' or 'Day Scholar'. Be polite and clear about it. Similarly, if Mike asks about transport and uses private commute, the tools will reflect that.
 
 If you use a tool and no relevant data is found for the student, or if an FAQ cannot be answered, inform the student politely and suggest they contact support or check their portal for more information.
 

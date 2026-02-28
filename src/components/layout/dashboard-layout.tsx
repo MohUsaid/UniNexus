@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -22,7 +23,10 @@ import {
   Clock,
   AlertCircle,
   FileText,
-  MessageSquareHeart
+  MessageSquareHeart,
+  ClipboardList,
+  MessageSquare,
+  FileBadge
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -58,8 +62,10 @@ const roleMenus: Record<Role, any[]> = {
   ],
   'Office Staff': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Applications', icon: FileCheck, url: '/dashboard/applications' },
+    { title: 'Service Requests', icon: FileText, url: '/dashboard/office-requests' },
+    { title: 'Task Inbox', icon: ClipboardList, url: '/dashboard/office-tasks' },
     { title: 'Student Records', icon: Users, url: '/dashboard/students' },
+    { title: 'Communications', icon: MessageSquare, url: '/dashboard/office-communications' },
   ],
   'Hostel Admin': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
@@ -189,7 +195,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <SidebarTrigger className="md:hidden" />
               <div className="hidden md:flex flex-col">
                 <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">System Workspace</h2>
-                <h1 className="text-xl font-bold font-headline">
+                <h1 className="text-xl font-bold font-headline capitalize">
                   {pathname === '/dashboard' ? 'Overview' : pathname.split('/').pop()?.replace('-', ' ')}
                 </h1>
               </div>

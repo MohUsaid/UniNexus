@@ -28,7 +28,9 @@ import {
   Search,
   MessageSquare,
   FileCheck,
-  Clock
+  Clock,
+  ShieldAlert,
+  BarChart3
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -425,50 +427,70 @@ function StaffDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Total Applications" value="2,450" description="+12% from last month" icon={Users} trend={{ value: 12, positive: true }} />
-        <StatCard label="Verified" value="1,890" description="77% of total" icon={CheckCircle2} />
-        <StatCard label="Pending Docs" value="430" description="Needs review" icon={Clock} />
-        <StatCard label="Rejected" value="130" description="Incomplete info" icon={AlertCircle} />
+        <StatCard label="Pending Requests" value="12" description="Awaiting review" icon={FileText} />
+        <StatCard label="My Active Tasks" value="03" description="Assigned to you" icon={ClipboardList} />
+        <StatCard label="SLA Violations" value="0" description="No alerts" icon={CheckCircle2} />
+        <StatCard label="Open Queries" value="08" description="Student messages" icon={MessageSquare} />
       </div>
 
-      <Card className="border-none shadow-sm">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Admission Queue</CardTitle>
-            <CardDescription>Recent applications awaiting verification</CardDescription>
-          </div>
-          <Button variant="outline">View All Applications</Button>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Application ID</TableHead>
-                  <TableHead>Student Name</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {['Alice Johnson', 'Bob Smith', 'Charlie Brown'].map((name, i) => (
-                  <TableRow key={i}>
-                    <TableCell className="font-mono text-xs">APP-24-00{i+1}</TableCell>
-                    <TableCell className="font-medium">{name}</TableCell>
-                    <TableCell>B.Tech Computer Science</TableCell>
-                    <TableCell><Badge variant="secondary">Pending Review</Badge></TableCell>
-                    <TableCell className="text-right space-x-2">
-                      <Button variant="outline" size="sm" onClick={() => toast({ title: "Viewing Application", description: `Opening record for ${name}...` })}>View</Button>
-                      <Button size="sm" onClick={() => toast({ title: "Application Approved", description: `${name}'s admission has been approved.` })}>Approve</Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="border-none shadow-sm overflow-hidden">
+          <CardHeader className="flex flex-row items-center justify-between pb-4 bg-muted/5 border-b">
+            <div>
+              <CardTitle className="text-lg">Service Priority Queue</CardTitle>
+              <CardDescription>Critical documents needing immediate action</CardDescription>
+            </div>
+            <Link href="/dashboard/office-requests">
+              <Button variant="ghost" size="sm">Manage Queue <ArrowRight className="ml-2 h-4 w-4" /></Button>
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y">
+              {[
+                { id: 'REQ-1003', student: 'Sarah', type: 'Transfer Certificate', priority: 'Critical', time: '45m left' },
+                { id: 'REQ-1001', student: 'Bobby', type: 'Bonafide Certificate', priority: 'High', time: '2h left' },
+              ].map((req) => (
+                <div key={req.id} className="p-4 flex items-center justify-between hover:bg-slate-50 transition-colors">
+                  <div className="flex items-center gap-4">
+                    <div className={cn("p-2 rounded-lg", req.priority === 'Critical' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600')}>
+                      <AlertCircle className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold">{req.student} • {req.type}</p>
+                      <p className="text-[10px] font-mono text-muted-foreground">{req.id} • SLA: {req.time}</p>
+                    </div>
+                  </div>
+                  <Badge className={req.priority === 'Critical' ? 'bg-red-500' : 'bg-orange-500'}>{req.priority}</Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg">Office Task Inbox</CardTitle>
+            <CardDescription>Verify and process student data</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {[
+              { title: 'Verify Sarah\'s Address Proof', status: 'Assigned', due: '4 PM' },
+              { title: 'Check Dues for TC (Mike)', status: 'In Progress', due: 'Now' },
+            ].map((task, i) => (
+              <div key={i} className="flex items-center justify-between p-3 rounded-xl border bg-slate-50/50">
+                <div className="flex items-center gap-3">
+                  <div className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="text-sm font-medium">{task.title}</span>
+                </div>
+                <Badge variant="outline" className="text-[10px]">{task.status}</Badge>
+              </div>
+            ))}
+            <Button variant="outline" size="sm" className="w-full" asChild>
+              <Link href="/dashboard/office-tasks">View Full Inbox</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
@@ -562,6 +584,24 @@ function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
+
+        <div className="space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 text-primary" /> System Controls
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" className="w-full justify-start h-12" asChild>
+                <Link href="/dashboard/users"><Users className="mr-3 h-4 w-4" /> Manage Staff Access</Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-start h-12" asChild>
+                <Link href="/dashboard/reports"><BarChart3 className="mr-3 h-4 w-4" /> Full Audit Reports</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

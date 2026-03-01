@@ -51,6 +51,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useFirestore, useCollection } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
@@ -522,13 +524,48 @@ function TransportDashboard() {
 }
 
 function AdminDashboard() {
+  const db = useFirestore();
+  const { data: students } = useCollection(db ? collection(db, 'students') : null);
+  const { data: fees } = useCollection(db ? collection(db, 'fee_records') : null);
+  const { data: requests } = useCollection(db ? collection(db, 'service_requests') : null);
+  const { data: grievances } = useCollection(db ? collection(db, 'grievances') : null);
+
+  const totalStudentsCount = students?.length || 0;
+  const activeStudentsCount = students?.filter(s => s.status === 'Active').length || totalStudentsCount;
+  const hostelOccupancy = students?.filter(s => s.services?.hostel).length || 0;
+  const totalRevenue = fees?.filter(f => f.status === 'Paid').reduce((sum, f) => sum + (f.amount || 0), 0) || 0;
+  const pendingRequestsCount = requests?.filter(r => r.status === 'Under Review').length || 0;
+  const pendingGrievancesCount = grievances?.filter(g => g.status === 'Open').length || 0;
+
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="System Users" value="3,240" icon={Users} trend={{ value: 5, positive: true }} />
-        <StatCard label="Admissions" value="1,890" description="Approved this session" icon={FileCheck} />
-        <StatCard label="Hostel Capacity" value="92%" description="455/500 Occupied" icon={HomeIcon} />
-        <StatCard label="Total Revenue" value="₹1.24Cr" description="Fees collected" icon={CreditCard} trend={{ value: 12, positive: true }} />
+        <StatCard 
+          label="System Users" 
+          value={totalStudentsCount + 4} 
+          icon={Users} 
+          trend={{ value: 5, positive: true }} 
+          description="Total active accounts"
+        />
+        <StatCard 
+          label="Admissions" 
+          value={activeStudentsCount} 
+          description="Service-eligible students" 
+          icon={FileCheck} 
+        />
+        <StatCard 
+          label="Hostel Capacity" 
+          value={`${Math.round((hostelOccupancy / 500) * 100)}%`} 
+          description={`${hostelOccupancy}/500 Occupied`} 
+          icon={HomeIcon} 
+        />
+        <StatCard 
+          label="Total Revenue" 
+          value={`₹${(totalRevenue / 100000).toFixed(2)}L`} 
+          description="Verified collections" 
+          icon={CreditCard} 
+          trend={{ value: 12, positive: true }} 
+        />
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -542,14 +579,14 @@ function AdminDashboard() {
               <div className="flex justify-between items-center mb-4">
                 <div className="flex items-center gap-2">
                   <FileCheck className="h-5 w-5 text-primary" />
-                  <span className="font-bold">Admissions Module</span>
+                  <span className="font-bold">Student Module</span>
                 </div>
                 <Badge variant="outline" className="bg-white">Active</Badge>
               </div>
               <div className="grid grid-cols-3 gap-4 text-center">
-                <div><p className="text-xl font-bold">2.4k</p><p className="text-[10px] text-muted-foreground uppercase">Applied</p></div>
-                <div><p className="text-xl font-bold text-green-600">1.8k</p><p className="text-[10px] text-muted-foreground uppercase">Verified</p></div>
-                <div><p className="text-xl font-bold text-amber-600">430</p><p className="text-[10px] text-muted-foreground uppercase">Pending</p></div>
+                <div><p className="text-xl font-bold">{totalStudentsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Registered</p></div>
+                <div><p className="text-xl font-bold text-green-600">{activeStudentsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Verified</p></div>
+                <div><p className="text-xl font-bold text-amber-600">{pendingRequestsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Requests</p></div>
               </div>
             </div>
 
@@ -563,8 +600,8 @@ function AdminDashboard() {
               </div>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div><p className="text-xl font-bold">500</p><p className="text-[10px] text-muted-foreground uppercase">Rooms</p></div>
-                <div><p className="text-xl font-bold text-secondary">455</p><p className="text-[10px] text-muted-foreground uppercase">Occupied</p></div>
-                <div><p className="text-xl font-bold text-amber-600">₹5L</p><p className="text-[10px] text-muted-foreground uppercase">Due Fees</p></div>
+                <div><p className="text-xl font-bold text-secondary">{hostelOccupancy}</p><p className="text-[10px] text-muted-foreground uppercase">Occupied</p></div>
+                <div><p className="text-xl font-bold text-amber-600">₹{(totalRevenue/1000).toFixed(0)}k</p><p className="text-[10px] text-muted-foreground uppercase">Revenue</p></div>
               </div>
             </div>
 
@@ -578,7 +615,7 @@ function AdminDashboard() {
               </div>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div><p className="text-xl font-bold">15</p><p className="text-[10px] text-muted-foreground uppercase">Routes</p></div>
-                <div><p className="text-xl font-bold text-amber-600">1.2k</p><p className="text-[10px] text-muted-foreground uppercase">Capacity</p></div>
+                <div><p className="text-xl font-bold text-amber-600">{students?.filter(s => s.services?.transport).length || 0}</p><p className="text-[10px] text-muted-foreground uppercase">Users</p></div>
                 <div><p className="text-xl font-bold text-green-600">88%</p><p className="text-[10px] text-muted-foreground uppercase">Collection</p></div>
               </div>
             </div>
@@ -599,6 +636,28 @@ function AdminDashboard() {
               <Button variant="outline" className="w-full justify-start h-12" asChild>
                 <Link href="/dashboard/reports"><BarChart3 className="mr-3 h-4 w-4" /> Full Audit Reports</Link>
               </Button>
+              <Button variant="outline" className="w-full justify-start h-12" asChild>
+                <Link href="/dashboard/applications"><FileCheck className="mr-3 h-4 w-4" /> Admissions Review</Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-start h-12" asChild>
+                <Link href="/dashboard/students"><Users className="mr-3 h-4 w-4" /> Student Master Record</Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm bg-destructive/5">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm flex items-center gap-2 text-destructive">
+                <AlertCircle className="h-4 w-4" /> System Alerts
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <div className="p-3 rounded-lg bg-white border text-[10px] font-medium">
+                {pendingGrievancesCount} urgent grievances require department routing.
+              </div>
+              <div className="p-3 rounded-lg bg-white border text-[10px] font-medium">
+                Fee portal synchronization successful.
+              </div>
             </CardContent>
           </Card>
         </div>

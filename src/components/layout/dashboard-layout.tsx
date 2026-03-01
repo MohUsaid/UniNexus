@@ -25,8 +25,7 @@ import {
   FileText,
   MessageSquareHeart,
   ClipboardList,
-  MessageSquare,
-  FileBadge
+  MessageSquare
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -62,6 +61,7 @@ const roleMenus: Record<Role, any[]> = {
   ],
   'Office Staff': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Fee Monitoring', icon: CreditCard, url: '/dashboard/office-fees' },
     { title: 'Service Requests', icon: FileText, url: '/dashboard/office-requests' },
     { title: 'Task Inbox', icon: ClipboardList, url: '/dashboard/office-tasks' },
     { title: 'Student Records', icon: Users, url: '/dashboard/students' },
@@ -117,7 +117,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  // Dynamic Menu Filtering for Students
   let menuItems = roleMenus[user.role] || [];
   if (user.role === 'Student') {
     const enrollment = studentSpecificData[user.id];

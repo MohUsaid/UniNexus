@@ -1,0 +1,88 @@
+
+{
+  "entities": {
+    "Student": {
+      "title": "Student Profile",
+      "description": "Basic service-level student information.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Institutional ID" },
+        "name": { "type": "string" },
+        "department": { "type": "string" },
+        "contact": { "type": "string" },
+        "email": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "services": {
+          "type": "object",
+          "properties": {
+            "hostel": { "type": "boolean" },
+            "transport": { "type": "boolean" },
+            "fees": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["id", "name", "department", "contact"]
+    },
+    "FeeRecord": {
+      "title": "Fee Record",
+      "description": "Financial records for student services.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Tuition", "Hostel", "Transport"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Overdue"] },
+        "dueDate": { "type": "string", "format": "date" },
+        "paidDate": { "type": "string", "format": "date" }
+      }
+    },
+    "ServiceRequest": {
+      "title": "Service Request",
+      "description": "Student requests for documents or services.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "type": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Approved", "Rejected"] },
+        "slaDeadline": { "type": "string", "format": "date-time" },
+        "remarks": { "type": "string" },
+        "documentUrl": { "type": "string" }
+      }
+    },
+    "Grievance": {
+      "title": "Grievance",
+      "description": "Student complaints or issues.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "isAnonymous": { "type": "boolean" },
+        "resolutionRemarks": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Central repository for student service profiles."
+    },
+    "/fee_records/{recordId}": {
+      "schema": "FeeRecord",
+      "description": "Tracking for all campus-wide fee collections."
+    },
+    "/service_requests/{requestId}": {
+      "schema": "ServiceRequest",
+      "description": "Workflow management for certificates and service apps."
+    },
+    "/grievances/{grievanceId}": {
+      "schema": "Grievance",
+      "description": "Student grievance tracking system."
+    }
+  }
+}

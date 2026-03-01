@@ -19,7 +19,7 @@ export default function OfficeFeesPage() {
   
   const feesQuery = React.useMemo(() => {
     if (!db) return null;
-    return query(collection(db, 'fee_records'), orderBy('dueDate', 'desc'));
+    return query(collection(db, 'fee_records'), orderBy('studentId', 'asc'));
   }, [db]);
 
   const { data: fees, loading } = useCollection(feesQuery);
@@ -75,11 +75,11 @@ export default function OfficeFeesPage() {
               </TableHeader>
               <TableBody>
                 {records.map((f: any) => (
-                  <TableRow key={f.id}>
-                    <TableCell className="pl-6 font-mono text-xs font-bold">{f.id}</TableCell>
-                    <TableCell className="font-medium">{f.student || 'Unknown'}</TableCell>
+                  <TableRow key={f.id || f.studentId}>
+                    <TableCell className="pl-6 font-mono text-xs font-bold">{f.id || 'N/A'}</TableCell>
+                    <TableCell className="font-medium">{f.student || f.studentId || 'Unknown'}</TableCell>
                     <TableCell>{f.type}</TableCell>
-                    <TableCell>₹{f.amount.toLocaleString()}</TableCell>
+                    <TableCell>₹{f.amount?.toLocaleString()}</TableCell>
                     <TableCell>{f.date || f.dueDate}</TableCell>
                     <TableCell>
                       <Badge 

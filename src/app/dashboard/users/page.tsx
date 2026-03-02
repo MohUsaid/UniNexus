@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { UserPlus, Shield, MoreHorizontal, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { User, Role } from '@/lib/types';
 
 export default function UsersManagementPage() {
@@ -133,7 +133,6 @@ export default function UsersManagementPage() {
                               <SelectItem value="Office Staff">Office Staff</SelectItem>
                               <SelectItem value="Hostel Admin">Hostel Admin</SelectItem>
                               <SelectItem value="Transport Admin">Transport Admin</SelectItem>
-                              {/* Option intentionally omitted to prevent creating multiple Super Admins */}
                             </SelectContent>
                           </Select>
                         ) : (

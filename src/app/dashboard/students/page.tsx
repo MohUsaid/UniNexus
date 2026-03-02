@@ -8,7 +8,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw, Edit, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -19,6 +19,12 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
@@ -30,8 +36,8 @@ export default function StudentRecordsPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [editingStudent, setEditingStudent] = React.useState<any>(null);
 
-  // Form State
   const [formData, setFormData] = React.useState({
     id: '',
     name: '',
@@ -62,7 +68,7 @@ export default function StudentRecordsPage() {
     fetchStudents();
   }, []);
 
-  const handleAddStudent = async (e: React.FormEvent) => {
+  const handleSaveStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -88,11 +94,10 @@ export default function StudentRecordsPage() {
       });
 
       if (response.ok) {
-        setStudents(prev => [...prev, studentData]);
-        toast({ title: "Student Registered", description: `${formData.name} added to database via API.` });
+        toast({ title: editingStudent ? "Record Updated" : "Student Registered", description: `${formData.name} processed successfully.` });
         setIsAddOpen(false);
+        setEditingStudent(null);
         setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
-        // Refresh to ensure everything is synced
         fetchStudents();
       } else {
         throw new Error('Failed to save');
@@ -102,6 +107,33 @@ export default function StudentRecordsPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this record?')) return;
+    
+    try {
+      const response = await fetch(`/api/data/students?id=${id}`, { method: 'DELETE' });
+      if (response.ok) {
+        toast({ title: "Record Deleted", description: "Student removed from database." });
+        fetchStudents();
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to delete student." });
+    }
+  };
+
+  const handleEdit = (student: any) => {
+    setEditingStudent(student);
+    setFormData({
+      id: student.id,
+      name: student.name,
+      department: student.department,
+      contact: student.contact || '',
+      hasHostel: student.services?.hostel || false,
+      hasTransport: student.services?.transport || false
+    });
+    setIsAddOpen(true);
   };
 
   const filteredStudents = students.filter(s => 
@@ -122,20 +154,34 @@ export default function StudentRecordsPage() {
             <Button variant="outline" size="icon" onClick={fetchStudents} disabled={loading}>
               <RefreshCcw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             </Button>
-            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <Dialog open={isAddOpen} onOpenChange={(open) => {
+              setIsAddOpen(open);
+              if (!open) {
+                setEditingStudent(null);
+                setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
+              }
+            }}>
               <DialogTrigger asChild>
                 <Button className="shadow-lg shadow-primary/20"><UserPlus className="mr-2 h-4 w-4" /> Register Student</Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                  <DialogTitle>Register New Student</DialogTitle>
-                  <DialogDescription>Add a new student profile. This will persist to db.json via the API.</DialogDescription>
+                  <DialogTitle>{editingStudent ? "Edit Student Profile" : "Register New Student"}</DialogTitle>
+                  <DialogDescription>
+                    {editingStudent ? "Update student details in the institutional database." : "Add a new student profile. This will persist to db.json via the API."}
+                  </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleAddStudent} className="space-y-6 pt-4">
+                <form onSubmit={handleSaveStudent} className="space-y-6 pt-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Student ID</Label>
-                      <Input value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} placeholder="e.g. STU-100" required />
+                      <Input 
+                        value={formData.id} 
+                        onChange={(e) => setFormData({...formData, id: e.target.value})} 
+                        placeholder="e.g. STU-100" 
+                        required 
+                        readOnly={!!editingStudent}
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label>Full Name</Label>
@@ -161,7 +207,7 @@ export default function StudentRecordsPage() {
                   </div>
                   <DialogFooter>
                     <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
-                      {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving to DB...</> : "Save Record"}
+                      {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving...</> : editingStudent ? "Update Record" : "Save Record"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -212,7 +258,19 @@ export default function StudentRecordsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleEdit(student)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(student.id)}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete Record
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 )) : (

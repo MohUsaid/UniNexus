@@ -40,7 +40,6 @@ export async function GET(
   const { searchParams } = new URL(request.url);
   let data = [...(db[entityName] as any[])];
 
-  // Simple filtering
   searchParams.forEach((value, key) => {
     if (key !== 'all' && key !== 't') {
       data = data.filter(item => 
@@ -65,8 +64,6 @@ export async function POST(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // Actual persistence logic
-  // If the record has an ID, we update it, otherwise we add it.
   const index = (db[entityName] as any[]).findIndex((item: any) => item.id === newData.id);
   
   if (index !== -1) {
@@ -85,5 +82,40 @@ export async function POST(
     });
   } else {
     return NextResponse.json({ error: 'Failed to write to database' }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ entity: string }> }
+) {
+  const { entity } = await params;
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get('id');
+
+  if (!id) {
+    return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+  }
+
+  const db = getDb();
+  const entityName = entity as keyof typeof db;
+
+  if (!db[entityName]) {
+    return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
+  }
+
+  const initialLength = (db[entityName] as any[]).length;
+  (db[entityName] as any[]) = (db[entityName] as any[]).filter((item: any) => item.id !== id);
+
+  if ((db[entityName] as any[]).length === initialLength) {
+    return NextResponse.json({ error: 'Record not found' }, { status: 404 });
+  }
+
+  const success = saveDb(db);
+
+  if (success) {
+    return NextResponse.json({ success: true, message: 'Record deleted' });
+  } else {
+    return NextResponse.json({ error: 'Failed to save changes' }, { status: 500 });
   }
 }

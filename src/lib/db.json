@@ -123,6 +123,19 @@
         "transport": false,
         "fees": true
       }
+    },
+    {
+      "id": "123",
+      "name": "aaqqq",
+      "department": "btech",
+      "contact": "",
+      "status": "Active",
+      "email": "123@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": true,
+        "fees": true
+      }
     }
   ],
   "fee_records": [

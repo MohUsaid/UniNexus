@@ -1,21 +1,11 @@
+
 {
   "users": [
-    {
-      "id": "student-123",
-      "username": "bobby_t",
-      "name": "Bobby",
-      "role": "Student",
-      "email": "bobby@uninexus.edu",
-      "course": "B.Tech Computer Science",
-      "semester": "5th Semester",
-      "attendance": 88,
-      "cgpa": 3.7
-    },
     {
       "id": "student-456",
       "username": "mike_h",
       "name": "Mike",
-      "role": "Student",
+      "role": "Office Staff",
       "email": "mike@uninexus.edu",
       "course": "B.Sc Physics",
       "semester": "1st Semester",
@@ -97,45 +87,6 @@
         "transport": true,
         "fees": true
       }
-    },
-    {
-      "id": "student-719",
-      "name": "Sarah",
-      "department": "MBA Marketing",
-      "contact": "+91-7654321098",
-      "email": "sarah@uninexus.edu",
-      "status": "Active",
-      "services": {
-        "hostel": true,
-        "transport": true,
-        "fees": true
-      }
-    },
-    {
-      "id": "1231",
-      "name": "aaa",
-      "department": "be",
-      "contact": "",
-      "status": "Active",
-      "email": "1231@uninexus.edu",
-      "services": {
-        "hostel": true,
-        "transport": false,
-        "fees": true
-      }
-    },
-    {
-      "id": "123",
-      "name": "aaqqq",
-      "department": "btech",
-      "contact": "",
-      "status": "Active",
-      "email": "123@uninexus.edu",
-      "services": {
-        "hostel": true,
-        "transport": true,
-        "fees": true
-      }
     }
   ],
   "fee_records": [
@@ -192,15 +143,6 @@
       "description": "Fee portal showing wrong outstanding amount.",
       "isAnonymous": false,
       "timestamp": "2024-08-29T11:15:00Z"
-    },
-    {
-      "id": "GRV-102",
-      "studentId": "student-456",
-      "category": "Transport",
-      "status": "Resolved",
-      "description": "Bus Route 2 delayed by 10 minutes near Katpadi.",
-      "isAnonymous": true,
-      "timestamp": "2024-08-20T08:10:00Z"
     }
   ],
   "hostel_rooms": [
@@ -232,13 +174,31 @@
       "availableBeds": 1
     },
     {
+      "id": "104",
+      "type": "Shared",
+      "status": "Available",
+      "student": null,
+      "floor": 1,
+      "beds": 2,
+      "availableBeds": 2
+    },
+    {
       "id": "201",
       "type": "Single",
-      "status": "Occupied",
-      "student": "Sarah C.",
+      "status": "Available",
+      "student": null,
       "floor": 2,
       "beds": 1,
-      "availableBeds": 0
+      "availableBeds": 1
+    },
+    {
+      "id": "202",
+      "type": "Single",
+      "status": "Available",
+      "student": null,
+      "floor": 2,
+      "beds": 1,
+      "availableBeds": 1
     }
   ],
   "transport_routes": [
@@ -255,13 +215,6 @@
       "busNo": "BUS-VLR-07",
       "coverage": "Ranipet, Walajah, Arcot",
       "status": "Active"
-    },
-    {
-      "id": "R-03",
-      "name": "Route 3 (Gudiyatham)",
-      "busNo": "BUS-VLR-03",
-      "coverage": "Gudiyatham, Pallikonda",
-      "status": "Active"
     }
   ],
   "applications": [
@@ -270,14 +223,7 @@
       "name": "Arun Kumar",
       "course": "B.Tech CS",
       "date": "2024-09-01",
-      "status": "Pending"
-    },
-    {
-      "id": "APP-002",
-      "name": "Priya Sharma",
-      "course": "B.Sc Physics",
-      "date": "2024-09-02",
-      "status": "Under Review"
+      "status": "Rejected"
     }
   ]
 }

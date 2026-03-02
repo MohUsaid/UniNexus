@@ -173,6 +173,7 @@ export default function StudentRecordsPage() {
           </div>
           
           <div className="flex gap-2">
+            {/* ONLY Super Admin can see and use Bulk Add */}
             {currentUser?.role === 'Super Admin' && (
               <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
                 <DialogTrigger asChild>
@@ -181,7 +182,7 @@ export default function StudentRecordsPage() {
                 <DialogContent className="sm:max-w-[500px]">
                   <DialogHeader>
                     <DialogTitle>Bulk Student Onboarding</DialogTitle>
-                    <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line.</DialogDescription>
+                    <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line. This feature is restricted to System Administrators.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 pt-4">
                     <div className="space-y-2">

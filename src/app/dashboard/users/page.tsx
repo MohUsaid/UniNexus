@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { UserPlus, Shield, MoreHorizontal, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/select';
 import { User, Role } from '@/lib/types';
 
 export default function UsersManagementPage() {
@@ -118,22 +118,27 @@ export default function UsersManagementPage() {
                     </TableCell>
                     <TableCell className="text-right pr-6">
                       <div className="flex items-center justify-end gap-2">
-                        <Select 
-                          disabled={isUpdating === user.id}
-                          onValueChange={(val) => handleRoleChange(user.id, val as Role)}
-                          defaultValue={user.role}
-                        >
-                          <SelectTrigger className="w-[180px] h-9 text-xs">
-                            <SelectValue placeholder="Change Role" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Student">Student</SelectItem>
-                            <SelectItem value="Office Staff">Office Staff</SelectItem>
-                            <SelectItem value="Hostel Admin">Hostel Admin</SelectItem>
-                            <SelectItem value="Transport Admin">Transport Admin</SelectItem>
-                            <SelectItem value="Super Admin">Super Admin</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        {/* Super Admin role cannot be assigned to others for security */}
+                        {user.role !== 'Super Admin' ? (
+                          <Select 
+                            disabled={isUpdating === user.id}
+                            onValueChange={(val) => handleRoleChange(user.id, val as Role)}
+                            defaultValue={user.role}
+                          >
+                            <SelectTrigger className="w-[180px] h-9 text-xs">
+                              <SelectValue placeholder="Change Role" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Student">Student</SelectItem>
+                              <SelectItem value="Office Staff">Office Staff</SelectItem>
+                              <SelectItem value="Hostel Admin">Hostel Admin</SelectItem>
+                              <SelectItem value="Transport Admin">Transport Admin</SelectItem>
+                              {/* Option intentionally omitted to prevent creating multiple Super Admins */}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <span className="text-[10px] font-black uppercase text-muted-foreground opacity-50 px-3">System Protected</span>
+                        )}
                         {isUpdating === user.id && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                       </div>
                     </TableCell>

@@ -38,7 +38,8 @@ import {
   GanttChartSquare,
   Scale,
   TrendingUp,
-  BrainCircuit
+  BrainCircuit,
+  ChevronRight
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';

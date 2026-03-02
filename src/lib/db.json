@@ -42,7 +42,9 @@
   "students": [
     { "id": "student-123", "name": "Bobby", "department": "B.Tech CS", "contact": "+91-9876543210", "email": "bobby@uninexus.edu", "status": "Active", "services": { "hostel": false, "transport": true, "fees": true } },
     { "id": "student-456", "name": "Mike", "department": "B.Sc Physics", "contact": "+91-8765432109", "email": "mike@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": false, "fees": true } },
+    { "id": "student-789", "name": "Sarah", "department": "MBA Marketing", "contact": "+91-7654321098", "email": "sarah@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": true, "fees": true } },
     { "id": "student-789", "name": "Sarah", "department": "MBA Marketing", "contact": "+91-7654321098", "email": "sarah@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": true, "fees": true } }
+
   ],
   "fee_records": [
     { "id": "F-101", "studentId": "student-123", "student": "Bobby", "type": "Tuition", "amount": 15000, "status": "Paid", "date": "2024-08-01" },

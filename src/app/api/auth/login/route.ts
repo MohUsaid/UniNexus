@@ -1,15 +1,19 @@
 
 import { NextResponse } from 'next/server';
-import db from '@/lib/db.json';
+import fs from 'fs';
+import path from 'path';
+
+const DB_PATH = path.join(process.cwd(), 'src/lib/db.json');
 
 export async function POST(request: Request) {
   try {
     const { username, password } = await request.json();
     
-    // In this dynamic mock, we search the JSON DB
-    const user = db.users.find(u => u.username === username || u.id === username);
+    // Read directly from file for real-time check
+    const dbData = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+    const user = dbData.users.find((u: any) => u.username === username || u.id === username);
 
-    // Hardcoded password check for prototype purposes
+    // Hardcoded password 'password' for all users in prototype
     if (user && password === 'password') {
       return NextResponse.json({ 
         success: true, 

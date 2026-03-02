@@ -71,9 +71,12 @@ export default function StudentRecordsPage() {
       name: formData.name,
       department: formData.department,
       contact: formData.contact,
+      status: "Active",
+      email: `${formData.id.toLowerCase()}@uninexus.edu`,
       services: {
         hostel: formData.hasHostel,
-        transport: formData.hasTransport
+        transport: formData.hasTransport,
+        fees: true
       }
     };
 
@@ -89,6 +92,10 @@ export default function StudentRecordsPage() {
         toast({ title: "Student Registered", description: `${formData.name} added to database via API.` });
         setIsAddOpen(false);
         setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
+        // Refresh to ensure everything is synced
+        fetchStudents();
+      } else {
+        throw new Error('Failed to save');
       }
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Could not persist student record." });
@@ -98,8 +105,8 @@ export default function StudentRecordsPage() {
   };
 
   const filteredStudents = students.filter(s => 
-    s.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.id?.toLowerCase().includes(searchQuery.toLowerCase())
+    (s.name?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
+    (s.id?.toLowerCase() || "").includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -108,7 +115,7 @@ export default function StudentRecordsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Institutional Student Records</h1>
-            <p className="text-muted-foreground text-sm">Centralized repository for all enrolled student data (API-driven).</p>
+            <p className="text-muted-foreground text-sm">Centralized repository for all enrolled student data (Persistent API).</p>
           </div>
           
           <div className="flex gap-2">
@@ -122,7 +129,7 @@ export default function StudentRecordsPage() {
               <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                   <DialogTitle>Register New Student</DialogTitle>
-                  <DialogDescription>Add a new student profile. This will trigger a POST request to the data API.</DialogDescription>
+                  <DialogDescription>Add a new student profile. This will persist to db.json via the API.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleAddStudent} className="space-y-6 pt-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -134,6 +141,10 @@ export default function StudentRecordsPage() {
                       <Label>Full Name</Label>
                       <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="Full name" required />
                     </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Department / Course</Label>
+                    <Input value={formData.department} onChange={(e) => setFormData({...formData, department: e.target.value})} placeholder="e.g. B.Tech CS" required />
                   </div>
                   <div className="space-y-4">
                     <Label className="text-xs font-black uppercase text-muted-foreground tracking-widest">Enable Services</Label>
@@ -150,7 +161,7 @@ export default function StudentRecordsPage() {
                   </div>
                   <DialogFooter>
                     <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
-                      {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing API...</> : "Save Record"}
+                      {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Saving to DB...</> : "Save Record"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -177,7 +188,7 @@ export default function StudentRecordsPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Fetching Data via API...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Syncing with db.json...</TableCell></TableRow>
                 ) : filteredStudents.length > 0 ? filteredStudents.map((student) => (
                   <TableRow key={student.id} className="hover:bg-slate-50/50 transition-colors">
                     <TableCell className="pl-6 py-4">

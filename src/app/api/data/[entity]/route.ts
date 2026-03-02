@@ -1,15 +1,37 @@
 
 import { NextResponse } from 'next/server';
-import db from '@/lib/db.json';
+import fs from 'fs';
+import path from 'path';
 
-type EntityName = keyof typeof db;
+const DB_PATH = path.join(process.cwd(), 'src/lib/db.json');
+
+function getDb() {
+  try {
+    const data = fs.readFileSync(DB_PATH, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading DB:', error);
+    return {};
+  }
+}
+
+function saveDb(data: any) {
+  try {
+    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf8');
+    return true;
+  } catch (error) {
+    console.error('Error saving DB:', error);
+    return false;
+  }
+}
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ entity: string }> }
 ) {
   const { entity } = await params;
-  const entityName = entity as EntityName;
+  const db = getDb();
+  const entityName = entity as keyof typeof db;
 
   if (!db[entityName]) {
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
@@ -35,17 +57,33 @@ export async function POST(
   { params }: { params: Promise<{ entity: string }> }
 ) {
   const { entity } = await params;
-  const entityName = entity as EntityName;
+  const db = getDb();
+  const entityName = entity as keyof typeof db;
   const newData = await request.json();
 
   if (!db[entityName]) {
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // Simulate persistent update
-  return NextResponse.json({ 
-    success: true, 
-    message: `${entityName} operation successful via API abstraction`,
-    data: newData 
-  });
+  // Actual persistence logic
+  // If the record has an ID, we update it, otherwise we add it.
+  const index = (db[entityName] as any[]).findIndex((item: any) => item.id === newData.id);
+  
+  if (index !== -1) {
+    (db[entityName] as any[])[index] = { ...(db[entityName] as any[])[index], ...newData };
+  } else {
+    (db[entityName] as any[]).push(newData);
+  }
+
+  const success = saveDb(db);
+
+  if (success) {
+    return NextResponse.json({ 
+      success: true, 
+      message: `${entityName} updated successfully`,
+      data: newData 
+    });
+  } else {
+    return NextResponse.json({ error: 'Failed to write to database' }, { status: 500 });
+  }
 }

@@ -1,11 +1,10 @@
-
 "use client"
 
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Download } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const data = [
@@ -18,18 +17,35 @@ const data = [
 ];
 
 export default function ReportsPage() {
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <DashboardLayout>
+        <div className="h-64 flex flex-col items-center justify-center gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Loading Analytics Engine...</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Analytics & Reports</h1>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Analytics & Reports</h1>
             <p className="text-muted-foreground">Visual data representation of ERP modules.</p>
           </div>
           <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Download All</Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <Card className="border-none shadow-sm">
             <CardHeader>
               <CardTitle>Fee Collection Trends</CardTitle>

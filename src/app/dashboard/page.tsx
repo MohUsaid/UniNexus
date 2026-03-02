@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -19,10 +18,7 @@ import {
   IdCard,
   QrCode,
   ShieldCheck,
-  Printer,
   Zap,
-  BellRing,
-  Calendar,
   Ticket,
   ClipboardList,
   Search,
@@ -35,15 +31,16 @@ import {
   Network,
   Activity,
   Workflow,
-  GanttChartSquare,
+  GanttChart,
   Scale,
   TrendingUp,
-  BrainCircuit,
+  Brain,
   ChevronRight,
   UtensilsCrossed,
   Wrench,
   DoorOpen,
-  Loader2
+  Loader2,
+  Sparkles
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -60,7 +57,6 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
@@ -73,14 +69,18 @@ export default function DashboardPage() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    } else {
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        setUser(JSON.parse(storedUser));
+      } else {
+        router.push('/login');
+      }
+    } catch (e) {
+      console.error("Auth sync failed", e);
       router.push('/login');
     }
 
-    // Fetch dynamic dashboard stats via API
     const fetchStats = async () => {
       try {
         const response = await fetch('/api/dashboard/stats');
@@ -209,7 +209,7 @@ function AdminDashboard({ stats }: { stats: any }) {
                 <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Trust Index</p>
                 <h3 className="text-3xl font-black">{stats?.trustIndex || 0}%</h3>
               </div>
-              <BrainCircuit className="h-6 w-6 text-primary" />
+              <Brain className="h-6 w-6 text-primary" />
             </div>
             <Progress value={stats?.trustIndex || 0} className="h-1 mt-4" />
           </CardContent>
@@ -218,6 +218,82 @@ function AdminDashboard({ stats }: { stats: any }) {
         <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 100000).toFixed(2)}L`} icon={CreditCard} />
         <StatCard label="System Users" value={stats?.totalUsers || 0} icon={Users} />
         <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || 0}%`} icon={HomeIcon} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="border-none shadow-sm overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b">
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="text-xl flex items-center gap-2 font-headline">
+                  <Workflow className="h-5 w-5 text-primary" /> Governance Suite
+                </CardTitle>
+                <CardDescription>Strategic institutional control modules.</CardDescription>
+              </div>
+              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+            </div>
+          </CardHeader>
+          <CardContent className="p-6 space-y-4">
+            <div className="grid grid-cols-1 gap-3">
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/policy-designer">
+                  <div className="flex items-center gap-3">
+                    <Scale className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">Policy Engine (Rule-as-Code)</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/workflow-designer">
+                  <div className="flex items-center gap-3">
+                    <Workflow className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">No-Code Workflow Designer</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/users">
+                  <div className="flex items-center gap-3">
+                    <ShieldAlert className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">Role & Permission Matrix</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b">
+            <div>
+              <CardTitle className="text-xl flex items-center gap-2 font-headline">
+                <TrendingUp className="h-5 w-5 text-primary" /> Predictive Intelligence
+              </CardTitle>
+              <CardDescription>AI-driven foresight into campus operations.</CardDescription>
+            </div>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="space-y-6">
+              <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border">
+                <Activity className="h-5 w-5 text-primary shrink-0 mt-1" />
+                <div>
+                  <p className="text-xs font-bold">Service Bottleneck Alert</p>
+                  <p className="text-[11px] text-muted-foreground">Predicting a 12% delay in Bonafide Certificate processing due to upcoming exams.</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border">
+                <Brain className="h-5 w-5 text-primary shrink-0 mt-1" />
+                <div>
+                  <p className="text-xs font-bold">Risk Detection</p>
+                  <p className="text-[11px] text-muted-foreground">Anomaly detected in fee payment patterns for Semester 4. Investigation recommended.</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
       
       <Card className="border-none shadow-sm overflow-hidden">

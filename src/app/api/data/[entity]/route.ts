@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import db from '@/lib/db.json';
 
@@ -6,18 +5,18 @@ type EntityName = keyof typeof db;
 
 export async function GET(
   request: Request,
-  { params }: { params: { entity: string } }
+  { params }: { params: Promise<{ entity: string }> }
 ) {
-  const entity = (await params).entity as EntityName;
+  const { entity } = await params;
+  const entityName = entity as EntityName;
 
-  if (!db[entity]) {
+  if (!db[entityName]) {
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
   const { searchParams } = new URL(request.url);
-  let data = [...db[entity]] as any[];
+  let data = [...db[entityName]] as any[];
 
-  // Basic filtering based on query params
   searchParams.forEach((value, key) => {
     if (key !== 'all' && key !== 't') {
       data = data.filter(item => 
@@ -31,21 +30,19 @@ export async function GET(
 
 export async function POST(
   request: Request,
-  { params }: { params: { entity: string } }
+  { params }: { params: Promise<{ entity: string }> }
 ) {
-  const entity = (await params).entity as EntityName;
+  const { entity } = await params;
+  const entityName = entity as EntityName;
   const newData = await request.json();
 
-  if (!db[entity]) {
+  if (!db[entityName]) {
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // Simulated Persistence:
-  // In a real app with file system access we'd write to the JSON file.
-  // For this prototype, we return success to allow the frontend to update its local state.
   return NextResponse.json({ 
     success: true, 
-    message: `${entity} operation successful via API`,
+    message: `${entityName} operation successful via API`,
     data: newData 
   });
 }

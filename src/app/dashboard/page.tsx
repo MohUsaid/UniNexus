@@ -41,23 +41,30 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
-import { mockUsers } from '@/lib/mock-data';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
   const [isMounted, setIsMounted] = React.useState(false);
+  const [stats, setStats] = React.useState<any>(null);
   const router = useRouter();
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch('/api/dashboard/stats');
+      const data = await response.json();
+      setStats(data);
+    } catch (error) {
+      console.error("Failed to fetch institutional stats");
+    }
+  };
 
   React.useEffect(() => {
     setIsMounted(true);
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      } else {
-        router.push('/login');
-      }
-    } catch (e) {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+      fetchStats();
+    } else {
       router.push('/login');
     }
   }, [router]);
@@ -129,8 +136,8 @@ export default function DashboardPage() {
         </div>
 
         {user.role === 'Student' && <StudentDashboard user={user} />}
-        {user.role === 'Office Staff' && <StaffDashboard />}
-        {user.role === 'Super Admin' && <AdminDashboard />}
+        {user.role === 'Office Staff' && <StaffDashboard stats={stats} />}
+        {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
 
         <FloatingChatbot />
       </div>
@@ -151,20 +158,20 @@ function StudentDashboard({ user }: { user: User }) {
   );
 }
 
-function StaffDashboard() {
+function StaffDashboard({ stats }: { stats: any }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Pending Requests" value="14" icon={FileText} />
-        <StatCard label="Active Students" value="1,240" icon={Users} />
-        <StatCard label="Verified Dues" value="₹12.4L" icon={CreditCard} />
+        <StatCard label="Pending Requests" value={stats?.pendingRequests || "..."} icon={FileText} />
+        <StatCard label="Active Students" value={stats?.totalStudents || "..."} icon={Users} />
+        <StatCard label="Verified Dues" value={`₹${(stats?.totalRevenue / 100000).toFixed(1)}L`} icon={CreditCard} />
         <StatCard label="SLA Violations" value="0" icon={CheckCircle2} />
       </div>
     </div>
   );
 }
 
-function AdminDashboard() {
+function AdminDashboard({ stats }: { stats: any }) {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -173,7 +180,7 @@ function AdminDashboard() {
             <div className="flex justify-between items-start">
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Trust Index</p>
-                <h3 className="text-3xl font-black">88%</h3>
+                <h3 className="text-3xl font-black">{stats?.trustIndex || 88}%</h3>
               </div>
               <Brain className="h-6 w-6 text-primary" />
             </div>
@@ -181,9 +188,9 @@ function AdminDashboard() {
           </CardContent>
         </Card>
 
-        <StatCard label="Total Revenue" value="₹1.42Cr" icon={CreditCard} />
-        <StatCard label="System Users" value={mockUsers.length} icon={Users} />
-        <StatCard label="Hostel Occupancy" value="94%" icon={HomeIcon} />
+        <StatCard label="Total Revenue" value={`₹${(stats?.totalRevenue / 10000000).toFixed(2)}Cr`} icon={CreditCard} />
+        <StatCard label="System Users" value={stats?.totalUsers || "..."} icon={Users} />
+        <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "..."}%`} icon={HomeIcon} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

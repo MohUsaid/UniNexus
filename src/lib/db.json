@@ -8,7 +8,7 @@
       "role": "Student",
       "email": "bobby@uninexus.edu",
       "course": "B.Tech Computer Science",
-      "semester": "4th Semester",
+      "semester": "5th Semester",
       "attendance": 88,
       "cgpa": 3.7
     },
@@ -34,7 +34,6 @@
       "attendance": 92,
       "cgpa": 3.8
     },
-    
     { "id": "staff-01", "username": "office_jane", "name": "Jane Smith", "role": "Office Staff" },
     { "id": "hostel-01", "username": "hostel_mgr", "name": "Mike Ross", "role": "Hostel Admin" },
     { "id": "transport-01", "username": "transport_mgr", "name": "Sarah Connor", "role": "Transport Admin" },
@@ -68,5 +67,9 @@
     { "id": "R-01", "name": "Route 1 (Vellore Local)", "busNo": "BUS-VLR-01", "coverage": "CMC, Katpadi, Fort", "status": "Active" },
     { "id": "R-02", "name": "Route 2 (Ranipet)", "busNo": "BUS-VLR-07", "coverage": "Ranipet, Walajah, Arcot", "status": "Active" },
     { "id": "R-03", "name": "Route 3 (Gudiyatham)", "busNo": "BUS-VLR-03", "coverage": "Gudiyatham, Pallikonda", "status": "Active" }
+  ],
+  "applications": [
+    { "id": "APP-001", "name": "Arun Kumar", "course": "B.Tech CS", "date": "2024-09-01", "status": "Pending" },
+    { "id": "APP-002", "name": "Priya Sharma", "course": "B.Sc Physics", "date": "2024-09-02", "status": "Under Review" }
   ]
 }

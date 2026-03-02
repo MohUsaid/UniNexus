@@ -7,9 +7,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { mockUsers } from '@/lib/mock-data';
 
 export default function LoginPage() {
   const [institutionalId, setInstitutionalId] = React.useState('');
@@ -18,33 +17,45 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = (e?: React.FormEvent, customUser?: string) => {
+  const handleLogin = async (e?: React.FormEvent, customUser?: string) => {
     if (e) e.preventDefault();
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
     const loginPassword = customUser ? 'password' : password;
 
-    // Simulate a short delay for realism
-    setTimeout(() => {
-      const user = mockUsers.find(u => u.username === loginId || u.id === loginId);
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: loginId, password: loginPassword })
+      });
 
-      if (user && loginPassword === 'password') {
-        localStorage.setItem('user', JSON.stringify(user));
+      const data = await response.json();
+
+      if (data.success) {
+        localStorage.setItem('user', JSON.stringify(data.user));
         toast({
           title: "Login Successful",
-          description: `Accessing ${user.role} workspace...`,
+          description: `Accessing ${data.user.role} workspace...`,
         });
         router.push(`/dashboard`);
       } else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: "Invalid credentials. Please use the 'Entry' buttons below for testing.",
+          description: data.message || "Invalid credentials.",
         });
         setIsLoading(false);
       }
-    }, 800);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Connection Error",
+        description: "Failed to communicate with authentication API.",
+      });
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -113,7 +124,7 @@ export default function LoginPage() {
                 </div>
 
                 <Button type="submit" className="w-full h-11 font-black uppercase tracking-widest rounded-xl shadow-lg shadow-primary/20" disabled={isLoading}>
-                  {isLoading ? "Verifying..." : "Sign In"}
+                  {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying...</> : "Sign In"}
                 </Button>
               </div>
 

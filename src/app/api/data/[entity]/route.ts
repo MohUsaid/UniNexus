@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import db from '@/lib/db.json';
 
@@ -15,8 +16,9 @@ export async function GET(
   }
 
   const { searchParams } = new URL(request.url);
-  let data = [...db[entityName]] as any[];
+  let data = [...(db[entityName] as any[])];
 
+  // Simple filtering
   searchParams.forEach((value, key) => {
     if (key !== 'all' && key !== 't') {
       data = data.filter(item => 
@@ -40,9 +42,10 @@ export async function POST(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
+  // Simulate persistent update
   return NextResponse.json({ 
     success: true, 
-    message: `${entityName} operation successful via API`,
+    message: `${entityName} operation successful via API abstraction`,
     data: newData 
   });
 }

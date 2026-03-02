@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, MoreVertical, Loader2 } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -21,7 +21,6 @@ import {
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
-import { mockUsers } from '@/lib/mock-data';
 
 export default function StudentRecordsPage() {
   const { toast } = useToast();
@@ -41,25 +40,24 @@ export default function StudentRecordsPage() {
     hasTransport: false
   });
 
-  React.useEffect(() => {
-    // Simulate loading data from "local store"
-    setTimeout(() => {
-      const studentList = mockUsers.filter(u => u.role === 'Student').map(s => ({
-        id: s.id,
-        name: s.name,
-        department: s.course,
-        contact: "+91-0000000000",
-        services: {
-          hostel: true,
-          transport: true
-        }
-      }));
-      setStudents(studentList);
+  const fetchStudents = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/data/students?t=' + Date.now());
+      const data = await response.json();
+      setStudents(data);
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch student records." });
+    } finally {
       setLoading(false);
-    }, 600);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchStudents();
   }, []);
 
-  const handleAddStudent = (e: React.FormEvent) => {
+  const handleAddStudent = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -74,13 +72,24 @@ export default function StudentRecordsPage() {
       }
     };
 
-    setTimeout(() => {
-      setStudents(prev => [...prev, studentData]);
-      toast({ title: "Student Registered", description: `${formData.name} has been added to the institutional record.` });
-      setIsAddOpen(false);
-      setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
+    try {
+      const response = await fetch('/api/data/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(studentData)
+      });
+
+      if (response.ok) {
+        setStudents(prev => [...prev, studentData]);
+        toast({ title: "Student Registered", description: `${formData.name} added to database via API.` });
+        setIsAddOpen(false);
+        setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Could not persist student record." });
+    } finally {
       setIsSubmitting(false);
-    }, 800);
+    }
   };
 
   const filteredStudents = students.filter(s => 
@@ -94,51 +103,55 @@ export default function StudentRecordsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Institutional Student Records</h1>
-            <p className="text-muted-foreground text-sm">Centralized repository for all enrolled student data.</p>
+            <p className="text-muted-foreground text-sm">Centralized repository for all enrolled student data (API-driven).</p>
           </div>
           
-          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-            <DialogTrigger asChild>
-              <Button className="shadow-lg shadow-primary/20"><UserPlus className="mr-2 h-4 w-4" /> Register Student</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
-              <DialogHeader>
-                <DialogTitle>Register New Student</DialogTitle>
-                <DialogDescription>Add a new student profile to the campus management system.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleAddStudent} className="space-y-6 pt-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Student ID</Label>
-                    <Input value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} placeholder="e.g. STU-100" required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Full Name</Label>
-                    <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="Full name" required />
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <Label className="text-xs font-black uppercase text-muted-foreground tracking-widest">Enable Services</Label>
+          <div className="flex gap-2">
+            <Button variant="outline" size="icon" onClick={fetchStudents} disabled={loading}>
+              <RefreshCcw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            </Button>
+            <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+              <DialogTrigger asChild>
+                <Button className="shadow-lg shadow-primary/20"><UserPlus className="mr-2 h-4 w-4" /> Register Student</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Register New Student</DialogTitle>
+                  <DialogDescription>Add a new student profile. This will trigger a POST request to the data API.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleAddStudent} className="space-y-6 pt-4">
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
-                      <Checkbox id="hostel" checked={formData.hasHostel} onCheckedChange={(c) => setFormData({...formData, hasHostel: !!c})} />
-                      <Label htmlFor="hostel" className="font-bold">Hostel Stay</Label>
+                    <div className="space-y-2">
+                      <Label>Student ID</Label>
+                      <Input value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} placeholder="e.g. STU-100" required />
                     </div>
-                    <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
-                      <Checkbox id="transport" checked={formData.hasTransport} onCheckedChange={(c) => setFormData({...formData, hasTransport: !!c})} />
-                      <Label htmlFor="transport" className="font-bold">Transport</Label>
+                    <div className="space-y-2">
+                      <Label>Full Name</Label>
+                      <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="Full name" required />
                     </div>
                   </div>
-                </div>
-                <DialogFooter>
-                  <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                    Save Record
-                  </Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+                  <div className="space-y-4">
+                    <Label className="text-xs font-black uppercase text-muted-foreground tracking-widest">Enable Services</Label>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
+                        <Checkbox id="hostel" checked={formData.hasHostel} onCheckedChange={(c) => setFormData({...formData, hasHostel: !!c})} />
+                        <Label htmlFor="hostel" className="font-bold">Hostel Stay</Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
+                        <Checkbox id="transport" checked={formData.hasTransport} onCheckedChange={(c) => setFormData({...formData, hasTransport: !!c})} />
+                        <Label htmlFor="transport" className="font-bold">Transport</Label>
+                      </div>
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
+                      {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin mr-2" /> Syncing API...</> : "Save Record"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <div className="relative">
@@ -159,7 +172,7 @@ export default function StudentRecordsPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Loading Records...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Fetching Data via API...</TableCell></TableRow>
                 ) : filteredStudents.length > 0 ? filteredStudents.map((student) => (
                   <TableRow key={student.id} className="hover:bg-slate-50/50 transition-colors">
                     <TableCell className="pl-6 py-4">
@@ -187,7 +200,7 @@ export default function StudentRecordsPage() {
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">No students found.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">No records found matching search.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     // In this dynamic mock, we search the JSON DB
     const user = db.users.find(u => u.username === username || u.id === username);
 
-    // Hardcoded password check for prototype
+    // Hardcoded password check for prototype purposes
     if (user && password === 'password') {
       return NextResponse.json({ 
         success: true, 
@@ -20,7 +20,9 @@ export async function POST(request: Request) {
           role: user.role,
           email: user.email || '',
           course: user.course || '',
-          semester: user.semester || ''
+          semester: user.semester || '',
+          attendance: user.attendance,
+          cgpa: user.cgpa
         } 
       });
     }

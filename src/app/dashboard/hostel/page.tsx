@@ -8,25 +8,21 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Home as HomeIcon, 
   MapPin, 
-  Calendar, 
   ShieldCheck, 
   Wifi, 
   Zap, 
-  Thermometer, 
-  Info,
-  Users,
   UtensilsCrossed,
   Coffee,
   Soup,
   Cookie,
   Clock,
-  AlertCircle,
   LogOut,
-  Wrench
+  Wrench,
+  Users,
+  Info
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -41,6 +37,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 
 export default function HostelPage() {
   const { toast } = useToast();
@@ -118,11 +115,21 @@ export default function HostelPage() {
                       </SelectContent>
                     </Select>
                   </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="space-y-2">
+                      <Label>From Date</Label>
+                      <Input type="date" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>To Date</Label>
+                      <Input type="date" />
+                    </div>
+                  </div>
                   <div className="space-y-2">
                     <Label>Reason</Label>
                     <Textarea placeholder="Explain your reason for leave..." />
                   </div>
-                  <Button className="w-full" onClick={() => toast({ title: "Leave Requested", description: "Warden has been notified." })}>Submit Leave Request</Button>
+                  <Button className="w-full" onClick={() => toast({ title: "Leave Requested", description: "Warden has been notified. Check status in services." })}>Submit Leave Request</Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -154,9 +161,13 @@ export default function HostelPage() {
                   </div>
                   <div className="space-y-2">
                     <Label>Details</Label>
-                    <Textarea placeholder="Describe the specific problem..." />
+                    <Textarea placeholder="Describe the specific problem (e.g. Fan making noise, tap leaking)..." />
                   </div>
-                  <Button variant="destructive" className="w-full" onClick={() => toast({ title: "Issue Logged", description: "Maintenance team is on their way." })}>Create Support Ticket</Button>
+                  <div className="p-3 bg-destructive/5 rounded-lg border border-destructive/10">
+                    <p className="text-[10px] font-bold text-destructive uppercase tracking-widest">SLA Notice</p>
+                    <p className="text-[11px] text-muted-foreground italic">Emergency issues are typically addressed within 4 hours.</p>
+                  </div>
+                  <Button variant="destructive" className="w-full" onClick={() => toast({ title: "Ticket Generated", description: "Maintenance ID: MNT-" + Math.floor(Math.random()*1000) })}>Create Support Ticket</Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -171,9 +182,7 @@ export default function HostelPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content Area */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Mess Schedule Card */}
             <Card className="border-none shadow-sm overflow-hidden">
               <CardHeader className="pb-4 border-b bg-muted/5">
                 <div className="flex justify-between items-center">
@@ -237,7 +246,6 @@ export default function HostelPage() {
             </Card>
           </div>
 
-          {/* Rules & Information Sidebar */}
           <div className="space-y-8">
             <Card className="border-none shadow-sm bg-primary text-primary-foreground">
               <CardHeader>
@@ -249,6 +257,7 @@ export default function HostelPage() {
                 <p>Maintenance scheduled for the water system on <strong>Sept 12th</strong> between 10:00 AM and 02:00 PM.</p>
                 <div className="h-px bg-white/20 w-full" />
                 <p>Please ensure all guests are registered at the main gate before entry.</p>
+                <Button variant="secondary" size="sm" className="w-full text-[10px] font-bold uppercase mt-2">View Bulletin Board</Button>
               </CardContent>
             </Card>
 

@@ -13,15 +13,13 @@ import {
   Grid, 
   List, 
   Info,
-  User,
   CheckCircle2,
-  XCircle,
   ShieldCheck,
-  AlertCircle
+  Filter,
+  Users
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Tooltip,
   TooltipContent,
@@ -30,9 +28,20 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-// Enhanced Mock data representing bed-level occupancy
-const rooms = [
+// Mock data representing bed-level occupancy
+const initialRooms = [
   { id: '101', type: 'Single', status: 'Occupied', student: 'John Doe', floor: 1, beds: 1, availableBeds: 0 },
   { id: '102', type: 'Single', status: 'Available', student: null, floor: 1, beds: 1, availableBeds: 1 },
   { id: '103', type: 'Shared', status: 'Partial', student: 'Alice G.', floor: 1, beds: 2, availableBeds: 1 },
@@ -50,73 +59,147 @@ const rooms = [
 export default function HostelAllocationsPage() {
   const { toast } = useToast();
   const [view, setView] = React.useState<'grid' | 'table'>('grid');
+  const [rooms, setRooms] = React.useState(initialRooms);
+  const [search, setSearch] = React.useState('');
+  const [selectedFloor, setSelectedFloor] = React.useState('all');
 
   const handleRoomAction = (room: any) => {
     if (room.availableBeds > 0) {
       toast({
-        title: `Allocating Bed in Room ${room.id}`,
-        description: `Room type: ${room.type}. Available beds: ${room.availableBeds}. Selecting eligible student...`,
+        title: `Bed Allocation Initiated`,
+        description: `Room ${room.id} (${room.type}) has ${room.availableBeds} beds available.`,
       });
     } else {
       toast({
-        title: `Room ${room.id} is Full`,
-        description: `Currently occupied by ${room.student || 'Staff'}. No vacant beds available.`,
+        variant: "destructive",
+        title: `Room ${room.id} Full`,
+        description: `All ${room.beds} beds are currently occupied.`,
       });
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Available': return 'bg-green-500 hover:bg-green-600 shadow-green-200';
-      case 'Occupied': return 'bg-destructive hover:bg-destructive/90 shadow-red-200';
-      case 'Partial': return 'bg-amber-500 hover:bg-amber-600 shadow-amber-200';
+      case 'Available': return 'bg-green-500 hover:bg-green-600 shadow-green-100';
+      case 'Occupied': return 'bg-destructive hover:bg-destructive/90 shadow-red-100';
+      case 'Partial': return 'bg-amber-500 hover:bg-amber-600 shadow-amber-100';
       default: return 'bg-muted';
     }
   };
 
   const floors = Array.from(new Set(rooms.map(r => r.floor))).sort();
+  
+  const filteredRooms = rooms.filter(r => {
+    const matchesSearch = r.id.includes(search) || (r.student && r.student.toLowerCase().includes(search.toLowerCase()));
+    const matchesFloor = selectedFloor === 'all' || r.floor === parseInt(selectedFloor);
+    return matchesSearch && matchesFloor;
+  });
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline">Smart Room Management</h1>
             <p className="text-muted-foreground font-medium">Visual occupancy tracking and bed-level allocation.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setView(view === 'grid' ? 'table' : 'grid')}>
+            <Button variant="outline" size="sm" onClick={() => setView(view === 'grid' ? 'table' : 'grid')} className="h-9">
               {view === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
               {view === 'grid' ? 'Table View' : 'Visual Grid'}
             </Button>
-            <Button size="sm" className="font-bold"><UserPlus className="mr-2 h-4 w-4" /> New Allocation</Button>
+            
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" className="font-bold h-9">
+                  <UserPlus className="mr-2 h-4 w-4" /> New Allocation
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Allocate New Resident</DialogTitle>
+                  <DialogDescription>Assign a verified student to an available bed in Wing A.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="student">Student Selection</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Search verified students..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="s1">Robert Wilson (B.Tech CS)</SelectItem>
+                        <SelectItem value="s2">David Clerk (B.Sc Physics)</SelectItem>
+                        <SelectItem value="s3">Emma Watson (MBA)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="room">Target Room</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select available room..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {rooms.filter(r => r.availableBeds > 0).map(r => (
+                          <SelectItem key={r.id} value={r.id}>Room {r.id} ({r.type} - {r.availableBeds} free)</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button type="submit" className="w-full" onClick={() => toast({ title: "Allocation Successful", description: "Bed assigned and student notified." })}>
+                    Complete Allocation
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 items-center bg-white p-4 rounded-xl border shadow-sm">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search room or student..." className="pl-9 h-10" />
+            <Input 
+              placeholder="Search room or student..." 
+              className="pl-9 h-10" 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
-          <div className="flex gap-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-green-500" /> Fully Vacant</div>
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-destructive" /> Fully Occupied</div>
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-amber-500" /> Partially Filled</div>
+          <Select value={selectedFloor} onValueChange={setSelectedFloor}>
+            <SelectTrigger className="w-[180px] h-10">
+              <SelectValue placeholder="Select Floor" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Floors</SelectItem>
+              <SelectItem value="1">1st Floor</SelectItem>
+              <SelectItem value="2">2nd Floor</SelectItem>
+            </SelectContent>
+          </Select>
+          <div className="flex gap-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-auto hidden lg:flex">
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-green-500" /> Vacant</div>
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-destructive" /> Full</div>
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-amber-500" /> Partial</div>
           </div>
         </div>
 
         {view === 'grid' ? (
           <div className="space-y-8">
-            {floors.map(floor => (
+            {floors.filter(f => selectedFloor === 'all' || f === parseInt(selectedFloor)).map(floor => (
               <Card key={floor} className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-muted/30 py-3 border-b">
+                <CardHeader className="bg-muted/30 py-3 border-b flex flex-row justify-between items-center">
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <HomeIcon className="h-3 w-3" /> Floor {floor} - Wing A
                   </CardTitle>
+                  <Badge variant="outline" className="text-[9px] bg-white">
+                    {filteredRooms.filter(r => r.floor === floor && r.status === 'Available').length} Rooms Vacant
+                  </Badge>
                 </CardHeader>
                 <CardContent className="pt-6">
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-                    {rooms.filter(r => r.floor === floor).map(room => (
+                    {filteredRooms.filter(r => r.floor === floor).map(room => (
                       <TooltipProvider key={room.id}>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -176,7 +259,7 @@ export default function HostelAllocationsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {rooms.map((room) => (
+                  {filteredRooms.map((room) => (
                     <TableRow key={room.id} className="group hover:bg-slate-50">
                       <TableCell className="pl-6 font-black text-primary">{room.id}</TableCell>
                       <TableCell className="font-medium">{room.floor}</TableCell>
@@ -196,7 +279,12 @@ export default function HostelAllocationsPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="sm" className="font-bold uppercase text-[10px] hover:text-primary" onClick={() => handleRoomAction(room)}>
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="font-bold uppercase text-[10px] hover:text-primary" 
+                          onClick={() => handleRoomAction(room)}
+                        >
                           {room.status === 'Available' ? 'Allocate Bed' : 'View Stats'}
                         </Button>
                       </TableCell>
@@ -223,8 +311,9 @@ export default function HostelAllocationsPage() {
           </Card>
           
           <Card className="border-none shadow-sm md:col-span-2">
-            <CardHeader className="pb-2">
+            <CardHeader className="pb-2 flex flex-row justify-between items-center">
               <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Allocation Efficiency</CardTitle>
+              <Badge variant="outline" className="text-[9px] font-bold">91.6% Total</Badge>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-8">

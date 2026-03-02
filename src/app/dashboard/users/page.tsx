@@ -8,10 +8,11 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { UserPlus, Shield, Loader2, AlertTriangle, RefreshCcw } from 'lucide-react';
+import { UserPlus, Shield, Loader2, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { User, Role } from '@/lib/types';
+import { mockUsers } from '@/lib/mock-data';
 
 export default function UsersManagementPage() {
   const router = useRouter();
@@ -21,79 +22,58 @@ export default function UsersManagementPage() {
   const [loading, setLoading] = React.useState(true);
   const [isUpdating, setIsUpdating] = React.useState<string | null>(null);
 
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/data/users?t=' + Date.now());
-      const data = await response.json();
-      setUsers(data);
-    } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch system users." });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   React.useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    if (!storedUser) {
+    try {
+      const storedUser = localStorage.getItem('user');
+      if (!storedUser) {
+        router.push('/login');
+        return;
+      }
+      const parsed = JSON.parse(storedUser) as User;
+      setCurrentUser(parsed);
+
+      if (parsed.role !== 'Super Admin') {
+        toast({
+          variant: "destructive",
+          title: "Access Denied",
+          description: "Restricted to Super Admin only.",
+        });
+        router.push('/dashboard');
+        return;
+      }
+
+      // Simulate API fetch from local store
+      setTimeout(() => {
+        setUsers(mockUsers);
+        setLoading(false);
+      }, 600);
+    } catch (e) {
       router.push('/login');
-      return;
     }
-    const parsed = JSON.parse(storedUser) as User;
-    setCurrentUser(parsed);
-
-    if (parsed.role !== 'Super Admin') {
-      toast({
-        variant: "destructive",
-        title: "Access Denied",
-        description: "Restricted to Super Admin only.",
-      });
-      router.push('/dashboard');
-      return;
-    }
-
-    fetchUsers();
   }, [router, toast]);
 
-  const handleRoleChange = async (userId: string, newRole: Role) => {
+  const handleRoleChange = (userId: string, newRole: Role) => {
     if (newRole === 'Super Admin') {
       toast({ variant: "destructive", title: "Action Forbidden", description: "You cannot grant Super Admin privileges via this console." });
       return;
     }
 
     setIsUpdating(userId);
-    try {
-      const response = await fetch('/api/data/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: userId, role: newRole })
+    setTimeout(() => {
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
+      toast({
+        title: "Role Updated",
+        description: `User role successfully changed to ${newRole}.`,
       });
-      
-      const result = await response.json();
-      if (result.success) {
-        setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
-        toast({
-          title: "API Update Success",
-          description: `User role changed to ${newRole}.`,
-        });
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "Update Failed", description: "Could not sync role change with API." });
-    } finally {
       setIsUpdating(null);
-    }
+    }, 800);
   };
 
   if (!currentUser || currentUser.role !== 'Super Admin') {
     return (
-      <DashboardLayout>
-        <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
-          <AlertTriangle className="h-12 w-12 text-destructive" />
-          <h2 className="text-2xl font-bold">Unauthorized</h2>
-          <Button onClick={() => router.push('/dashboard')}>Return Home</Button>
-        </div>
-      </DashboardLayout>
+      <div className="h-screen w-full flex items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
     );
   }
 
@@ -103,16 +83,11 @@ export default function UsersManagementPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">System Access Governance</h1>
-            <p className="text-muted-foreground font-medium">Manage institutional roles via the central API layer.</p>
+            <p className="text-muted-foreground font-medium">Manage institutional roles and platform permissions.</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={fetchUsers}>
-              <RefreshCcw className="mr-2 h-4 w-4" /> Sync Access List
-            </Button>
-            <Button className="shadow-lg shadow-primary/20" onClick={() => toast({ title: "Module Locked", description: "Manual user creation is restricted to identity providers." })}>
-              <UserPlus className="mr-2 h-4 w-4" /> Add User
-            </Button>
-          </div>
+          <Button className="shadow-lg shadow-primary/20" onClick={() => toast({ title: "Feature Locked", description: "Identity synchronization is active." })}>
+            <UserPlus className="mr-2 h-4 w-4" /> Add User
+          </Button>
         </div>
 
         <Card className="border-none shadow-sm overflow-hidden">
@@ -129,7 +104,7 @@ export default function UsersManagementPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Fetching Access Control List...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Syncing Access Control List...</TableCell></TableRow>
                 ) : users.map((u) => (
                   <TableRow key={u.id} className="group hover:bg-slate-50/50">
                     <TableCell className="pl-6 py-4 font-bold">{u.name}</TableCell>

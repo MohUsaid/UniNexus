@@ -33,6 +33,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { Grievance, User } from '@/lib/types';
+import { mockGrievances } from '@/lib/mock-data';
 
 export default function GrievancesPage() {
   const { toast } = useToast();
@@ -40,22 +41,13 @@ export default function GrievancesPage() {
   const [loading, setLoading] = React.useState(true);
   const [user, setUser] = React.useState<User | null>(null);
 
-  const fetchGrievances = async () => {
+  const fetchGrievances = () => {
     setLoading(true);
-    try {
-      const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
-      const url = storedUser.role === 'Student' 
-        ? `/api/data/grievances?studentId=${storedUser.id}` 
-        : '/api/data/grievances';
-      
-      const response = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
-      const data = await response.json();
-      setGrievances(data);
-    } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch grievances." });
-    } finally {
+    // Simulate API fetch from local data
+    setTimeout(() => {
+      setGrievances(mockGrievances);
       setLoading(false);
-    }
+    }, 600);
   };
 
   React.useEffect(() => {
@@ -64,33 +56,24 @@ export default function GrievancesPage() {
     fetchGrievances();
   }, []);
 
-  const handleSubmitIssue = async (e: React.FormEvent) => {
+  const handleSubmitIssue = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
 
-    toast({ title: "Submitting...", description: "Connecting to API..." });
+    toast({ title: "Submitting...", description: "Recording grievance..." });
     
-    try {
-      const response = await fetch('/api/data/grievances', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: 'GRV-' + Math.floor(Math.random() * 1000),
-          studentId: user.id,
-          category: 'General',
-          status: 'Open',
-          description: 'New issue reported via portal.',
-          timestamp: new Date().toISOString()
-        })
-      });
-
-      if (response.ok) {
-        toast({ title: "Grievance Logged", description: "API successfully recorded your issue." });
-        fetchGrievances();
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Could not persist grievance." });
-    }
+    setTimeout(() => {
+      const newGrievance: Grievance = {
+        id: 'GRV-' + Math.floor(Math.random() * 1000),
+        category: 'Office Services',
+        status: 'Open',
+        description: 'Newly reported issue from portal.',
+        isAnonymous: false,
+        timestamp: new Date().toISOString()
+      };
+      setGrievances(prev => [newGrievance, ...prev]);
+      toast({ title: "Grievance Logged", description: "Administrative office has been notified." });
+    }, 800);
   };
 
   return (

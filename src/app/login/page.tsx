@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { mockUsers } from '@/lib/mock-data';
 
 export default function LoginPage() {
   const [institutionalId, setInstitutionalId] = React.useState('');
@@ -17,45 +18,33 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = async (e?: React.FormEvent, customUser?: string) => {
+  const handleLogin = (e?: React.FormEvent, customUser?: string) => {
     if (e) e.preventDefault();
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
     const loginPassword = customUser ? 'password' : password;
 
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: loginId, password: loginPassword })
-      });
+    // Simulate a short delay for realism
+    setTimeout(() => {
+      const user = mockUsers.find(u => u.username === loginId || u.id === loginId);
 
-      const result = await response.json();
-
-      if (result.success) {
-        localStorage.setItem('user', JSON.stringify(result.user));
+      if (user && loginPassword === 'password') {
+        localStorage.setItem('user', JSON.stringify(user));
         toast({
           title: "Login Successful",
-          description: `Accessing ${result.user.role} workspace...`,
+          description: `Accessing ${user.role} workspace...`,
         });
         router.push(`/dashboard`);
       } else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: result.message || "Invalid credentials.",
+          description: "Invalid credentials. Please use the 'Entry' buttons below for testing.",
         });
         setIsLoading(false);
       }
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Connection Error",
-        description: "Could not connect to the authentication server.",
-      });
-      setIsLoading(false);
-    }
+    }, 800);
   };
 
   return (

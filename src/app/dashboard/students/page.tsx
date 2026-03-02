@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, MoreVertical, Loader2, AlertCircle } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -21,6 +21,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { mockUsers } from '@/lib/mock-data';
 
 export default function StudentRecordsPage() {
   const { toast } = useToast();
@@ -40,24 +41,25 @@ export default function StudentRecordsPage() {
     hasTransport: false
   });
 
-  const fetchStudents = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch('/api/data/students');
-      const data = await response.json();
-      setStudents(data);
-    } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch student records." });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   React.useEffect(() => {
-    fetchStudents();
+    // Simulate loading data from "local store"
+    setTimeout(() => {
+      const studentList = mockUsers.filter(u => u.role === 'Student').map(s => ({
+        id: s.id,
+        name: s.name,
+        department: s.course,
+        contact: "+91-0000000000",
+        services: {
+          hostel: true,
+          transport: true
+        }
+      }));
+      setStudents(studentList);
+      setLoading(false);
+    }, 600);
   }, []);
 
-  const handleAddStudent = async (e: React.FormEvent) => {
+  const handleAddStudent = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -66,36 +68,19 @@ export default function StudentRecordsPage() {
       name: formData.name,
       department: formData.department,
       contact: formData.contact,
-      email: `${formData.id.toLowerCase()}@uninexus.edu`,
-      status: 'Active',
       services: {
         hostel: formData.hasHostel,
-        transport: formData.hasTransport,
-        fees: true
+        transport: formData.hasTransport
       }
     };
 
-    try {
-      const response = await fetch('/api/data/students', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(studentData)
-      });
-
-      const result = await response.json();
-
-      if (result.success) {
-        toast({ title: "API Call Successful", description: `${formData.name} processed via server-side endpoint.` });
-        setIsAddOpen(false);
-        setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
-        // In this dynamic mock, we manually add to local state to show result immediately
-        setStudents(prev => [...prev, studentData]);
-      }
-    } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Could not persist student record." });
-    } finally {
+    setTimeout(() => {
+      setStudents(prev => [...prev, studentData]);
+      toast({ title: "Student Registered", description: `${formData.name} has been added to the institutional record.` });
+      setIsAddOpen(false);
+      setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
       setIsSubmitting(false);
-    }
+    }, 800);
   };
 
   const filteredStudents = students.filter(s => 
@@ -108,28 +93,28 @@ export default function StudentRecordsPage() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Dynamic Student Records</h1>
-            <p className="text-muted-foreground text-sm">Every action here triggers a call to the dynamic API abstraction layer.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Institutional Student Records</h1>
+            <p className="text-muted-foreground text-sm">Centralized repository for all enrolled student data.</p>
           </div>
           
           <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
             <DialogTrigger asChild>
-              <Button className="shadow-lg shadow-primary/20"><UserPlus className="mr-2 h-4 w-4" /> Add Student (API)</Button>
+              <Button className="shadow-lg shadow-primary/20"><UserPlus className="mr-2 h-4 w-4" /> Register Student</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>Register Student via API</DialogTitle>
-                <DialogDescription>Submit data to the central JSON-backed endpoint.</DialogDescription>
+                <DialogTitle>Register New Student</DialogTitle>
+                <DialogDescription>Add a new student profile to the campus management system.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddStudent} className="space-y-6 pt-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>ID</Label>
-                    <Input value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} required />
+                    <Label>Student ID</Label>
+                    <Input value={formData.id} onChange={(e) => setFormData({...formData, id: e.target.value})} placeholder="e.g. STU-100" required />
                   </div>
                   <div className="space-y-2">
-                    <Label>Name</Label>
-                    <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required />
+                    <Label>Full Name</Label>
+                    <Input value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} placeholder="Full name" required />
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -137,7 +122,7 @@ export default function StudentRecordsPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
                       <Checkbox id="hostel" checked={formData.hasHostel} onCheckedChange={(c) => setFormData({...formData, hasHostel: !!c})} />
-                      <Label htmlFor="hostel" className="font-bold">Hostel</Label>
+                      <Label htmlFor="hostel" className="font-bold">Hostel Stay</Label>
                     </div>
                     <div className="flex items-center space-x-3 p-4 border rounded-xl bg-slate-50">
                       <Checkbox id="transport" checked={formData.hasTransport} onCheckedChange={(c) => setFormData({...formData, hasTransport: !!c})} />
@@ -148,7 +133,7 @@ export default function StudentRecordsPage() {
                 <DialogFooter>
                   <Button type="submit" className="w-full h-11" disabled={isSubmitting}>
                     {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                    Trigger API POST Request
+                    Save Record
                   </Button>
                 </DialogFooter>
               </form>
@@ -158,7 +143,7 @@ export default function StudentRecordsPage() {
 
         <div className="relative">
           <Search className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search via API..." className="pl-10 h-12" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+          <Input placeholder="Search students by name or ID..." className="pl-10 h-12" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
 
         <Card className="border-none shadow-sm overflow-hidden">
@@ -166,16 +151,16 @@ export default function StudentRecordsPage() {
             <Table>
               <TableHeader className="bg-slate-50">
                 <TableRow>
-                  <TableHead className="pl-6">Identity (From API)</TableHead>
-                  <TableHead>Department</TableHead>
-                  <TableHead>Services</TableHead>
+                  <TableHead className="pl-6">Identity</TableHead>
+                  <TableHead>Course / Department</TableHead>
+                  <TableHead>Active Services</TableHead>
                   <TableHead className="text-right pr-6">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Fetching from Endpoint...</TableCell></TableRow>
-                ) : filteredStudents.map((student) => (
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground uppercase text-[10px] font-black tracking-widest">Loading Records...</TableCell></TableRow>
+                ) : filteredStudents.length > 0 ? filteredStudents.map((student) => (
                   <TableRow key={student.id} className="hover:bg-slate-50/50 transition-colors">
                     <TableCell className="pl-6 py-4">
                       <div className="flex items-center gap-3">
@@ -189,19 +174,21 @@ export default function StudentRecordsPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="font-medium">{student.department}</TableCell>
+                    <TableCell className="font-medium text-xs">{student.department}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
-                        {student.services?.hostel && <div className="h-2 w-2 rounded-full bg-blue-500" />}
-                        {student.services?.transport && <div className="h-2 w-2 rounded-full bg-amber-500" />}
-                        <div className="h-2 w-2 rounded-full bg-green-500" />
+                        {student.services?.hostel && <Badge variant="outline" className="text-[8px] bg-blue-50 text-blue-700 border-none">HOSTEL</Badge>}
+                        {student.services?.transport && <Badge variant="outline" className="text-[8px] bg-amber-50 text-amber-700 border-none">BUS</Badge>}
+                        {!student.services?.hostel && !student.services?.transport && <span className="text-[10px] text-muted-foreground italic">Day Scholar</span>}
                       </div>
                     </TableCell>
                     <TableCell className="text-right pr-6">
                       <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">No students found.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

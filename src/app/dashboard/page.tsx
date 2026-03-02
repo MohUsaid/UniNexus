@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -8,37 +9,21 @@ import { User } from '@/lib/types';
 import { 
   Users, 
   CheckCircle2, 
-  AlertCircle, 
   CreditCard, 
   Home as HomeIcon, 
-  Bus, 
   FileText, 
   GraduationCap, 
-  ArrowRight, 
   IdCard,
   QrCode,
   ShieldCheck,
   Zap,
-  Ticket,
-  ClipboardList,
-  Search,
-  MessageSquare,
-  FileCheck,
-  Clock,
-  ShieldAlert,
-  BarChart3,
-  Cpu,
-  Network,
-  Activity,
   Workflow,
-  GanttChart,
-  Scale,
-  TrendingUp,
+  Activity,
   Brain,
   ChevronRight,
-  UtensilsCrossed,
-  Wrench,
-  DoorOpen,
+  Scale,
+  TrendingUp,
+  Network,
   Loader2,
   Sparkles
 } from 'lucide-react';
@@ -46,29 +31,25 @@ import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
 import { 
   Dialog, 
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
-  DialogTrigger,
-  DialogDescription,
-  DialogFooter
+  DialogTrigger
 } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
+import { mockUsers } from '@/lib/mock-data';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
-  const [stats, setStats] = React.useState<any>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [isMounted, setIsMounted] = React.useState(false);
   const router = useRouter();
-  const { toast } = useToast();
 
   React.useEffect(() => {
+    setIsMounted(true);
     try {
       const storedUser = localStorage.getItem('user');
       if (storedUser) {
@@ -77,30 +58,15 @@ export default function DashboardPage() {
         router.push('/login');
       }
     } catch (e) {
-      console.error("Auth sync failed", e);
       router.push('/login');
     }
-
-    const fetchStats = async () => {
-      try {
-        const response = await fetch('/api/dashboard/stats');
-        const data = await response.json();
-        setStats(data);
-      } catch (e) {
-        console.error("Failed to load dynamic stats");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchStats();
   }, [router]);
 
-  if (!user || isLoading) {
+  if (!isMounted || !user) {
     return (
       <div className="h-screen w-full flex items-center justify-center gap-2">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <span className="font-bold text-muted-foreground uppercase tracking-widest text-xs">Initializing Dynamic Workspace...</span>
+        <span className="font-bold text-muted-foreground uppercase tracking-widest text-xs">Initializing Workspace...</span>
       </div>
     );
   }
@@ -163,8 +129,8 @@ export default function DashboardPage() {
         </div>
 
         {user.role === 'Student' && <StudentDashboard user={user} />}
-        {user.role === 'Office Staff' && <StaffDashboard stats={stats} />}
-        {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
+        {user.role === 'Office Staff' && <StaffDashboard />}
+        {user.role === 'Super Admin' && <AdminDashboard />}
 
         <FloatingChatbot />
       </div>
@@ -185,20 +151,20 @@ function StudentDashboard({ user }: { user: User }) {
   );
 }
 
-function StaffDashboard({ stats }: { stats: any }) {
+function StaffDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Pending Requests" value={stats?.pendingRequests || 0} icon={FileText} />
-        <StatCard label="Active Students" value={stats?.totalStudents || 0} icon={Users} />
-        <StatCard label="Verified Dues" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(0)}K`} icon={CreditCard} />
+        <StatCard label="Pending Requests" value="14" icon={FileText} />
+        <StatCard label="Active Students" value="1,240" icon={Users} />
+        <StatCard label="Verified Dues" value="₹12.4L" icon={CreditCard} />
         <StatCard label="SLA Violations" value="0" icon={CheckCircle2} />
       </div>
     </div>
   );
 }
 
-function AdminDashboard({ stats }: { stats: any }) {
+function AdminDashboard() {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -207,17 +173,17 @@ function AdminDashboard({ stats }: { stats: any }) {
             <div className="flex justify-between items-start">
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Trust Index</p>
-                <h3 className="text-3xl font-black">{stats?.trustIndex || 0}%</h3>
+                <h3 className="text-3xl font-black">88%</h3>
               </div>
               <Brain className="h-6 w-6 text-primary" />
             </div>
-            <Progress value={stats?.trustIndex || 0} className="h-1 mt-4" />
+            <Progress value={88} className="h-1 mt-4" />
           </CardContent>
         </Card>
 
-        <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 100000).toFixed(2)}L`} icon={CreditCard} />
-        <StatCard label="System Users" value={stats?.totalUsers || 0} icon={Users} />
-        <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || 0}%`} icon={HomeIcon} />
+        <StatCard label="Total Revenue" value="₹1.42Cr" icon={CreditCard} />
+        <StatCard label="System Users" value={mockUsers.length} icon={Users} />
+        <StatCard label="Hostel Occupancy" value="94%" icon={HomeIcon} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -239,7 +205,7 @@ function AdminDashboard({ stats }: { stats: any }) {
                 <Link href="/dashboard/policy-designer">
                   <div className="flex items-center gap-3">
                     <Scale className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold">Policy Engine (Rule-as-Code)</span>
+                    <span className="text-xs font-bold">Policy Engine</span>
                   </div>
                   <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
@@ -248,7 +214,7 @@ function AdminDashboard({ stats }: { stats: any }) {
                 <Link href="/dashboard/workflow-designer">
                   <div className="flex items-center gap-3">
                     <Workflow className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold">No-Code Workflow Designer</span>
+                    <span className="text-xs font-bold">Workflow Designer</span>
                   </div>
                   <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
@@ -256,8 +222,8 @@ function AdminDashboard({ stats }: { stats: any }) {
               <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
                 <Link href="/dashboard/users">
                   <div className="flex items-center gap-3">
-                    <ShieldAlert className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold">Role & Permission Matrix</span>
+                    <Zap className="h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">Permission Matrix</span>
                   </div>
                   <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
@@ -301,27 +267,27 @@ function AdminDashboard({ stats }: { stats: any }) {
           <div className="flex justify-between items-center">
             <div>
               <CardTitle className="text-xl flex items-center gap-2 font-headline">
-                <Network className="h-5 w-5 text-primary" /> API Data Sync Status
+                <Network className="h-5 w-5 text-primary" /> Institutional Connectivity
               </CardTitle>
-              <CardDescription>Live telemetry from dynamic JSON endpoints.</CardDescription>
+              <CardDescription>System integrity and sync status.</CardDescription>
             </div>
-            <Badge className="bg-green-500 text-white animate-pulse">CONNECTED</Badge>
+            <Badge className="bg-green-500 text-white animate-pulse">OPTIMAL</Badge>
           </div>
         </CardHeader>
         <CardContent className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-4 rounded-xl bg-slate-50 border">
-              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Endpoint Health</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Service Health</p>
               <div className="space-y-2">
-                <div className="flex justify-between text-xs"><span>/api/auth</span> <span className="text-green-600 font-bold">200 OK</span></div>
-                <div className="flex justify-between text-xs"><span>/api/data/*</span> <span className="text-green-600 font-bold">200 OK</span></div>
-                <div className="flex justify-between text-xs"><span>/api/dashboard</span> <span className="text-green-600 font-bold">200 OK</span></div>
+                <div className="flex justify-between text-xs"><span>Identity Mgmt</span> <span className="text-green-600 font-bold">Active</span></div>
+                <div className="flex justify-between text-xs"><span>Billing Engine</span> <span className="text-green-600 font-bold">Active</span></div>
+                <div className="flex justify-between text-xs"><span>Transport GPS</span> <span className="text-green-600 font-bold">Active</span></div>
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border md:col-span-2">
-              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">System Analytics</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Platform Summary</p>
               <p className="text-xs leading-relaxed text-muted-foreground">
-                All institutional entities are now served via abstraction layers. This configuration allows for zero-downtime migration to any production SQL/NoSQL backend by updating the server-side route handlers.
+                UniNexus AI is currently operating with zero reported latency across all Vellore and Ranipet campus nodes. Automated failover protocols are active for the centralized identity database.
               </p>
             </div>
           </div>

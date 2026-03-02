@@ -26,15 +26,22 @@ import { useFirestore, useCollection } from '@/firebase';
 import { collection, doc, setDoc, writeBatch, query, orderBy } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { User } from '@/lib/types';
 
 export default function StudentRecordsPage() {
   const { toast } = useToast();
   const db = useFirestore();
+  const [currentUser, setCurrentUser] = React.useState<User | null>(null);
   const [isAddOpen, setIsAddOpen] = React.useState(false);
   const [isBulkOpen, setIsBulkOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [bulkData, setBulkData] = React.useState('');
+
+  React.useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) setCurrentUser(JSON.parse(storedUser));
+  }, []);
 
   const studentsQuery = React.useMemo(() => {
     if (!db) return null;
@@ -166,34 +173,36 @@ export default function StudentRecordsPage() {
           </div>
           
           <div className="flex gap-2">
-            <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline"><FileUp className="mr-2 h-4 w-4" /> Bulk Add</Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader>
-                  <DialogTitle>Bulk Student Onboarding</DialogTitle>
-                  <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line.</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 pt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="bulk">Data Input</Label>
-                    <Textarea 
-                      id="bulk" 
-                      placeholder="student-001, John Doe, CS&#10;student-002, Jane Smith, ME" 
-                      className="min-h-[200px] font-mono text-xs"
-                      value={bulkData}
-                      onChange={(e) => setBulkData(e.target.value)}
-                    />
+            {currentUser?.role === 'Super Admin' && (
+              <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline"><FileUp className="mr-2 h-4 w-4" /> Bulk Add</Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[500px]">
+                  <DialogHeader>
+                    <DialogTitle>Bulk Student Onboarding</DialogTitle>
+                    <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line.</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="bulk">Data Input</Label>
+                      <Textarea 
+                        id="bulk" 
+                        placeholder="student-001, John Doe, CS&#10;student-002, Jane Smith, ME" 
+                        className="min-h-[200px] font-mono text-xs"
+                        value={bulkData}
+                        onChange={(e) => setBulkData(e.target.value)}
+                      />
+                    </div>
+                    <DialogFooter>
+                      <Button onClick={handleBulkAdd} className="w-full" disabled={isSubmitting || !bulkData.trim()}>
+                        {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</> : "Start Batch Import"}
+                      </Button>
+                    </DialogFooter>
                   </div>
-                  <DialogFooter>
-                    <Button onClick={handleBulkAdd} className="w-full" disabled={isSubmitting || !bulkData.trim()}>
-                      {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</> : "Start Batch Import"}
-                    </Button>
-                  </DialogFooter>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            )}
 
             <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
               <DialogTrigger asChild>

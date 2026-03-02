@@ -2,21 +2,57 @@
 "use client"
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { UserPlus, Shield, MoreHorizontal, CheckCircle2, Loader2 } from 'lucide-react';
+import { UserPlus, Shield, MoreHorizontal, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
 import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { User, Role } from '@/lib/types';
 
 export default function UsersManagementPage() {
+  const router = useRouter();
   const { toast } = useToast();
+  const [currentUser, setCurrentUser] = React.useState<User | null>(null);
   const [users, setUsers] = React.useState<User[]>(mockUsers);
   const [isUpdating, setIsUpdating] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (!storedUser) {
+      router.push('/login');
+      return;
+    }
+    const parsed = JSON.parse(storedUser) as User;
+    setCurrentUser(parsed);
+
+    // Strict redirect if not Super Admin
+    if (parsed.role !== 'Super Admin') {
+      toast({
+        variant: "destructive",
+        title: "Access Denied",
+        description: "You do not have administrative privileges to manage roles.",
+      });
+      router.push('/dashboard');
+    }
+  }, [router, toast]);
+
+  if (!currentUser || currentUser.role !== 'Super Admin') {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
+          <AlertTriangle className="h-12 w-12 text-destructive" />
+          <h2 className="text-2xl font-bold">Unauthorized Access</h2>
+          <p className="text-muted-foreground">This panel is restricted to System Administrators only.</p>
+          <Button onClick={() => router.push('/dashboard')}>Return to Dashboard</Button>
+        </div>
+      </DashboardLayout>
+    );
+  }
 
   const handleRoleChange = (userId: string, newRole: Role) => {
     setIsUpdating(userId);

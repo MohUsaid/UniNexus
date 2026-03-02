@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -113,7 +112,7 @@ export default function WorkflowDesignerPage() {
           </Card>
         </div>
       </div>
-    </SidebarInset>
+    </DashboardLayout>
   );
 }
 

@@ -1,6 +1,20 @@
 
 {
   "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Administrative and student account details including system roles.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["Student", "Office Staff", "Hostel Admin", "Transport Admin", "Super Admin"] },
+        "email": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] }
+      },
+      "required": ["id", "username", "name", "role"]
+    },
     "Student": {
       "title": "Student Profile",
       "description": "Basic service-level student information.",
@@ -68,6 +82,10 @@
     "providers": ["password"]
   },
   "firestore": {
+    "/users/{userId}": {
+      "schema": "UserAccount",
+      "description": "System-wide user accounts and roles."
+    },
     "/students/{studentId}": {
       "schema": "Student",
       "description": "Central repository for student service profiles."

@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, MoreVertical, CheckCircle2, Loader2, FileUp } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, CheckCircle2, Loader2, FileUp, Database, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -23,10 +23,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { useFirestore, useCollection } from '@/firebase';
-import { collection, doc, setDoc, writeBatch, query, orderBy } from 'firebase/firestore';
+import { collection, doc, setDoc, writeBatch, query, orderBy, limit } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { User } from '@/lib/types';
+import { mockStudentData } from '@/ai/flows/student-erp-data-query-chatbot-flow';
 
 export default function StudentRecordsPage() {
   const { toast } = useToast();
@@ -45,10 +46,10 @@ export default function StudentRecordsPage() {
 
   const studentsQuery = React.useMemo(() => {
     if (!db) return null;
-    return query(collection(db, 'students'), orderBy('id', 'asc'));
+    return query(collection(db, 'students'), orderBy('name', 'asc'), limit(100));
   }, [db]);
 
-  const { data: students, loading } = useCollection(studentsQuery);
+  const { data: students, loading, error } = useCollection(studentsQuery);
 
   // Form State
   const [formData, setFormData] = React.useState({
@@ -112,6 +113,37 @@ export default function StudentRecordsPage() {
       .finally(() => setIsSubmitting(false));
   };
 
+  const seedSampleData = async () => {
+    if (!db) return;
+    setIsSubmitting(true);
+    const batch = writeBatch(db);
+    
+    const sampleStudents = [
+      { id: 'student-123', name: 'Bobby', department: 'B.Tech CS', contact: '+91-9876543210', services: { hostel: false, transport: true, fees: true } },
+      { id: 'student-456', name: 'Mike', department: 'B.Sc Physics', contact: '+91-8765432109', services: { hostel: true, transport: false, fees: true } },
+      { id: 'student-789', name: 'Sarah', department: 'MBA Marketing', contact: '+91-7654321098', services: { hostel: true, transport: true, fees: true } },
+    ];
+
+    sampleStudents.forEach(s => {
+      const ref = doc(db, 'students', s.id);
+      batch.set(ref, {
+        ...s,
+        email: `${s.id}@uninexus.edu`,
+        status: 'Active',
+        createdAt: new Date().toISOString()
+      });
+    });
+
+    try {
+      await batch.commit();
+      toast({ title: "Database Seeded", description: "Sample student records have been created." });
+    } catch (e) {
+      toast({ variant: "destructive", title: "Seeding Failed", description: "Could not initialize database." });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleBulkAdd = async () => {
     if (!db || !bulkData.trim()) return;
     setIsSubmitting(true);
@@ -159,8 +191,8 @@ export default function StudentRecordsPage() {
   };
 
   const filteredStudents = (students || []).filter(s => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.id.toLowerCase().includes(searchQuery.toLowerCase())
+    s.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    s.id?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -173,7 +205,12 @@ export default function StudentRecordsPage() {
           </div>
           
           <div className="flex gap-2">
-            {/* ONLY Super Admin can see and use Bulk Add */}
+            {currentUser?.role === 'Super Admin' && students?.length === 0 && !loading && (
+              <Button variant="outline" onClick={seedSampleData} disabled={isSubmitting} className="border-primary text-primary hover:bg-primary/5">
+                <Database className="mr-2 h-4 w-4" /> Seed Sample Data
+              </Button>
+            )}
+
             {currentUser?.role === 'Super Admin' && (
               <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
                 <DialogTrigger asChild>
@@ -182,7 +219,7 @@ export default function StudentRecordsPage() {
                 <DialogContent className="sm:max-w-[500px]">
                   <DialogHeader>
                     <DialogTitle>Bulk Student Onboarding</DialogTitle>
-                    <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line. This feature is restricted to System Administrators.</DialogDescription>
+                    <DialogDescription>Paste student data in CSV format (ID, Name, Department) one per line.</DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4 pt-4">
                     <div className="space-y-2">
@@ -266,6 +303,13 @@ export default function StudentRecordsPage() {
           </div>
         </div>
 
+        {error && (
+          <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-3">
+            <AlertCircle className="h-5 w-5" />
+            <p className="text-sm font-medium">Database connection error. Please ensure Firebase is configured.</p>
+          </div>
+        )}
+
         <Card className="border-none shadow-sm overflow-hidden">
           <CardContent className="p-0">
             <Table>
@@ -279,14 +323,19 @@ export default function StudentRecordsPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">Loading Records...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">
+                    <div className="flex flex-col items-center justify-center gap-2">
+                      <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                      <span>Loading Records...</span>
+                    </div>
+                  </TableCell></TableRow>
                 ) : filteredStudents.length > 0 ? filteredStudents.map((student) => (
                   <TableRow key={student.id} className="group hover:bg-slate-50/50">
                     <TableCell className="pl-6 py-4">
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10 border-2 border-primary/5">
                           <AvatarImage src={`https://picsum.photos/seed/${student.id}/50/50`} />
-                          <AvatarFallback>{student.name[0]}</AvatarFallback>
+                          <AvatarFallback>{student.name?.[0] || '?'}</AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
                           <span className="font-bold">{student.name}</span>
@@ -307,7 +356,15 @@ export default function StudentRecordsPage() {
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">No records found.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground py-12">
+                    <div className="flex flex-col items-center gap-2">
+                      <Search className="h-8 w-8 opacity-20" />
+                      <p>No records found in the database.</p>
+                      {currentUser?.role === 'Super Admin' && (
+                        <Button variant="link" onClick={seedSampleData} className="text-xs">Seed Sample Data</Button>
+                      )}
+                    </div>
+                  </TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

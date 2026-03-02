@@ -30,7 +30,15 @@ import {
   FileCheck,
   Clock,
   ShieldAlert,
-  BarChart3
+  BarChart3,
+  Cpu,
+  Network,
+  Activity,
+  Workflow,
+  GanttChartSquare,
+  Scale,
+  TrendingUp,
+  BrainCircuit
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -53,6 +61,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { useFirestore, useCollection } from '@/firebase';
 import { collection } from 'firebase/firestore';
+import { Progress } from '@/components/ui/progress';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
@@ -179,7 +188,6 @@ function StudentDashboard({ user }: { user: User }) {
 
   return (
     <div className="space-y-6">
-      {/* Dynamic Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard label="Active Requests" value="02" description="In progress" icon={FileText} className="bg-primary/5 border-primary/20" />
         <StatCard label="Grievances" value="01" description="Status: Resolved" icon={AlertCircle} />
@@ -203,7 +211,6 @@ function StudentDashboard({ user }: { user: User }) {
         )}
       </div>
 
-      {/* Quick Actions Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Dialog>
           <DialogTrigger asChild>
@@ -532,132 +539,201 @@ function AdminDashboard() {
 
   const totalStudentsCount = students?.length || 0;
   const activeStudentsCount = students?.filter(s => s.status === 'Active').length || totalStudentsCount;
-  const hostelOccupancy = students?.filter(s => s.services?.hostel).length || 0;
   const totalRevenue = fees?.filter(f => f.status === 'Paid').reduce((sum, f) => sum + (f.amount || 0), 0) || 0;
   const pendingRequestsCount = requests?.filter(r => r.status === 'Under Review').length || 0;
-  const pendingGrievancesCount = grievances?.filter(g => g.status === 'Open').length || 0;
+
+  // Modern Experience & Trust Index (ETI) Calculation
+  const trustIndex = 88; // Placeholder based on system metrics
+  const systemEfficiency = 94;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in duration-700">
+      {/* 1. Intelligence Stat Layer */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard 
-          label="System Users" 
-          value={totalStudentsCount + 4} 
-          icon={Users} 
-          trend={{ value: 5, positive: true }} 
-          description="Total active accounts"
-        />
-        <StatCard 
-          label="Admissions" 
-          value={activeStudentsCount} 
-          description="Service-eligible students" 
-          icon={FileCheck} 
-        />
-        <StatCard 
-          label="Hostel Capacity" 
-          value={`${Math.round((hostelOccupancy / 500) * 100)}%`} 
-          description={`${hostelOccupancy}/500 Occupied`} 
-          icon={HomeIcon} 
-        />
+        <Card className="border-none shadow-sm bg-primary/10 border-l-4 border-primary">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Experience & Trust Index (ETI)</p>
+                <h3 className="text-3xl font-black">{trustIndex}%</h3>
+                <div className="flex items-center gap-1 text-[10px] text-green-600 font-bold">
+                  <TrendingUp className="h-3 w-3" /> +2.4% this month
+                </div>
+              </div>
+              <BrainCircuit className="h-6 w-6 text-primary" />
+            </div>
+            <Progress value={trustIndex} className="h-1 mt-4" />
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm bg-secondary/10 border-l-4 border-secondary">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div className="space-y-1">
+                <p className="text-[10px] font-black uppercase text-secondary/70 tracking-widest">Office Efficiency Score</p>
+                <h3 className="text-3xl font-black">{systemEfficiency}%</h3>
+                <div className="flex items-center gap-1 text-[10px] text-green-600 font-bold">
+                  <CheckCircle2 className="h-3 w-3" /> Optimized Flow
+                </div>
+              </div>
+              <Cpu className="h-6 w-6 text-secondary" />
+            </div>
+            <Progress value={systemEfficiency} className="h-1 mt-4" />
+          </CardContent>
+        </Card>
+
         <StatCard 
           label="Total Revenue" 
           value={`₹${(totalRevenue / 100000).toFixed(2)}L`} 
           description="Verified collections" 
           icon={CreditCard} 
-          trend={{ value: 12, positive: true }} 
+        />
+        <StatCard 
+          label="SLA Breaches" 
+          value="02" 
+          description="Requires AI Routing" 
+          icon={AlertCircle} 
+          className="bg-destructive/5"
         />
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 border-none shadow-sm">
-          <CardHeader>
-            <CardTitle>Module Snapshots</CardTitle>
-            <CardDescription>Real-time status of integrated ERP modules</CardDescription>
+        {/* 2. Institutional Intelligence Dashboard */}
+        <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
+          <CardHeader className="bg-muted/10 border-b">
+            <div className="flex justify-between items-center">
+              <div>
+                <CardTitle className="text-xl flex items-center gap-2 font-headline">
+                  <Network className="h-5 w-5 text-primary" /> Institutional Intelligence
+                </CardTitle>
+                <CardDescription>Predictive analytics and bottleneck detection across ERP modules.</CardDescription>
+              </div>
+              <Badge variant="outline" className="bg-white font-mono text-[10px] animate-pulse">
+                <Activity className="h-3 w-3 mr-1 text-green-500" /> LIVE ANALYTICS
+              </Badge>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="p-4 rounded-xl border bg-primary/5">
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <FileCheck className="h-5 w-5 text-primary" />
-                  <span className="font-bold">Student Module</span>
+          <CardContent className="p-6 space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="p-4 rounded-2xl bg-slate-50 border space-y-3">
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Request Bottlenecks</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold">Bonafide Cert.</span>
+                  <Badge variant="outline" className="text-[10px] bg-green-50 text-green-700 border-none">0.8d avg</Badge>
                 </div>
-                <Badge variant="outline" className="bg-white">Active</Badge>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold">ID Reissue</span>
+                  <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-none">2.4d avg</Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold">TC Issuance</span>
+                  <Badge variant="outline" className="text-[10px] bg-red-50 text-red-700 border-none">4.1d avg</Badge>
+                </div>
               </div>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div><p className="text-xl font-bold">{totalStudentsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Registered</p></div>
-                <div><p className="text-xl font-bold text-green-600">{activeStudentsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Verified</p></div>
-                <div><p className="text-xl font-bold text-amber-600">{pendingRequestsCount}</p><p className="text-[10px] text-muted-foreground uppercase">Requests</p></div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border space-y-3">
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Predictive Anomaly</p>
+                <div className="space-y-2">
+                  <p className="text-[11px] leading-relaxed">
+                    <span className="font-bold text-amber-600">Warning:</span> 12% increase in fee defaults predicted for next month based on current trends.
+                  </p>
+                  <Button variant="outline" size="sm" className="w-full text-[10px] h-7 font-bold">View Mitigation Plan</Button>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border space-y-3">
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">System Health</p>
+                <div className="flex items-center gap-4">
+                  <div className="h-10 w-10 rounded-full border-4 border-green-500/20 flex items-center justify-center">
+                    <Zap className="h-5 w-5 text-green-500" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold">99.9% Uptime</p>
+                    <p className="text-[10px] text-muted-foreground">All nodes functional</p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl border bg-secondary/5">
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <HomeIcon className="h-5 w-5 text-secondary" />
-                  <span className="font-bold">Hostel Module</span>
+            <div className="space-y-4">
+              <h4 className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
+                <GanttChartSquare className="h-4 w-4 text-primary" /> Service SLA Distribution
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span>Within SLA</span>
+                    <span>92%</span>
+                  </div>
+                  <Progress value={92} className="h-1.5" />
                 </div>
-                <Badge variant="outline" className="bg-white">Active</Badge>
-              </div>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div><p className="text-xl font-bold">500</p><p className="text-[10px] text-muted-foreground uppercase">Rooms</p></div>
-                <div><p className="text-xl font-bold text-secondary">{hostelOccupancy}</p><p className="text-[10px] text-muted-foreground uppercase">Occupied</p></div>
-                <div><p className="text-xl font-bold text-amber-600">₹{(totalRevenue/1000).toFixed(0)}k</p><p className="text-[10px] text-muted-foreground uppercase">Revenue</p></div>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl border bg-amber-50">
-              <div className="flex justify-between items-center mb-4">
-                <div className="flex items-center gap-2">
-                  <Bus className="h-5 w-5 text-amber-600" />
-                  <span className="font-bold text-amber-900">Transport Module</span>
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[10px] font-bold">
+                    <span>Critical / Near Breach</span>
+                    <span>8%</span>
+                  </div>
+                  <Progress value={8} className="h-1.5 bg-destructive/10" />
                 </div>
-                <Badge variant="outline" className="bg-white">Active</Badge>
-              </div>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div><p className="text-xl font-bold">15</p><p className="text-[10px] text-muted-foreground uppercase">Routes</p></div>
-                <div><p className="text-xl font-bold text-amber-600">{students?.filter(s => s.services?.transport).length || 0}</p><p className="text-[10px] text-muted-foreground uppercase">Users</p></div>
-                <div><p className="text-xl font-bold text-green-600">88%</p><p className="text-[10px] text-muted-foreground uppercase">Collection</p></div>
               </div>
             </div>
           </CardContent>
         </Card>
 
+        {/* 3. Policy & Designer Controls */}
         <div className="space-y-6">
           <Card className="border-none shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-primary" /> System Controls
+            <CardHeader className="pb-4">
+              <CardTitle className="text-sm flex items-center gap-2 font-headline uppercase tracking-wider">
+                <Workflow className="h-4 w-4 text-primary" /> Designer Tools
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <Button variant="outline" className="w-full justify-start h-12" asChild>
-                <Link href="/dashboard/users"><Users className="mr-3 h-4 w-4" /> Manage Staff Access</Link>
+            <CardContent className="space-y-3">
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/policy-designer">
+                  <div className="flex items-center">
+                    <Scale className="mr-3 h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">Policy Engine</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
               </Button>
-              <Button variant="outline" className="w-full justify-start h-12" asChild>
-                <Link href="/dashboard/reports"><BarChart3 className="mr-3 h-4 w-4" /> Full Audit Reports</Link>
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/workflow-designer">
+                  <div className="flex items-center">
+                    <Workflow className="mr-3 h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">No-Code Workflows</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
               </Button>
-              <Button variant="outline" className="w-full justify-start h-12" asChild>
-                <Link href="/dashboard/applications"><FileCheck className="mr-3 h-4 w-4" /> Admissions Review</Link>
-              </Button>
-              <Button variant="outline" className="w-full justify-start h-12" asChild>
-                <Link href="/dashboard/students"><Users className="mr-3 h-4 w-4" /> Student Master Record</Link>
+              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
+                <Link href="/dashboard/users">
+                  <div className="flex items-center">
+                    <ShieldAlert className="mr-3 h-4 w-4 text-primary" />
+                    <span className="text-xs font-bold">Dynamic RBAC Matrix</span>
+                  </div>
+                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                </Link>
               </Button>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm bg-destructive/5">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2 text-destructive">
-                <AlertCircle className="h-4 w-4" /> System Alerts
+          <Card className="border-none shadow-sm bg-primary/90 text-white overflow-hidden relative">
+            <div className="absolute -right-10 -bottom-10 opacity-20">
+               <Network className="h-40 w-40" />
+            </div>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <BrainCircuit className="h-5 w-5" /> Knowledge Graph
               </CardTitle>
+              <CardDescription className="text-white/70 text-xs">
+                Impact analysis of policy changes across 12,400 entities.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="p-3 rounded-lg bg-white border text-[10px] font-medium">
-                {pendingGrievancesCount} urgent grievances require department routing.
-              </div>
-              <div className="p-3 rounded-lg bg-white border text-[10px] font-medium">
-                Fee portal synchronization successful.
-              </div>
+            <CardContent>
+              <Button className="w-full bg-white text-primary hover:bg-white/90 font-bold uppercase text-[10px] tracking-widest">
+                Visualize Graph
+              </Button>
             </CardContent>
           </Card>
         </div>

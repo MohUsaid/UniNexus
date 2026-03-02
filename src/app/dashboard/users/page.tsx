@@ -8,8 +8,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { UserPlus, Shield, MoreHorizontal, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
-import { mockUsers } from '@/lib/mock-data';
+import { UserPlus, Shield, Loader2, AlertTriangle, RefreshCcw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { User, Role } from '@/lib/types';
@@ -18,8 +17,22 @@ export default function UsersManagementPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [currentUser, setCurrentUser] = React.useState<User | null>(null);
-  const [users, setUsers] = React.useState<User[]>(mockUsers);
+  const [users, setUsers] = React.useState<User[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [isUpdating, setIsUpdating] = React.useState<string | null>(null);
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/data/users?t=' + Date.now());
+      const data = await response.json();
+      setUsers(data);
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch system users." });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
@@ -30,62 +43,72 @@ export default function UsersManagementPage() {
     const parsed = JSON.parse(storedUser) as User;
     setCurrentUser(parsed);
 
-    // Strict redirect if not Super Admin
     if (parsed.role !== 'Super Admin') {
       toast({
         variant: "destructive",
         title: "Access Denied",
-        description: "You do not have administrative privileges to manage roles.",
+        description: "Restricted to Super Admin only.",
       });
       router.push('/dashboard');
+      return;
     }
+
+    fetchUsers();
   }, [router, toast]);
+
+  const handleRoleChange = async (userId: string, newRole: Role) => {
+    setIsUpdating(userId);
+    
+    try {
+      const response = await fetch('/api/data/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: userId, role: newRole })
+      });
+      
+      const result = await response.json();
+      if (result.success) {
+        setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
+        toast({
+          title: "API Update Success",
+          description: `User role changed to ${newRole}.`,
+        });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "Update Failed", description: "Could not sync role change with API." });
+    } finally {
+      setIsUpdating(null);
+    }
+  };
 
   if (!currentUser || currentUser.role !== 'Super Admin') {
     return (
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
           <AlertTriangle className="h-12 w-12 text-destructive" />
-          <h2 className="text-2xl font-bold">Unauthorized Access</h2>
-          <p className="text-muted-foreground">This panel is restricted to System Administrators only.</p>
-          <Button onClick={() => router.push('/dashboard')}>Return to Dashboard</Button>
+          <h2 className="text-2xl font-bold">Unauthorized</h2>
+          <Button onClick={() => router.push('/dashboard')}>Return Home</Button>
         </div>
       </DashboardLayout>
     );
   }
 
-  const handleRoleChange = (userId: string, newRole: Role) => {
-    setIsUpdating(userId);
-    
-    // Simulate API/Firestore update
-    setTimeout(() => {
-      setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
-      setIsUpdating(null);
-      toast({
-        title: "Role Updated",
-        description: `User role has been successfully changed to ${newRole}.`,
-      });
-    }, 800);
-  };
-
-  const handleAddUser = () => {
-    toast({
-      title: "Add User",
-      description: "User creation module is not available in the demo.",
-    });
-  };
-
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">User Management</h1>
-            <p className="text-muted-foreground font-medium">Super Admin control: Administer platform users and permissions.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">System Access Governance</h1>
+            <p className="text-muted-foreground font-medium">Manage institutional roles via the central API layer.</p>
           </div>
-          <Button onClick={handleAddUser} className="shadow-lg shadow-primary/20">
-            <UserPlus className="mr-2 h-4 w-4" /> Add User
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={fetchUsers}>
+              <RefreshCcw className="mr-2 h-4 w-4" /> Sync
+            </Button>
+            <Button className="shadow-lg shadow-primary/20" onClick={() => toast({ title: "Module Locked", description: "Manual addition is restricted in this demo." })}>
+              <UserPlus className="mr-2 h-4 w-4" /> Add User
+            </Button>
+          </div>
         </div>
 
         <Card className="border-none shadow-sm overflow-hidden">
@@ -93,40 +116,38 @@ export default function UsersManagementPage() {
             <Table>
               <TableHeader className="bg-slate-50">
                 <TableRow>
-                  <TableHead className="pl-6">Name</TableHead>
+                  <TableHead className="pl-6">Identified Name</TableHead>
                   <TableHead>Username</TableHead>
-                  <TableHead>System Role</TableHead>
+                  <TableHead>Platform Role</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right pr-6">Manage Access</TableHead>
+                  <TableHead className="text-right pr-6">Administrative Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id} className="group hover:bg-slate-50/50">
-                    <TableCell className="pl-6 py-4 font-medium">{user.name}</TableCell>
-                    <TableCell className="text-muted-foreground">@{user.username}</TableCell>
+                {loading ? (
+                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Fetching Access Control List...</TableCell></TableRow>
+                ) : users.map((u) => (
+                  <TableRow key={u.id} className="group hover:bg-slate-50/50">
+                    <TableCell className="pl-6 py-4 font-bold">{u.name}</TableCell>
+                    <TableCell className="text-muted-foreground font-mono text-xs">@{u.username}</TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="flex items-center gap-1 w-fit bg-primary/5 text-primary border-primary/10">
-                        <Shield className="h-3 w-3" /> {user.role}
+                        <Shield className="h-3 w-3" /> {u.role}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-green-500" />
-                        <span className="text-xs font-bold text-green-700">Active</span>
-                      </div>
+                      <Badge variant="outline" className="text-green-600 bg-green-50 border-none text-[10px] font-black uppercase">Active</Badge>
                     </TableCell>
                     <TableCell className="text-right pr-6">
                       <div className="flex items-center justify-end gap-2">
-                        {/* Super Admin role cannot be assigned to others for security */}
-                        {user.role !== 'Super Admin' ? (
+                        {u.role !== 'Super Admin' ? (
                           <Select 
-                            disabled={isUpdating === user.id}
-                            onValueChange={(val) => handleRoleChange(user.id, val as Role)}
-                            defaultValue={user.role}
+                            disabled={isUpdating === u.id}
+                            onValueChange={(val) => handleRoleChange(u.id, val as Role)}
+                            defaultValue={u.role}
                           >
-                            <SelectTrigger className="w-[180px] h-9 text-xs">
-                              <SelectValue placeholder="Change Role" />
+                            <SelectTrigger className="w-[180px] h-9 text-xs font-bold">
+                              <SelectValue placeholder="Modify Access" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="Student">Student</SelectItem>
@@ -136,9 +157,9 @@ export default function UsersManagementPage() {
                             </SelectContent>
                           </Select>
                         ) : (
-                          <span className="text-[10px] font-black uppercase text-muted-foreground opacity-50 px-3">System Protected</span>
+                          <span className="text-[10px] font-black uppercase text-muted-foreground opacity-50 px-3 tracking-widest">Root Protected</span>
                         )}
-                        {isUpdating === user.id && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                        {isUpdating === u.id && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                       </div>
                     </TableCell>
                   </TableRow>

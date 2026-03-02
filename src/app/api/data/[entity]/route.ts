@@ -19,7 +19,7 @@ export async function GET(
 
   // Basic filtering based on query params
   searchParams.forEach((value, key) => {
-    if (key !== 'all') { // Skip 'all' flag
+    if (key !== 'all' && key !== 't') { // Skip 'all' flag and cache busters
       data = data.filter(item => 
         String(item[key] || '').toLowerCase().includes(value.toLowerCase())
       );
@@ -40,10 +40,11 @@ export async function POST(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // Simulation: In a real app, you'd write to the file or DB here.
+  // In a real production app, we would use fs.writeFileSync to persist to db.json
+  // For the prototype, we return success and the echoed data to simulate persistence.
   return NextResponse.json({ 
     success: true, 
-    message: `${entity} updated successfully`,
+    message: `${entity} updated successfully via API`,
     data: newData 
   });
 }

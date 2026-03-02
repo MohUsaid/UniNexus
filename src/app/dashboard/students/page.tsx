@@ -5,6 +5,7 @@ import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw } from 'lucide-react';
@@ -45,7 +46,11 @@ export default function StudentRecordsPage() {
     try {
       const response = await fetch('/api/data/students?t=' + Date.now());
       const data = await response.json();
-      setStudents(data);
+      if (Array.isArray(data)) {
+        setStudents(data);
+      } else {
+        setStudents([]);
+      }
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Failed to fetch student records." });
     } finally {
@@ -179,7 +184,7 @@ export default function StudentRecordsPage() {
                       <div className="flex items-center gap-3">
                         <Avatar className="h-10 w-10">
                           <AvatarImage src={`https://picsum.photos/seed/${student.id}/50/50`} />
-                          <AvatarFallback>{student.name[0]}</AvatarFallback>
+                          <AvatarFallback>{student.name ? student.name[0] : 'S'}</AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">
                           <span className="font-bold">{student.name}</span>

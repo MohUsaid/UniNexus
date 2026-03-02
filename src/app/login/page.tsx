@@ -22,7 +22,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
-    const loginPassword = customUser ? 'password' : password;
+    const loginPassword = customUser ? 'abu8' : password;
 
     try {
       const response = await fetch('/api/auth/login', {

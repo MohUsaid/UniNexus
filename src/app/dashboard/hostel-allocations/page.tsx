@@ -15,7 +15,9 @@ import {
   Info,
   User,
   CheckCircle2,
-  XCircle
+  XCircle,
+  ShieldCheck,
+  AlertCircle
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -29,26 +31,20 @@ import {
 import { cn } from '@/lib/utils';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 
-// Mock data for the visual grid
+// Enhanced Mock data representing bed-level occupancy
 const rooms = [
-  { id: '101', type: 'Single', status: 'Occupied', student: 'John Doe', floor: 1 },
-  { id: '102', type: 'Single', status: 'Available', student: null, floor: 1 },
-  { id: '103', type: 'Shared', status: 'Partial', student: 'Alice G.', floor: 1 },
-  { id: '104', type: 'Shared', status: 'Occupied', student: 'Bob S. & Mike R.', floor: 1 },
-  { id: '105', type: 'Single', status: 'Available', student: null, floor: 1 },
-  { id: '106', type: 'Mixed', status: 'Available', student: null, floor: 1 },
-  { id: '201', type: 'Single', status: 'Occupied', student: 'Sarah C.', floor: 2 },
-  { id: '202', type: 'Shared', status: 'Available', student: null, floor: 2 },
-  { id: '203', type: 'Shared', status: 'Occupied', student: 'David K. & Leo P.', floor: 2 },
-  { id: '204', type: 'Single', status: 'Available', student: null, floor: 2 },
-  { id: '205', type: 'Mixed', status: 'Occupied', student: 'Emily W.', floor: 2 },
-  { id: '206', type: 'Single', status: 'Available', student: null, floor: 2 },
-  { id: '301', type: 'Single', status: 'Occupied', student: 'Frank Z.', floor: 3 },
-  { id: '302', type: 'Single', status: 'Available', student: null, floor: 3 },
-  { id: '303', type: 'Shared', status: 'Available', student: null, floor: 3 },
-  { id: '304', type: 'Shared', status: 'Occupied', student: 'Grace H.', floor: 3 },
-  { id: '305', type: 'Single', status: 'Available', student: null, floor: 3 },
-  { id: '306', type: 'Mixed', status: 'Occupied', student: 'Henry T.', floor: 3 },
+  { id: '101', type: 'Single', status: 'Occupied', student: 'John Doe', floor: 1, beds: 1, availableBeds: 0 },
+  { id: '102', type: 'Single', status: 'Available', student: null, floor: 1, beds: 1, availableBeds: 1 },
+  { id: '103', type: 'Shared', status: 'Partial', student: 'Alice G.', floor: 1, beds: 2, availableBeds: 1 },
+  { id: '104', type: 'Shared', status: 'Occupied', student: 'Bob S. & Mike R.', floor: 1, beds: 2, availableBeds: 0 },
+  { id: '105', type: 'Single', status: 'Available', student: null, floor: 1, beds: 1, availableBeds: 1 },
+  { id: '106', type: 'Mixed', status: 'Available', student: null, floor: 1, beds: 4, availableBeds: 4 },
+  { id: '201', type: 'Single', status: 'Occupied', student: 'Sarah C.', floor: 2, beds: 1, availableBeds: 0 },
+  { id: '202', type: 'Shared', status: 'Available', student: null, floor: 2, beds: 2, availableBeds: 2 },
+  { id: '203', type: 'Shared', status: 'Occupied', student: 'David K. & Leo P.', floor: 2, beds: 2, availableBeds: 0 },
+  { id: '204', type: 'Single', status: 'Available', student: null, floor: 2, beds: 1, availableBeds: 1 },
+  { id: '205', type: 'Mixed', status: 'Occupied', student: 'Emily W.', floor: 2, beds: 4, availableBeds: 3 },
+  { id: '206', type: 'Single', status: 'Available', student: null, floor: 2, beds: 1, availableBeds: 1 },
 ];
 
 export default function HostelAllocationsPage() {
@@ -56,15 +52,15 @@ export default function HostelAllocationsPage() {
   const [view, setView] = React.useState<'grid' | 'table'>('grid');
 
   const handleRoomAction = (room: any) => {
-    if (room.status === 'Available') {
+    if (room.availableBeds > 0) {
       toast({
-        title: `Allocating Room ${room.id}`,
-        description: `Selecting a student for this ${room.type} room...`,
+        title: `Allocating Bed in Room ${room.id}`,
+        description: `Room type: ${room.type}. Available beds: ${room.availableBeds}. Selecting eligible student...`,
       });
     } else {
       toast({
-        title: `Room ${room.id} Details`,
-        description: `Currently occupied by ${room.student || 'Staff'}.`,
+        title: `Room ${room.id} is Full`,
+        description: `Currently occupied by ${room.student || 'Staff'}. No vacant beds available.`,
       });
     }
   };
@@ -85,27 +81,27 @@ export default function HostelAllocationsPage() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Room Allocations</h1>
-            <p className="text-muted-foreground">Visual management of hostel accommodation.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline">Smart Room Management</h1>
+            <p className="text-muted-foreground font-medium">Visual occupancy tracking and bed-level allocation.</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => setView(view === 'grid' ? 'table' : 'grid')}>
               {view === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
               {view === 'grid' ? 'Table View' : 'Visual Grid'}
             </Button>
-            <Button size="sm"><UserPlus className="mr-2 h-4 w-4" /> New Allocation</Button>
+            <Button size="sm" className="font-bold"><UserPlus className="mr-2 h-4 w-4" /> New Allocation</Button>
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row gap-4 items-center">
+        <div className="flex flex-col md:flex-row gap-4 items-center bg-white p-4 rounded-xl border shadow-sm">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search room or student..." className="pl-9" />
+            <Input placeholder="Search room or student..." className="pl-9 h-10" />
           </div>
-          <div className="flex gap-4 text-xs font-medium text-muted-foreground">
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-sm bg-green-500" /> Available</div>
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-sm bg-destructive" /> Full</div>
-            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-sm bg-amber-500" /> Partially Filled</div>
+          <div className="flex gap-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-green-500" /> Fully Vacant</div>
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-destructive" /> Fully Occupied</div>
+            <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded-full bg-amber-500" /> Partially Filled</div>
           </div>
         </div>
 
@@ -113,11 +109,13 @@ export default function HostelAllocationsPage() {
           <div className="space-y-8">
             {floors.map(floor => (
               <Card key={floor} className="border-none shadow-sm overflow-hidden">
-                <CardHeader className="bg-muted/30 py-3">
-                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Floor {floor}</CardTitle>
+                <CardHeader className="bg-muted/30 py-3 border-b">
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                    <HomeIcon className="h-3 w-3" /> Floor {floor} - Wing A
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-6">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
                     {rooms.filter(r => r.floor === floor).map(room => (
                       <TooltipProvider key={room.id}>
                         <Tooltip>
@@ -125,22 +123,34 @@ export default function HostelAllocationsPage() {
                             <button
                               onClick={() => handleRoomAction(room)}
                               className={cn(
-                                "relative h-24 rounded-xl flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 shadow-sm text-white",
+                                "relative h-28 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 shadow-sm text-white border-2 border-transparent",
                                 getStatusColor(room.status)
                               )}
                             >
-                              <span className="text-lg font-bold">{room.id}</span>
-                              <span className="text-[10px] opacity-80 uppercase font-semibold">{room.type}</span>
-                              {room.status === 'Occupied' && <User className="h-3 w-3 absolute top-2 right-2" />}
+                              <span className="text-xl font-black">{room.id}</span>
+                              <div className="h-px w-8 bg-white/30 my-1" />
+                              <span className="text-[9px] opacity-80 uppercase font-black tracking-widest">{room.type}</span>
+                              <Badge variant="outline" className="mt-1 border-white/30 text-white bg-white/10 text-[8px] px-1 h-4">
+                                {room.beds - room.availableBeds}/{room.beds} Beds
+                              </Badge>
+                              {room.status === 'Occupied' && <ShieldCheck className="h-3 w-3 absolute top-2 right-2 text-white/50" />}
                               {room.status === 'Available' && <CheckCircle2 className="h-3 w-3 absolute top-2 right-2 opacity-50" />}
                             </button>
                           </TooltipTrigger>
-                          <TooltipContent className="bg-popover text-popover-foreground border shadow-xl p-3">
-                            <div className="space-y-1">
-                              <p className="font-bold">Room {room.id}</p>
-                              <p className="text-xs">Category: {room.type}</p>
-                              <p className="text-xs">Status: <span className={room.status === 'Available' ? 'text-green-600 font-bold' : 'text-destructive font-bold'}>{room.status}</span></p>
-                              {room.student && <p className="text-xs italic border-t pt-1 mt-1">Occupant: {room.student}</p>}
+                          <TooltipContent className="bg-popover text-popover-foreground border shadow-2xl p-4 min-w-[200px] rounded-xl">
+                            <div className="space-y-2">
+                              <p className="font-black text-sm uppercase tracking-tight">Room {room.id} Detail</p>
+                              <div className="space-y-1 text-xs font-medium">
+                                <p className="flex justify-between"><span>Category:</span> <span className="font-bold">{room.type}</span></p>
+                                <p className="flex justify-between"><span>Status:</span> <span className={cn("font-bold", room.status === 'Available' ? 'text-green-600' : 'text-destructive')}>{room.status}</span></p>
+                                <p className="flex justify-between"><span>Availability:</span> <span className="font-bold">{room.availableBeds} beds free</span></p>
+                              </div>
+                              {room.student && (
+                                <div className="border-t pt-2 mt-2">
+                                  <p className="text-[10px] font-black uppercase text-muted-foreground mb-1">Occupants</p>
+                                  <p className="text-xs italic font-medium">{room.student}</p>
+                                </div>
+                              )}
                             </div>
                           </TooltipContent>
                         </Tooltip>
@@ -155,27 +165,28 @@ export default function HostelAllocationsPage() {
           <Card className="border-none shadow-sm">
             <CardContent className="p-0">
               <Table>
-                <TableHeader>
+                <TableHeader className="bg-slate-50">
                   <TableRow>
                     <TableHead className="pl-6">Room</TableHead>
                     <TableHead>Floor</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Student</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Occupants</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right pr-6">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {rooms.map((room) => (
-                    <TableRow key={room.id}>
-                      <TableCell className="pl-6 font-bold">{room.id}</TableCell>
-                      <TableCell>{room.floor}</TableCell>
-                      <TableCell>{room.type}</TableCell>
-                      <TableCell>{room.student || '-'}</TableCell>
+                    <TableRow key={room.id} className="group hover:bg-slate-50">
+                      <TableCell className="pl-6 font-black text-primary">{room.id}</TableCell>
+                      <TableCell className="font-medium">{room.floor}</TableCell>
+                      <TableCell className="font-medium">{room.type}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground font-medium">{room.student || 'None'}</TableCell>
                       <TableCell>
                         <Badge 
-                          variant={room.status === 'Available' ? 'secondary' : 'default'}
+                          variant="outline"
                           className={cn(
+                            "px-3 py-1 border-none shadow-sm font-bold text-[10px] uppercase",
                             room.status === 'Available' ? 'bg-green-100 text-green-700' : 
                             room.status === 'Partial' ? 'bg-amber-100 text-amber-700' : 
                             'bg-red-100 text-red-700'
@@ -185,8 +196,8 @@ export default function HostelAllocationsPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="sm" onClick={() => handleRoomAction(room)}>
-                          {room.status === 'Available' ? 'Allocate' : 'Manage'}
+                        <Button variant="ghost" size="sm" className="font-bold uppercase text-[10px] hover:text-primary" onClick={() => handleRoomAction(room)}>
+                          {room.status === 'Available' ? 'Allocate Bed' : 'View Stats'}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -200,35 +211,35 @@ export default function HostelAllocationsPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="border-none shadow-sm bg-primary/5">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Info className="h-4 w-4 text-primary" /> Room Categories
+              <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                <Info className="h-4 w-4 text-primary" /> Capacity Planning
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs space-y-2">
-              <div className="flex justify-between"><span>Single Room:</span> <span className="font-bold">Private / Luxury</span></div>
-              <div className="flex justify-between"><span>Shared Room:</span> <span className="font-bold">2-3 Students</span></div>
-              <div className="flex justify-between"><span>Mixed Dorm:</span> <span className="font-bold">Large Groups</span></div>
+            <CardContent className="text-[11px] font-medium space-y-3">
+              <div className="flex justify-between items-center"><span>Total Beds:</span> <span className="font-bold">500</span></div>
+              <div className="flex justify-between items-center"><span>Allocated:</span> <span className="font-bold text-primary">458</span></div>
+              <div className="flex justify-between items-center"><span>Buffer Beds:</span> <span className="font-bold text-amber-600">42</span></div>
             </CardContent>
           </Card>
           
           <Card className="border-none shadow-sm md:col-span-2">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm">Occupancy Stats</CardTitle>
+              <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Allocation Efficiency</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-4">
-                <div className="flex-1 space-y-1">
-                  <div className="flex justify-between text-[10px] uppercase font-bold text-muted-foreground">
+              <div className="flex items-center gap-8">
+                <div className="flex-1 space-y-3">
+                  <div className="flex justify-between text-[11px] font-black text-muted-foreground uppercase">
                     <span>Overall Occupancy</span>
-                    <span>84%</span>
+                    <span className="text-primary">91.6%</span>
                   </div>
-                  <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-primary" style={{ width: '84%' }} />
+                  <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-primary shadow-sm" style={{ width: '91.6%' }} />
                   </div>
                 </div>
-                <div className="text-center px-4 border-l">
-                  <p className="text-2xl font-bold">12</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Vacant</p>
+                <div className="text-center px-6 border-l py-2">
+                  <p className="text-3xl font-black text-primary">42</p>
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Vacant Beds</p>
                 </div>
               </div>
             </CardContent>

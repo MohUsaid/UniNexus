@@ -39,7 +39,10 @@ import {
   Scale,
   TrendingUp,
   BrainCircuit,
-  ChevronRight
+  ChevronRight,
+  UtensilsCrossed,
+  Wrench,
+  DoorOpen
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -509,10 +512,70 @@ function HostelDashboard() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Total Rooms" value="500" icon={HomeIcon} />
-        <StatCard label="Available" value="42" description="Ready for allocation" icon={Clock} />
-        <StatCard label="Occupancy Rate" value="91.6%" icon={Zap} />
-        <StatCard label="Pending Fees" value="12" description="Overdue payments" icon={CreditCard} />
+        <StatCard label="Total Capacity" value="500" description="Bed-level tracking" icon={HomeIcon} />
+        <StatCard label="Available Beds" value="42" description="Ready for allocation" icon={DoorOpen} />
+        <StatCard label="Active Tickets" value="08" description="Maintenance tasks" icon={Wrench} className="bg-amber-50" />
+        <StatCard label="Leave Today" value="15" description="Approved movement" icon={FileText} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 border-none shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-lg">Recent Maintenance Tickets</CardTitle>
+              <CardDescription>Issue tracking for hostel blocks</CardDescription>
+            </div>
+            <Link href="/dashboard/hostel-allocations">
+               <Button variant="ghost" size="sm">View All <ArrowRight className="ml-2 h-4 w-4" /></Button>
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y">
+               {[
+                 { id: 'MNT-101', room: 'B-201', issue: 'Leaking Tap', status: 'Assigned', priority: 'High' },
+                 { id: 'MNT-102', room: 'A-105', issue: 'WiFi Connection', status: 'Pending', priority: 'Medium' },
+               ].map((ticket) => (
+                 <div key={ticket.id} className="p-4 flex items-center justify-between hover:bg-slate-50">
+                   <div className="flex items-center gap-3">
+                     <div className={cn("p-2 rounded-lg", ticket.priority === 'High' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600')}>
+                       <Wrench className="h-4 w-4" />
+                     </div>
+                     <div>
+                       <p className="text-sm font-bold">Room {ticket.room}: {ticket.issue}</p>
+                       <p className="text-[10px] font-mono text-muted-foreground">{ticket.id} • Assigned to: Vendor-1</p>
+                     </div>
+                   </div>
+                   <Badge variant="outline" className={ticket.status === 'Assigned' ? 'text-blue-600' : 'text-amber-600'}>{ticket.status}</Badge>
+                 </div>
+               ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm bg-primary/5">
+           <CardHeader>
+             <CardTitle className="text-sm flex items-center gap-2">
+               <UtensilsCrossed className="h-4 w-4 text-primary" /> Mess Operations
+             </CardTitle>
+           </CardHeader>
+           <CardContent className="space-y-4">
+              <div className="space-y-1">
+                <p className="text-xs font-bold">Today's Attendance Estimate</p>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl font-bold">485</span>
+                  <span className="text-[10px] text-muted-foreground">/ 500 Residents</span>
+                </div>
+              </div>
+              <div className="h-px bg-border" />
+              <div className="space-y-2">
+                 <p className="text-[10px] font-black uppercase text-muted-foreground">Current Menu</p>
+                 <div className="p-2 rounded-lg bg-white border text-xs italic">
+                   "Steamed Rice, Dal Tadka, Seasonal Veggies & Curd"
+                 </div>
+              </div>
+              <Button size="sm" variant="outline" className="w-full text-[10px] font-bold uppercase tracking-wider">Update Menu</Button>
+           </CardContent>
+        </Card>
       </div>
     </div>
   );
@@ -742,3 +805,7 @@ function AdminDashboard() {
     </div>
   );
 }
+
+const ChevronRightIcon = ({ className }: { className?: string }) => (
+  <svg className={className} width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.1356C5.96314 3.33086 5.96314 3.64744 6.1584 3.8427L9.81571 7.5L6.1584 11.1573C5.96314 11.3526 5.96314 11.6691 6.1584 11.8644C6.35366 12.0597 6.67024 12.0597 6.8655 11.8644L10.8764 7.85355C11.0716 7.65829 11.0716 7.34171 10.8764 7.14645L6.8655 3.1356C6.67024 2.94034 6.35366 2.94034 6.1584 3.1356Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
+);

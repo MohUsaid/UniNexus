@@ -49,12 +49,21 @@
     { "id": "F-102", "studentId": "student-456", "student": "Mike", "type": "Hostel", "amount": 5000, "status": "Pending", "date": "2024-09-15" },
     { "id": "F-103", "studentId": "student-789", "student": "Sarah", "type": "Transport", "amount": 2500, "status": "Overdue", "date": "2024-08-20" }
   ],
-  "notifications": [
-    { "id": "1", "title": "Fee Reminder", "message": "Your semester fee is due by 15th Sept.", "priority": "High", "timestamp": "2024-08-30T10:00:00Z", "isRead": false },
-    { "id": "2", "title": "Campus Update", "message": "The library will be open 24/7 during final week.", "priority": "Medium", "timestamp": "2024-08-25T14:30:00Z", "isRead": true }
-  ],
   "service_requests": [
     { "id": "REQ-001", "studentId": "student-123", "type": "Bonafide Certificate", "status": "Approved", "timestamp": "2024-08-28T09:00:00Z" },
     { "id": "REQ-002", "studentId": "student-456", "type": "ID Card Reissue", "status": "Under Review", "timestamp": "2024-08-31T14:20:00Z" }
+  ],
+  "hostel_rooms": [
+    { "id": "101", "type": "Single", "status": "Occupied", "student": "John Doe", "floor": 1, "beds": 1, "availableBeds": 0 },
+    { "id": "102", "type": "Single", "status": "Available", "student": null, "floor": 1, "beds": 1, "availableBeds": 1 },
+    { "id": "103", "type": "Shared", "status": "Partial", "student": "Alice G.", "floor": 1, "beds": 2, "availableBeds": 1 },
+    { "id": "104", "type": "Shared", "status": "Occupied", "student": "Bob S. & Mike R.", "floor": 1, "beds": 2, "availableBeds": 0 },
+    { "id": "201", "type": "Single", "status": "Occupied", "student": "Sarah C.", "floor": 2, "beds": 1, "availableBeds": 0 },
+    { "id": "202", "type": "Shared", "status": "Available", "student": null, "floor": 2, "beds": 2, "availableBeds": 2 }
+  ],
+  "transport_routes": [
+    { "id": "R-01", "name": "Route 1 (Vellore Local)", "busNo": "BUS-VLR-01", "coverage": "CMC, Fort, Katpadi", "status": "Active" },
+    { "id": "R-02", "name": "Route 2 (Ranipet)", "busNo": "BUS-VLR-07", "coverage": "Ranipet, Walajah, Arcot", "status": "Active" },
+    { "id": "R-03", "name": "Route 3 (Gudiyatham)", "busNo": "BUS-VLR-03", "coverage": "Gudiyatham, Pallikonda", "status": "Active" }
   ]
 }

@@ -14,12 +14,16 @@ export async function GET(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // Support basic search/filtering via query params
   const { searchParams } = new URL(request.url);
   let data = [...db[entity]] as any[];
 
+  // Basic filtering based on query params
   searchParams.forEach((value, key) => {
-    data = data.filter(item => String(item[key]).toLowerCase().includes(value.toLowerCase()));
+    if (key !== 'all') { // Skip 'all' flag
+      data = data.filter(item => 
+        String(item[key] || '').toLowerCase().includes(value.toLowerCase())
+      );
+    }
   });
 
   return NextResponse.json(data);
@@ -36,8 +40,7 @@ export async function POST(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  // In a real backend, we would write to the DB here.
-  // For this prototype, we simulate a successful persistence.
+  // Simulation: In a real app, you'd write to the file or DB here.
   return NextResponse.json({ 
     success: true, 
     message: `${entity} updated successfully`,

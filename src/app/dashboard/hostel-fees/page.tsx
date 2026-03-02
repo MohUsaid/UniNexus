@@ -18,6 +18,14 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { cn } from '@/lib/utils';
 
 const initialData = [
   { id: '1', name: 'John Doe', sid: 'student-456', room: 'B-201', amount: 5000, status: 'Pending', date: 'Sept 15, 2024' },

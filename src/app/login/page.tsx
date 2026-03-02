@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2 } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2, Briefcase } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
@@ -22,7 +22,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
-    const loginPassword = customUser ? 'abu8' : password;
+    const loginPassword = customUser ? 'password' : password;
 
     try {
       const response = await fetch('/api/auth/login', {
@@ -134,34 +134,50 @@ export default function LoginPage() {
                   <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Role Access Keys</span></div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                      onClick={() => handleLogin(undefined, 'bobby_t')}
+                      disabled={isLoading}
+                    >
+                      <div className="flex items-center w-full">
+                        <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
+                        <span className="font-bold">Student Entry</span>
+                      </div>
+                      <span className="text-[7px] opacity-60">TEST ACCESS</span>
+                    </Button>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                      onClick={() => handleLogin(undefined, 'office_jane')}
+                      disabled={isLoading}
+                    >
+                      <div className="flex items-center w-full">
+                        <Briefcase className="mr-1 h-2 w-2 text-primary opacity-50" />
+                        <span className="font-bold">Office Entry</span>
+                      </div>
+                      <span className="text-[7px] opacity-60">STAFF WORKSPACE</span>
+                    </Button>
+                  </div>
                   <Button 
                     type="button" 
                     variant="outline" 
                     size="sm" 
-                    className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
-                    onClick={() => handleLogin(undefined, 'bobby_t')}
-                    disabled={isLoading}
-                  >
-                    <div className="flex items-center w-full">
-                      <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
-                      <span className="font-bold">Student Entry</span>
-                    </div>
-                    <span className="text-[7px] opacity-60">TEST ACCESS</span>
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                    className="text-[9px] h-11 rounded-xl flex-col items-center justify-center bg-white/50 hover:bg-primary/5 border-slate-100 group w-full"
                     onClick={() => handleLogin(undefined, 'super_admin')}
                     disabled={isLoading}
                   >
-                    <div className="flex items-center w-full">
-                      <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
-                      <span className="font-bold">Admin Entry</span>
+                    <div className="flex items-center">
+                      <ShieldCheck className="mr-2 h-3 w-3 text-primary opacity-50" />
+                      <span className="font-bold">Super Admin Control</span>
                     </div>
-                    <span className="text-[7px] opacity-60">SYSTEM CONTROL</span>
+                    <span className="text-[7px] opacity-60">FULL SYSTEM ACCESS</span>
                   </Button>
                 </div>
               </div>

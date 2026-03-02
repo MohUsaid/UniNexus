@@ -1,10 +1,9 @@
-
 {
   "users": [
-    { 
-      "id": "student-123", 
-      "username": "bobby_t", 
-      "name": "Bobby", 
+    {
+      "id": "student-123",
+      "username": "bobby_t",
+      "name": "Bobby",
       "role": "Student",
       "email": "bobby@uninexus.edu",
       "course": "B.Tech Computer Science",
@@ -12,10 +11,10 @@
       "attendance": 88,
       "cgpa": 3.7
     },
-    { 
-      "id": "student-456", 
-      "username": "mike_h", 
-      "name": "Mike", 
+    {
+      "id": "student-456",
+      "username": "mike_h",
+      "name": "Mike",
       "role": "Student",
       "email": "mike@uninexus.edu",
       "course": "B.Sc Physics",
@@ -23,10 +22,10 @@
       "attendance": 95,
       "cgpa": 3.9
     },
-    { 
-      "id": "student-789", 
-      "username": "sarah_w", 
-      "name": "Sarah", 
+    {
+      "id": "student-789",
+      "username": "sarah_w",
+      "name": "Sarah",
       "role": "Student",
       "email": "sarah@uninexus.edu",
       "course": "MBA Marketing",
@@ -34,44 +33,238 @@
       "attendance": 92,
       "cgpa": 3.8
     },
-    { "id": "staff-01", "username": "office_jane", "name": "Jane Smith", "role": "Office Staff" },
-    { "id": "hostel-01", "username": "hostel_mgr", "name": "Mike Ross", "role": "Hostel Admin" },
-    { "id": "transport-01", "username": "transport_mgr", "name": "Sarah Connor", "role": "Transport Admin" },
-    { "id": "admin-01", "username": "super_admin", "name": "System Admin", "role": "Super Admin" }
+    {
+      "id": "staff-01",
+      "username": "office_jane",
+      "name": "Jane Smith",
+      "role": "Office Staff"
+    },
+    {
+      "id": "hostel-01",
+      "username": "hostel_mgr",
+      "name": "Mike Ross",
+      "role": "Hostel Admin"
+    },
+    {
+      "id": "transport-01",
+      "username": "transport_mgr",
+      "name": "Sarah Connor",
+      "role": "Transport Admin"
+    },
+    {
+      "id": "admin-01",
+      "username": "super_admin",
+      "name": "System Admin",
+      "role": "Super Admin"
+    }
   ],
   "students": [
-    { "id": "student-123", "name": "Bobby", "department": "B.Tech CS", "contact": "+91-9876543210", "email": "bobby@uninexus.edu", "status": "Active", "services": { "hostel": false, "transport": true, "fees": true } },
-    { "id": "student-456", "name": "Mike", "department": "B.Sc Physics", "contact": "+91-8765432109", "email": "mike@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": false, "fees": true } },
-    { "id": "student-789", "name": "Sarah", "department": "MBA Marketing", "contact": "+91-7654321098", "email": "sarah@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": true, "fees": true } },
-    { "id": "student-789", "name": "Sarah", "department": "MBA Marketing", "contact": "+91-7654321098", "email": "sarah@uninexus.edu", "status": "Active", "services": { "hostel": true, "transport": true, "fees": true } }
-
+    {
+      "id": "student-123",
+      "name": "Bobby",
+      "department": "B.Tech CS",
+      "contact": "+91-9876543210",
+      "email": "bobby@uninexus.edu",
+      "status": "Active",
+      "services": {
+        "hostel": false,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "student-456",
+      "name": "Mike",
+      "department": "B.Sc Physics",
+      "contact": "+91-8765432109",
+      "email": "mike@uninexus.edu",
+      "status": "Active",
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "student-789",
+      "name": "Sarah",
+      "department": "MBA Marketing",
+      "contact": "+91-7654321098",
+      "email": "sarah@uninexus.edu",
+      "status": "Active",
+      "services": {
+        "hostel": true,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "student-719",
+      "name": "Sarah",
+      "department": "MBA Marketing",
+      "contact": "+91-7654321098",
+      "email": "sarah@uninexus.edu",
+      "status": "Active",
+      "services": {
+        "hostel": true,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "1231",
+      "name": "aaa",
+      "department": "be",
+      "contact": "",
+      "status": "Active",
+      "email": "1231@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    }
   ],
   "fee_records": [
-    { "id": "F-101", "studentId": "student-123", "student": "Bobby", "type": "Tuition", "amount": 15000, "status": "Paid", "date": "2024-08-01" },
-    { "id": "F-102", "studentId": "student-456", "student": "Mike", "type": "Hostel", "amount": 5000, "status": "Pending", "date": "2024-09-15" },
-    { "id": "F-103", "studentId": "student-789", "student": "Sarah", "type": "Transport", "amount": 2500, "status": "Overdue", "date": "2024-08-20" }
+    {
+      "id": "F-101",
+      "studentId": "student-123",
+      "student": "Bobby",
+      "type": "Tuition",
+      "amount": 15000,
+      "status": "Paid",
+      "date": "2024-08-01"
+    },
+    {
+      "id": "F-102",
+      "studentId": "student-456",
+      "student": "Mike",
+      "type": "Hostel",
+      "amount": 5000,
+      "status": "Pending",
+      "date": "2024-09-15"
+    },
+    {
+      "id": "F-103",
+      "studentId": "student-789",
+      "student": "Sarah",
+      "type": "Transport",
+      "amount": 2500,
+      "status": "Overdue",
+      "date": "2024-08-20"
+    }
   ],
   "service_requests": [
-    { "id": "REQ-001", "studentId": "student-123", "type": "Bonafide Certificate", "status": "Approved", "timestamp": "2024-08-28T09:00:00Z" },
-    { "id": "REQ-002", "studentId": "student-456", "type": "ID Card Reissue", "status": "Under Review", "timestamp": "2024-08-31T14:20:00Z" }
+    {
+      "id": "REQ-001",
+      "studentId": "student-123",
+      "type": "Bonafide Certificate",
+      "status": "Approved",
+      "timestamp": "2024-08-28T09:00:00Z"
+    },
+    {
+      "id": "REQ-002",
+      "studentId": "student-456",
+      "type": "ID Card Reissue",
+      "status": "Under Review",
+      "timestamp": "2024-08-31T14:20:00Z"
+    }
   ],
   "grievances": [
-    { "id": "GRV-101", "studentId": "student-123", "category": "Office Services", "status": "In Progress", "description": "Fee portal showing wrong outstanding amount.", "isAnonymous": false, "timestamp": "2024-08-29T11:15:00Z" },
-    { "id": "GRV-102", "studentId": "student-456", "category": "Transport", "status": "Resolved", "description": "Bus Route 2 delayed by 10 minutes near Katpadi.", "isAnonymous": true, "timestamp": "2024-08-20T08:10:00Z" }
+    {
+      "id": "GRV-101",
+      "studentId": "student-123",
+      "category": "Office Services",
+      "status": "In Progress",
+      "description": "Fee portal showing wrong outstanding amount.",
+      "isAnonymous": false,
+      "timestamp": "2024-08-29T11:15:00Z"
+    },
+    {
+      "id": "GRV-102",
+      "studentId": "student-456",
+      "category": "Transport",
+      "status": "Resolved",
+      "description": "Bus Route 2 delayed by 10 minutes near Katpadi.",
+      "isAnonymous": true,
+      "timestamp": "2024-08-20T08:10:00Z"
+    }
   ],
   "hostel_rooms": [
-    { "id": "101", "type": "Single", "status": "Occupied", "student": "John Doe", "floor": 1, "beds": 1, "availableBeds": 0 },
-    { "id": "102", "type": "Single", "status": "Available", "student": null, "floor": 1, "beds": 1, "availableBeds": 1 },
-    { "id": "103", "type": "Shared", "status": "Partial", "student": "Alice G.", "floor": 1, "beds": 2, "availableBeds": 1 },
-    { "id": "201", "type": "Single", "status": "Occupied", "student": "Sarah C.", "floor": 2, "beds": 1, "availableBeds": 0 }
+    {
+      "id": "101",
+      "type": "Single",
+      "status": "Occupied",
+      "student": "John Doe",
+      "floor": 1,
+      "beds": 1,
+      "availableBeds": 0
+    },
+    {
+      "id": "102",
+      "type": "Single",
+      "status": "Available",
+      "student": null,
+      "floor": 1,
+      "beds": 1,
+      "availableBeds": 1
+    },
+    {
+      "id": "103",
+      "type": "Shared",
+      "status": "Partial",
+      "student": "Alice G.",
+      "floor": 1,
+      "beds": 2,
+      "availableBeds": 1
+    },
+    {
+      "id": "201",
+      "type": "Single",
+      "status": "Occupied",
+      "student": "Sarah C.",
+      "floor": 2,
+      "beds": 1,
+      "availableBeds": 0
+    }
   ],
   "transport_routes": [
-    { "id": "R-01", "name": "Route 1 (Vellore Local)", "busNo": "BUS-VLR-01", "coverage": "CMC, Katpadi, Fort", "status": "Active" },
-    { "id": "R-02", "name": "Route 2 (Ranipet)", "busNo": "BUS-VLR-07", "coverage": "Ranipet, Walajah, Arcot", "status": "Active" },
-    { "id": "R-03", "name": "Route 3 (Gudiyatham)", "busNo": "BUS-VLR-03", "coverage": "Gudiyatham, Pallikonda", "status": "Active" }
+    {
+      "id": "R-01",
+      "name": "Route 1 (Vellore Local)",
+      "busNo": "BUS-VLR-01",
+      "coverage": "CMC, Katpadi, Fort",
+      "status": "Active"
+    },
+    {
+      "id": "R-02",
+      "name": "Route 2 (Ranipet)",
+      "busNo": "BUS-VLR-07",
+      "coverage": "Ranipet, Walajah, Arcot",
+      "status": "Active"
+    },
+    {
+      "id": "R-03",
+      "name": "Route 3 (Gudiyatham)",
+      "busNo": "BUS-VLR-03",
+      "coverage": "Gudiyatham, Pallikonda",
+      "status": "Active"
+    }
   ],
   "applications": [
-    { "id": "APP-001", "name": "Arun Kumar", "course": "B.Tech CS", "date": "2024-09-01", "status": "Pending" },
-    { "id": "APP-002", "name": "Priya Sharma", "course": "B.Sc Physics", "date": "2024-09-02", "status": "Under Review" }
+    {
+      "id": "APP-001",
+      "name": "Arun Kumar",
+      "course": "B.Tech CS",
+      "date": "2024-09-01",
+      "status": "Pending"
+    },
+    {
+      "id": "APP-002",
+      "name": "Priya Sharma",
+      "course": "B.Sc Physics",
+      "date": "2024-09-02",
+      "status": "Under Review"
+    }
   ]
 }

@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight } from 'lucide-react';
-import { mockUsers } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
@@ -18,39 +17,46 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = (e?: React.FormEvent, customUser?: string) => {
+  const handleLogin = async (e?: React.FormEvent, customUser?: string) => {
     if (e) e.preventDefault();
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
     const loginPassword = customUser ? 'password' : password;
 
-    const user = mockUsers.find(u => u.username === loginId || u.id === loginId);
-    
-    setTimeout(() => {
-      if (user && loginPassword === 'password') {
-        localStorage.setItem('user', JSON.stringify(user));
-        
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: loginId, password: loginPassword })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        localStorage.setItem('user', JSON.stringify(result.user));
         toast({
           title: "Login Successful",
-          description: `Accessing ${user.role} workspace...`,
+          description: `Accessing ${result.user.role} workspace...`,
         });
-
         router.push(`/dashboard`);
       } else {
         toast({
           variant: "destructive",
           title: "Authentication Failed",
-          description: "Invalid credentials. Please try again.",
+          description: result.message || "Invalid credentials.",
         });
         setIsLoading(false);
       }
-    }, 800);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Connection Error",
+        description: "Could not connect to the authentication server.",
+      });
+      setIsLoading(false);
+    }
   };
-
-  const students = mockUsers.filter(u => u.role === 'Student');
-  const moduleAdmins = mockUsers.filter(u => ['Office Staff', 'Hostel Admin', 'Transport Admin'].includes(u.role));
-  const superAdmins = mockUsers.filter(u => u.role === 'Super Admin');
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 animate-in fade-in duration-700">
@@ -73,7 +79,7 @@ export default function LoginPage() {
           <CardHeader className="pb-4">
             <CardTitle className="text-2xl font-bold tracking-tight">Portal Access</CardTitle>
             <CardDescription className="text-sm">
-              Enter credentials or use the categorized test access below.
+              Enter credentials to access your dynamic workspace.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
@@ -125,87 +131,38 @@ export default function LoginPage() {
               <div className="space-y-6">
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-                  <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Quick Test Access</span></div>
+                  <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Role Access Keys</span></div>
                 </div>
 
-                <div className="space-y-4">
-                  {/* Students Section */}
-                  <div className="space-y-2">
-                    <p className="text-[9px] font-black uppercase text-primary/60 tracking-wider px-1">Students</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {students.map((u) => (
-                        <Button 
-                          key={u.id}
-                          type="button" 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 transition-colors border-slate-100 group"
-                          onClick={() => handleLogin(undefined, u.username)}
-                          disabled={isLoading}
-                        >
-                          <div className="flex items-center w-full">
-                            <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50 group-hover:opacity-100" />
-                            <span className="font-bold truncate">{u.name}</span>
-                          </div>
-                          <span className="text-[7px] opacity-60 uppercase tracking-tighter">
-                            {u.username.includes('bobby') ? 'Transport Only' : u.username.includes('mike') ? 'Hostel Only' : 'Hostel & Transport'}
-                          </span>
-                        </Button>
-                      ))}
+                <div className="grid grid-cols-2 gap-2">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                    onClick={() => handleLogin(undefined, 'bobby_t')}
+                    disabled={isLoading}
+                  >
+                    <div className="flex items-center w-full">
+                      <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
+                      <span className="font-bold">Student Entry</span>
                     </div>
-                  </div>
-
-                  {/* Module Admins Section */}
-                  <div className="space-y-2">
-                    <p className="text-[9px] font-black uppercase text-primary/60 tracking-wider px-1">Module Admins</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {moduleAdmins.map((u) => (
-                        <Button 
-                          key={u.id}
-                          type="button" 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 transition-colors border-slate-100 group"
-                          onClick={() => handleLogin(undefined, u.username)}
-                          disabled={isLoading}
-                        >
-                          <div className="flex items-center w-full">
-                            <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50 group-hover:opacity-100" />
-                            <span className="font-bold truncate">{u.name}</span>
-                          </div>
-                          <span className="text-[7px] opacity-60 uppercase tracking-tighter">
-                            {u.role}
-                          </span>
-                        </Button>
-                      ))}
+                    <span className="text-[7px] opacity-60">TEST ACCESS</span>
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                    onClick={() => handleLogin(undefined, 'super_admin')}
+                    disabled={isLoading}
+                  >
+                    <div className="flex items-center w-full">
+                      <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
+                      <span className="font-bold">Admin Entry</span>
                     </div>
-                  </div>
-
-                  {/* Super Admin Section */}
-                  <div className="space-y-2">
-                    <p className="text-[9px] font-black uppercase text-primary/60 tracking-wider px-1">System Control</p>
-                    <div className="grid grid-cols-1">
-                      {superAdmins.map((u) => (
-                        <Button 
-                          key={u.id}
-                          type="button" 
-                          variant="outline" 
-                          size="sm" 
-                          className="text-[9px] h-11 rounded-xl flex-col items-center px-3 bg-white/50 hover:bg-primary/5 transition-colors border-slate-100 group"
-                          onClick={() => handleLogin(undefined, u.username)}
-                          disabled={isLoading}
-                        >
-                          <div className="flex items-center">
-                            <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50 group-hover:opacity-100" />
-                            <span className="font-black truncate tracking-widest uppercase">{u.name}</span>
-                          </div>
-                          <span className="text-[7px] opacity-60 uppercase tracking-tighter">
-                            {u.role}
-                          </span>
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
+                    <span className="text-[7px] opacity-60">SYSTEM CONTROL</span>
+                  </Button>
                 </div>
               </div>
             </CardContent>

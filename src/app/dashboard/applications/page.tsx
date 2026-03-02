@@ -8,50 +8,90 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Filter, CheckCircle, XCircle, Eye } from 'lucide-react';
+import { Search, Filter, CheckCircle, XCircle, Eye, RefreshCcw, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ApplicationsPage() {
   const { toast } = useToast();
-  const [apps, setApps] = React.useState([
-    { id: 'APP-24-001', name: 'Alice Johnson', course: 'B.Tech CS', status: 'Pending', date: '2024-08-28' },
-    { id: 'APP-24-002', name: 'Bob Smith', course: 'MBA Marketing', status: 'Approved', date: '2024-08-25' },
-    { id: 'APP-24-003', name: 'Charlie Brown', course: 'B.Sc Physics', status: 'Rejected', date: '2024-08-24' },
-    { id: 'APP-24-004', name: 'Diana Prince', course: 'M.Tech AI', status: 'Pending', date: '2024-08-29' },
-  ]);
+  const [apps, setApps] = React.useState<any[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [search, setSearch] = React.useState('');
 
-  const handleAction = (id: string, action: 'Approve' | 'Reject' | 'View') => {
-    toast({
-      title: `${action}ing Application`,
-      description: `Action initiated for ${id}.`,
-    });
-    
-    if (action !== 'View') {
-      setApps(prev => prev.map(a => a.id === id ? { ...a, status: action === 'Approve' ? 'Approved' : 'Rejected' } : a));
+  const fetchApps = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/data/applications?t=' + Date.now());
+      const data = await response.json();
+      setApps(data);
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch applications." });
+    } finally {
+      setLoading(false);
     }
   };
 
+  React.useEffect(() => {
+    fetchApps();
+  }, []);
+
+  const handleAction = async (id: string, action: 'Approve' | 'Reject' | 'View') => {
+    if (action === 'View') {
+      toast({ title: "Application Detail", description: `Opening details for ${id}.` });
+      return;
+    }
+
+    toast({ title: "Processing...", description: `Sending ${action} request to API.` });
+    
+    try {
+      const newStatus = action === 'Approve' ? 'Approved' : 'Rejected';
+      const response = await fetch('/api/data/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, status: newStatus })
+      });
+
+      if (response.ok) {
+        setApps(prev => prev.map(a => a.id === id ? { ...a, status: newStatus } : a));
+        toast({ title: `Application ${action}d`, description: `The status for ${id} has been updated via API.` });
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Could not update application status." });
+    }
+  };
+
+  const filteredApps = apps.filter(a => 
+    a.name.toLowerCase().includes(search.toLowerCase()) || 
+    a.id.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline">Admission Applications</h1>
-            <p className="text-muted-foreground">Manage and process new student applications.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Admission Applications</h1>
+            <p className="text-muted-foreground">Manage and process new student applications through the API pipeline.</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search applications..." className="pl-9 w-[200px] md:w-[300px]" />
+              <Input 
+                placeholder="Search applications..." 
+                className="pl-9 w-[200px] md:w-[300px]" 
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
             </div>
-            <Button variant="outline" size="icon" onClick={() => toast({ title: "Filter", description: "Filtering options coming soon." })}><Filter className="h-4 w-4" /></Button>
+            <Button variant="outline" size="icon" onClick={fetchApps} disabled={loading}>
+              <RefreshCcw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            </Button>
           </div>
         </div>
 
-        <Card className="border-none shadow-sm">
+        <Card className="border-none shadow-sm overflow-hidden">
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-slate-50">
                 <TableRow>
                   <TableHead className="pl-6">App ID</TableHead>
                   <TableHead>Student Name</TableHead>
@@ -62,7 +102,9 @@ export default function ApplicationsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {apps.map((app) => (
+                {loading ? (
+                  <TableRow><TableCell colSpan={6} className="h-32 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">Fetching Admissions Data...</TableCell></TableRow>
+                ) : filteredApps.map((app) => (
                   <TableRow key={app.id}>
                     <TableCell className="pl-6 font-mono text-xs">{app.id}</TableCell>
                     <TableCell className="font-medium">{app.name}</TableCell>
@@ -71,7 +113,7 @@ export default function ApplicationsPage() {
                     <TableCell>
                       <Badge 
                         variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}
-                        className={app.status === 'Approved' ? 'bg-green-100 text-green-700 hover:bg-green-100' : ''}
+                        className={app.status === 'Approved' ? 'bg-green-100 text-green-700 hover:bg-green-100 border-none' : ''}
                       >
                         {app.status}
                       </Badge>

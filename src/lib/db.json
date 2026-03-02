@@ -67,5 +67,11 @@
     { "id": "R-01", "name": "Route 1 (Vellore Local)", "busNo": "BUS-VLR-01", "coverage": "CMC, Katpadi, Fort", "status": "Active" },
     { "id": "R-02", "name": "Route 2 (Ranipet)", "busNo": "BUS-VLR-07", "coverage": "Ranipet, Walajah, Arcot", "status": "Active" },
     { "id": "R-03", "name": "Route 3 (Gudiyatham)", "busNo": "BUS-VLR-03", "coverage": "Gudiyatham, Pallikonda", "status": "Active" }
+  ],
+  "applications": [
+    { "id": "APP-24-001", "name": "Alice Johnson", "course": "B.Tech CS", "status": "Pending", "date": "2024-08-28" },
+    { "id": "APP-24-002", "name": "Bob Smith", "course": "MBA Marketing", "status": "Approved", "date": "2024-08-25" },
+    { "id": "APP-24-003", "name": "Charlie Brown", "course": "B.Sc Physics", "status": "Rejected", "date": "2024-08-24" },
+    { "id": "APP-24-004", "name": "Diana Prince", "course": "M.Tech AI", "status": "Pending", "date": "2024-08-29" }
   ]
 }

@@ -57,8 +57,12 @@ export default function UsersManagementPage() {
   }, [router, toast]);
 
   const handleRoleChange = async (userId: string, newRole: Role) => {
+    if (newRole === 'Super Admin') {
+      toast({ variant: "destructive", title: "Action Forbidden", description: "You cannot grant Super Admin privileges via this console." });
+      return;
+    }
+
     setIsUpdating(userId);
-    
     try {
       const response = await fetch('/api/data/users', {
         method: 'POST',
@@ -96,16 +100,16 @@ export default function UsersManagementPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 animate-in fade-in duration-500">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">System Access Governance</h1>
             <p className="text-muted-foreground font-medium">Manage institutional roles via the central API layer.</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={fetchUsers}>
-              <RefreshCcw className="mr-2 h-4 w-4" /> Sync
+              <RefreshCcw className="mr-2 h-4 w-4" /> Sync Access List
             </Button>
-            <Button className="shadow-lg shadow-primary/20" onClick={() => toast({ title: "Module Locked", description: "Manual addition is restricted in this demo." })}>
+            <Button className="shadow-lg shadow-primary/20" onClick={() => toast({ title: "Module Locked", description: "Manual user creation is restricted to identity providers." })}>
               <UserPlus className="mr-2 h-4 w-4" /> Add User
             </Button>
           </div>

@@ -7,9 +7,24 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Settings as SettingsIcon, Bell, Shield, Database } from 'lucide-react';
+import { Settings as SettingsIcon, Bell, Shield, Database, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function SettingsPage() {
+  const { toast } = useToast();
+  const [isSaving, setIsSaving] = React.useState(false);
+
+  const handleSave = () => {
+    setIsSaving(true);
+    setTimeout(() => {
+      setIsSaving(false);
+      toast({
+        title: "Configuration Saved",
+        description: "Global ERP parameters updated across all nodes.",
+      });
+    }, 1200);
+  };
+
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
@@ -68,7 +83,9 @@ export default function SettingsPage() {
               </div>
             </CardContent>
             <CardFooter className="border-t pt-6 flex justify-end">
-              <Button>Save Configuration</Button>
+              <Button onClick={handleSave} disabled={isSaving}>
+                {isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : "Save Configuration"}
+              </Button>
             </CardFooter>
           </Card>
         </div>

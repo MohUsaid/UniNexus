@@ -86,7 +86,7 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900 print:hidden">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1">
               {user.role === 'Student' ? `Hi, ${user.name.split(' ')[0]}!` : `Welcome, ${user.name}`}
@@ -98,7 +98,12 @@ export default function DashboardPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => window.print()}><FileText className="mr-2 h-4 w-4" /> Campus Report</Button>
+            <Button variant="outline" size="sm" onClick={() => {
+              toast({ title: "Generating Report", description: "Preparing campus summary for print..." });
+              setTimeout(() => window.print(), 500);
+            }}>
+              <FileText className="mr-2 h-4 w-4" /> Campus Report
+            </Button>
             {user.role === 'Student' && (
               <Dialog>
                 <DialogTrigger asChild>
@@ -155,7 +160,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="bg-slate-900 p-4 text-center">
+                    <div className="bg-slate-900 p-4 text-center print:hidden">
                       <Button variant="ghost" className="text-white hover:text-white hover:bg-white/10 w-full text-xs font-bold uppercase tracking-widest h-auto py-2" onClick={() => window.print()}>
                         <Printer className="mr-2 h-3 w-3" /> Print ID
                       </Button>
@@ -164,6 +169,20 @@ export default function DashboardPage() {
                 </DialogContent>
               </Dialog>
             )}
+          </div>
+        </div>
+
+        {/* Print Header (Visible only when printing) */}
+        <div className="hidden print:block border-b-2 pb-4 mb-8">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="h-8 w-8 text-primary" />
+              <h1 className="text-2xl font-black uppercase tracking-tighter">UniNexus AI - Institutional Report</h1>
+            </div>
+            <div className="text-right">
+              <p className="text-sm font-bold">Generated: {new Date().toLocaleDateString()}</p>
+              <p className="text-xs text-muted-foreground">Internal Administrative Record</p>
+            </div>
           </div>
         </div>
 
@@ -215,7 +234,7 @@ function StudentDashboard({ user }: { user: User }) {
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 print:hidden">
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="outline" className="h-auto flex-col py-6 gap-3 border-dashed hover:border-primary hover:bg-primary/5">
@@ -355,7 +374,7 @@ function StudentDashboard({ user }: { user: User }) {
                 </CardTitle>
                 <CardDescription>Track your submitted documents and requests.</CardDescription>
               </div>
-              <Link href="/dashboard/services">
+              <Link href="/dashboard/services" className="print:hidden">
                 <Button variant="ghost" size="sm">View All <ArrowRight className="ml-2 h-4 w-4" /></Button>
               </Link>
             </div>
@@ -381,7 +400,7 @@ function StudentDashboard({ user }: { user: User }) {
                ))}
              </div>
           </CardContent>
-          <div className="p-4 bg-slate-50 border-t flex justify-center">
+          <div className="p-4 bg-slate-50 border-t flex justify-center print:hidden">
              <Button variant="outline" size="sm" className="w-full max-w-xs" asChild>
                <Link href="/dashboard/services">Start New Request</Link>
              </Button>
@@ -406,17 +425,11 @@ function StudentDashboard({ user }: { user: User }) {
                   <p className="text-xs font-medium leading-relaxed">Route 3 timings adjusted for Monday morning commute.</p>
                 </div>
               )}
-              {studentData.hostel && (
-                <div className="p-3 rounded-xl bg-slate-50 space-y-1">
-                  <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Hostel</p>
-                  <p className="text-xs font-medium leading-relaxed">Weekly maintenance check scheduled for Wing A this Sunday.</p>
-                </div>
-              )}
-              <Button variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase">View Notification Center</Button>
+              <Button variant="ghost" size="sm" className="w-full text-[10px] font-bold uppercase print:hidden">View Notification Center</Button>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm bg-destructive/5 border-l-4 border-l-destructive">
+          <Card className="border-none shadow-sm bg-destructive/5 border-l-4 border-l-destructive print:hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2 text-destructive">
                 <AlertCircle className="h-4 w-4" /> Helpdesk
@@ -436,7 +449,6 @@ function StudentDashboard({ user }: { user: User }) {
 }
 
 function StaffDashboard() {
-  const { toast } = useToast();
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -453,7 +465,7 @@ function StaffDashboard() {
               <CardTitle className="text-lg">Service Priority Queue</CardTitle>
               <CardDescription>Critical documents needing immediate action</CardDescription>
             </div>
-            <Link href="/dashboard/office-requests">
+            <Link href="/dashboard/office-requests" className="print:hidden">
               <Button variant="ghost" size="sm">Manage Queue <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </Link>
           </CardHeader>
@@ -473,7 +485,7 @@ function StaffDashboard() {
                       <p className="text-[10px] font-mono text-muted-foreground">{req.id} • SLA: {req.time}</p>
                     </div>
                   </div>
-                  <Badge className={req.priority === 'Critical' ? 'bg-red-500' : 'bg-orange-500'}>{req.priority}</Badge>
+                  <Badge className={req.priority === 'Critical' ? 'bg-red-500 text-white' : 'bg-orange-500 text-white'}>{req.priority}</Badge>
                 </div>
               ))}
             </div>
@@ -498,7 +510,7 @@ function StaffDashboard() {
                 <Badge variant="outline" className="text-[10px]">{task.status}</Badge>
               </div>
             ))}
-            <Button variant="outline" size="sm" className="w-full" asChild>
+            <Button variant="outline" size="sm" className="w-full print:hidden" asChild>
               <Link href="/dashboard/office-tasks">View Full Inbox</Link>
             </Button>
           </CardContent>
@@ -525,7 +537,7 @@ function HostelDashboard() {
               <CardTitle className="text-lg">Recent Maintenance Tickets</CardTitle>
               <CardDescription>Issue tracking for hostel blocks</CardDescription>
             </div>
-            <Link href="/dashboard/hostel-allocations">
+            <Link href="/dashboard/hostel-allocations" className="print:hidden">
                <Button variant="ghost" size="sm">View All <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </Link>
           </CardHeader>
@@ -573,7 +585,7 @@ function HostelDashboard() {
                    "Steamed Rice, Dal Tadka, Seasonal Veggies & Curd"
                  </div>
               </div>
-              <Button size="sm" variant="outline" className="w-full text-[10px] font-bold uppercase tracking-wider">Update Menu</Button>
+              <Button size="sm" variant="outline" className="w-full text-[10px] font-bold uppercase tracking-wider print:hidden">Update Menu</Button>
            </CardContent>
         </Card>
       </div>
@@ -599,20 +611,14 @@ function AdminDashboard() {
   const { data: students } = useCollection(db ? collection(db, 'students') : null);
   const { data: fees } = useCollection(db ? collection(db, 'fee_records') : null);
   const { data: requests } = useCollection(db ? collection(db, 'service_requests') : null);
-  const { data: grievances } = useCollection(db ? collection(db, 'grievances') : null);
 
-  const totalStudentsCount = students?.length || 0;
-  const activeStudentsCount = students?.filter(s => s.status === 'Active').length || totalStudentsCount;
   const totalRevenue = fees?.filter(f => f.status === 'Paid').reduce((sum, f) => sum + (f.amount || 0), 0) || 0;
-  const pendingRequestsCount = requests?.filter(r => r.status === 'Under Review').length || 0;
 
-  // Modern Experience & Trust Index (ETI) Calculation
-  const trustIndex = 88; // Placeholder based on system metrics
+  const trustIndex = 88;
   const systemEfficiency = 94;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
-      {/* 1. Intelligence Stat Layer */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="border-none shadow-sm bg-primary/10 border-l-4 border-primary">
           <CardContent className="p-6">
@@ -662,7 +668,6 @@ function AdminDashboard() {
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* 2. Institutional Intelligence Dashboard */}
         <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
           <CardHeader className="bg-muted/10 border-b">
             <div className="flex justify-between items-center">
@@ -672,7 +677,7 @@ function AdminDashboard() {
                 </CardTitle>
                 <CardDescription>Predictive analytics and bottleneck detection across ERP modules.</CardDescription>
               </div>
-              <Badge variant="outline" className="bg-white font-mono text-[10px] animate-pulse">
+              <Badge variant="outline" className="bg-white font-mono text-[10px] animate-pulse print:hidden">
                 <Activity className="h-3 w-3 mr-1 text-green-500" /> LIVE ANALYTICS
               </Badge>
             </div>
@@ -701,7 +706,7 @@ function AdminDashboard() {
                   <p className="text-[11px] leading-relaxed">
                     <span className="font-bold text-amber-600">Warning:</span> 12% increase in fee defaults predicted for next month based on current trends.
                   </p>
-                  <Button variant="outline" size="sm" className="w-full text-[10px] h-7 font-bold">View Mitigation Plan</Button>
+                  <Button variant="outline" size="sm" className="w-full text-[10px] h-7 font-bold print:hidden">View Mitigation Plan</Button>
                 </div>
               </div>
 
@@ -743,8 +748,7 @@ function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* 3. Policy & Designer Controls */}
-        <div className="space-y-6">
+        <div className="space-y-6 print:hidden">
           <Card className="border-none shadow-sm">
             <CardHeader className="pb-4">
               <CardTitle className="text-sm flex items-center gap-2 font-headline uppercase tracking-wider">
@@ -795,7 +799,7 @@ function AdminDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button className="w-full bg-white text-primary hover:bg-white/90 font-bold uppercase text-[10px] tracking-widest">
+              <Button className="w-full bg-white text-primary hover:bg-white/90 font-bold uppercase text-[10px] tracking-widest" onClick={() => toast({ title: "Visualizing Entities", description: "Mapping relationships..." })}>
                 Visualize Graph
               </Button>
             </CardContent>
@@ -805,7 +809,3 @@ function AdminDashboard() {
     </div>
   );
 }
-
-const ChevronRightIcon = ({ className }: { className?: string }) => (
-  <svg className={className} width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.1584 3.1356C5.96314 3.33086 5.96314 3.64744 6.1584 3.8427L9.81571 7.5L6.1584 11.1573C5.96314 11.3526 5.96314 11.6691 6.1584 11.8644C6.35366 12.0597 6.67024 12.0597 6.8655 11.8644L10.8764 7.85355C11.0716 7.65829 11.0716 7.34171 10.8764 7.14645L6.8655 3.1356C6.67024 2.94034 6.35366 2.94034 6.1584 3.1356Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
-);

@@ -70,23 +70,31 @@
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  /* Default: Hide everything except the target area if specific ID exists */
+  .print-only {
+    display: block !important;
   }
-  #printable-receipt, #printable-receipt * {
-    visibility: visible;
+  
+  /* If we are printing a receipt, hide everything else */
+  body:has(#printable-receipt) header,
+  body:has(#printable-receipt) aside,
+  body:has(#printable-receipt) main > *:not(#printable-receipt) {
+    display: none !important;
   }
-  #printable-receipt {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    border: none !important;
-    box-shadow: none !important;
-  }
+
+  /* Universal print classes */
   .print\:hidden {
     display: none !important;
+  }
+  
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+  }
+
+  .card, .border {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
   }
 }

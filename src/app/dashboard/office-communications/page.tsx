@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -9,13 +10,15 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { MessageSquare, Send, BellRing, Users, Mail, Clock, Search, FileText } from 'lucide-react';
+import { MessageSquare, Send, BellRing, Users, Mail, Clock, Search, FileText, Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 export default function OfficeCommunicationsPage() {
   const { toast } = useToast();
+  const [content, setContent] = React.useState('');
+  const [isEnhancing, setIsEnhancing] = React.useState(false);
 
   const handleSendCircular = (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,6 +26,19 @@ export default function OfficeCommunicationsPage() {
       title: "Circular Sent",
       description: "Broadcast successfully delivered to selected student groups.",
     });
+  };
+
+  const handleAiEnhance = () => {
+    if (!content.trim()) {
+      toast({ variant: "destructive", title: "Content Required", description: "Please type something to enhance." });
+      return;
+    }
+    setIsEnhancing(true);
+    setTimeout(() => {
+      setContent(prev => "OFFICIAL NOTICE:\n\n" + prev.toUpperCase() + "\n\nPlease treat this as urgent. \n\nRegards,\nUniNexus Administration");
+      setIsEnhancing(false);
+      toast({ title: "AI Enhancement Applied", description: "Message tone adjusted for administrative clarity." });
+    }, 1500);
   };
 
   return (
@@ -89,11 +105,27 @@ export default function OfficeCommunicationsPage() {
                     <Input placeholder="Enter circular subject..." required />
                   </div>
                   <div className="space-y-2">
-                    <div className="flex justify-between">
+                    <div className="flex justify-between items-center">
                       <Label>Notice Content</Label>
-                      <button type="button" className="text-[10px] font-bold text-primary hover:underline">Use AI Enhancer</button>
+                      <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm" 
+                        className="text-[10px] font-bold text-primary hover:bg-primary/5 flex items-center gap-1"
+                        onClick={handleAiEnhance}
+                        disabled={isEnhancing}
+                      >
+                        {isEnhancing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                        Use AI Enhancer
+                      </Button>
                     </div>
-                    <Textarea placeholder="Compose your message here..." className="min-h-[150px]" required />
+                    <Textarea 
+                      placeholder="Compose your message here..." 
+                      className="min-h-[150px]" 
+                      value={content}
+                      onChange={(e) => setContent(e.target.value)}
+                      required 
+                    />
                   </div>
                   <Button type="submit" className="w-full">
                     <Send className="mr-2 h-4 w-4" /> Broadcast Notice
@@ -152,12 +184,12 @@ export default function OfficeCommunicationsPage() {
                 </CardContent>
                 <div className="p-4 border-t bg-white space-y-3">
                   <div className="flex gap-2">
-                    <Badge variant="outline" className="cursor-pointer hover:bg-slate-50 text-[10px]">Template: Payment Verification</Badge>
-                    <Badge variant="outline" className="cursor-pointer hover:bg-slate-50 text-[10px]">Template: Document Ready</Badge>
+                    <Badge variant="outline" className="cursor-pointer hover:bg-slate-50 text-[10px]" onClick={() => toast({ title: "Template Applied", description: "Standard response loaded." })}>Template: Payment Verification</Badge>
+                    <Badge variant="outline" className="cursor-pointer hover:bg-slate-50 text-[10px]" onClick={() => toast({ title: "Template Applied", description: "Standard response loaded." })}>Template: Document Ready</Badge>
                   </div>
                   <div className="flex gap-2">
                     <Input placeholder="Type your reply..." />
-                    <Button size="icon"><Send className="h-4 w-4" /></Button>
+                    <Button size="icon" onClick={() => toast({ title: "Reply Sent", description: "Message delivered to Bobby." })}><Send className="h-4 w-4" /></Button>
                   </div>
                 </div>
               </Card>

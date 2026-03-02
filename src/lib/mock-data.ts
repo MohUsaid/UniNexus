@@ -48,7 +48,7 @@ export const mockNotifications: Notification[] = [
 export const studentSpecificData: Record<string, any> = {
   'student-123': {
     hostel: null, // Bobby: No Hostel
-    transport: { route: 'Route 3', bus: 'BUS-007', stop: 'Main Street' },
+    transport: { route: 'Route 3 (Gudiyatham)', bus: 'BUS-007', stop: 'Pallikonda' },
     courses: [
       { name: 'Data Structures', code: 'CS301', grade: 'A' },
       { name: 'Operating Systems', code: 'CS302', grade: 'A-' },
@@ -64,7 +64,7 @@ export const studentSpecificData: Record<string, any> = {
   },
   'student-789': {
     hostel: { room: 'A-102', building: 'Hostel A', type: 'Shared' },
-    transport: { route: 'Route 1', bus: 'BUS-101', stop: 'City Terminal' },
+    transport: { route: 'Route 1 (Vellore Local)', bus: 'BUS-101', stop: 'Katpadi Junction' },
     courses: [
       { name: 'Marketing Management', code: 'MG101', grade: 'A+' },
       { name: 'Business Ethics', code: 'MG102', grade: 'A' },

@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -10,13 +9,12 @@ import {
   Clock, 
   MapPin, 
   Phone, 
-  User, 
-  MessageSquare, 
   Navigation,
   CheckCircle2,
   Calendar,
   AlertCircle,
-  CalendarDays
+  CalendarDays,
+  MessageSquare
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -39,17 +37,17 @@ export default function TransportPage() {
   const { toast } = useToast();
 
   const stops = [
-    { name: 'City Terminal', time: '07:00 AM', type: 'Start' },
-    { name: 'Main Street Mall', time: '07:15 AM', type: 'Stop' },
-    { name: 'Green Valley', time: '07:30 AM', type: 'Personal', highlight: true },
-    { name: 'Corporate Hub', time: '07:45 AM', type: 'Stop' },
-    { name: 'UniNexus Campus', time: '08:00 AM', type: 'End' },
+    { name: 'Ranipet Muthukadai', time: '07:00 AM', type: 'Start' },
+    { name: 'Walajah Road Junction', time: '07:15 AM', type: 'Stop' },
+    { name: 'Arcot Bypass', time: '07:30 AM', type: 'Personal', highlight: true },
+    { name: 'CMC Vellore', time: '07:45 AM', type: 'Stop' },
+    { name: 'UniNexus Campus (Katpadi)', time: '08:00 AM', type: 'End' },
   ];
 
   const handleCallDriver = () => {
     toast({
       title: "Calling Driver",
-      description: "Connecting to Robert Smith (+1-555-123-4567)...",
+      description: "Connecting to Driver Murugan (+91 98456 12345)...",
     });
   };
 
@@ -59,7 +57,7 @@ export default function TransportPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Commute</h1>
-            <p className="text-muted-foreground font-medium text-lg">Route 3 (Downtown) • BUS-007</p>
+            <p className="text-muted-foreground font-medium text-lg">Route 2 (Ranipet - Vellore) • BUS-VLR-07</p>
           </div>
           <div className="flex gap-2">
             <Dialog>
@@ -93,10 +91,10 @@ export default function TransportPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Assigned Bus" value="BUS-007" icon={Bus} description="Mercedes Sprinter" />
-          <StatCard label="Pick-up Time" value="07:30 AM" icon={Clock} description="At Green Valley" />
+          <StatCard label="Assigned Bus" value="BUS-VLR-07" icon={Bus} description="TATA Starbus" />
+          <StatCard label="Pick-up Time" value="07:30 AM" icon={Clock} description="At Arcot Bypass" />
           <StatCard label="Usage History" value="100%" icon={CheckCircle2} description="Service Active" />
-          <StatCard label="Route Name" value="Route 3" icon={MapPin} description="Downtown Express" />
+          <StatCard label="Route Name" value="Route 2" icon={MapPin} description="Ranipet Express" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -106,7 +104,7 @@ export default function TransportPage() {
               <div className="flex justify-between items-center">
                 <div>
                   <CardTitle>Route Map & Schedule</CardTitle>
-                  <CardDescription>Visual timeline of stops for Route 3.</CardDescription>
+                  <CardDescription>Visual timeline of stops for the Ranipet-Vellore route.</CardDescription>
                 </div>
                 <Calendar className="h-5 w-5 text-muted-foreground" />
               </div>
@@ -154,26 +152,26 @@ export default function TransportPage() {
               <CardHeader className="text-center pb-2 pt-8">
                 <div className="relative mx-auto w-24 h-24 mb-4">
                   <Avatar className="w-full h-full border-4 border-primary/10">
-                    <AvatarImage src="https://picsum.photos/seed/driver-1/200/200" />
+                    <AvatarImage src="https://picsum.photos/seed/driver-vlr/200/200" />
                     <AvatarFallback>RS</AvatarFallback>
                   </Avatar>
                   <div className="absolute bottom-0 right-0 h-6 w-6 bg-green-500 border-2 border-white rounded-full flex items-center justify-center">
                     <CheckCircle2 className="h-3 w-3 text-white" />
                   </div>
                 </div>
-                <CardTitle className="text-xl">Robert Smith</CardTitle>
-                <CardDescription>Senior Fleet Captain</CardDescription>
-                <Badge variant="secondary" className="mt-2 px-3">5.0 ★ Rating</Badge>
+                <CardTitle className="text-xl">Driver Murugan</CardTitle>
+                <CardDescription>Vellore Fleet Captain</CardDescription>
+                <Badge variant="secondary" className="mt-2 px-3">4.9 ★ Rating</Badge>
               </CardHeader>
               <CardContent className="space-y-4 pt-4">
                 <div className="p-4 rounded-xl bg-muted/30 space-y-3">
                   <div className="flex items-center gap-3 text-sm">
                     <Phone className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">+1 (555) 123-4567</span>
+                    <span className="font-semibold">+91 98456 12345</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <Bus className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">White Mercedes Sprinter</span>
+                    <span className="font-semibold">White TATA Starbus</span>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -194,7 +192,7 @@ export default function TransportPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-xs text-amber-800">
-                Transport services will be suspended on <strong>Sept 15th</strong> due to regional holidays. Plan your commute.
+                Transport services will be restricted on <strong>Katpadi Road</strong> tomorrow due to institutional event. Expect 10m delay.
               </CardContent>
             </Card>
           </div>

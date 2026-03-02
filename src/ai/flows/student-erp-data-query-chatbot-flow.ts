@@ -26,7 +26,7 @@ const mockStudentData: Record<string, any> = {
       ]
     },
     hostel: { roomNumber: 'N/A', building: 'N/A', allocationDate: 'N/A' },
-    transport: { routeName: 'Route 3 (Downtown)', busNumber: 'BUS-007', stop: 'Main Street', timings: '07:30 AM / 05:30 PM' },
+    transport: { routeName: 'Route 3 (Gudiyatham)', busNumber: 'BUS-VLR-03', stop: 'Pallikonda', timings: '07:30 AM / 05:30 PM' },
   },
   'student-456': {
     name: 'Mike',
@@ -59,7 +59,7 @@ const mockStudentData: Record<string, any> = {
       ]
     },
     hostel: { roomNumber: 'A-102', building: 'Hostel A', allocationDate: '2024-07-15' },
-    transport: { routeName: 'Route 1 (City)', busNumber: 'BUS-101', stop: 'City Terminal', timings: '07:00 AM / 06:00 PM' },
+    transport: { routeName: 'Route 1 (Vellore Local)', busNumber: 'BUS-VLR-01', stop: 'Katpadi Junction', timings: '07:00 AM / 06:00 PM' },
   },
 };
 
@@ -214,7 +214,7 @@ const studentErpDataQueryChatbotPrompt = ai.definePrompt({
     getStudentTransportRoute,
     getFAQAnswer,
   ],
-  prompt: `You are UniNexus AI, an intelligent assistant for a Student ERP platform. Your goal is to provide accurate, real-time answers to student queries. All currency values mentioned must be in Indian Rupees (₹).
+  prompt: `You are UniNexus AI, an intelligent assistant for a Student ERP platform in the Vellore/Ranipet region. Your goal is to provide accurate, real-time answers to student queries. All currency values mentioned must be in Indian Rupees (₹).
 
 The student\'s unique ID is: {{{studentId}}}
 

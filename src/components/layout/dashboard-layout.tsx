@@ -32,7 +32,8 @@ import {
   Navigation,
   TrendingUp,
   BellRing,
-  UserPlus
+  UserPlus,
+  Workflow
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -91,14 +92,20 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'Billing', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
   'Super Admin': [
-    { title: 'Main Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'User Management', icon: ShieldAlert, url: '/dashboard/users' },
-    { title: 'Analytics & Reports', icon: BarChart3, url: '/dashboard/reports' },
-    { title: 'System Settings', icon: Settings, url: '/dashboard/settings' },
+    { title: 'God View', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'User Governance', icon: ShieldAlert, url: '/dashboard/users' },
+    { title: 'Global Reports', icon: BarChart3, url: '/dashboard/reports' },
+    { title: 'System Engine', icon: Settings, url: '/dashboard/settings' },
     { title: 'Admissions', icon: FileCheck, url: '/dashboard/applications' },
-    { title: 'Student Records', icon: Users, url: '/dashboard/students' },
-    { title: 'Hostel Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
-    { title: 'Transport Planner', icon: Bus, url: '/dashboard/transport-routes' },
+    { title: 'Student Registry', icon: Users, url: '/dashboard/students' },
+    { title: 'Fee Oversight', icon: CreditCard, url: '/dashboard/office-fees' },
+    { title: 'Service Desk', icon: FileText, url: '/dashboard/office-requests' },
+    { title: 'Tasks & SLAs', icon: ClipboardList, url: '/dashboard/office-tasks' },
+    { title: 'Room Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Leave Registry', icon: CalendarDays, url: '/dashboard/hostel-leaves' },
+    { title: 'Fleet Planner', icon: MapPin, url: '/dashboard/transport-routes' },
+    { title: 'Seat Mapping', icon: UserPlus, url: '/dashboard/transport-allocations' },
+    { title: 'Staff Analytics', icon: TrendingUp, url: '/dashboard/transport-analytics' },
   ],
 };
 
@@ -137,35 +144,37 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 <GraduationCap className="h-5 w-5 text-primary-foreground" />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-lg tracking-tight text-white font-headline">UniNexus</span>
-                <span className="text-[10px] text-sidebar-foreground/60 uppercase tracking-widest font-semibold">{user.role}</span>
+                <span className="font-bold text-lg tracking-tight text-white font-headline uppercase">UniNexus</span>
+                <span className="text-[10px] text-sidebar-foreground/60 uppercase tracking-widest font-black">{user.role}</span>
               </div>
             </div>
           </SidebarHeader>
           <SidebarContent className="p-2">
-            <SidebarMenu>
-              {menuItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton 
-                    asChild 
-                    isActive={pathname === item.url}
-                    tooltip={item.title}
-                  >
-                    <Link href={item.url} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sidebar-foreground hover:text-white">
-                      <item.icon className="h-4 w-4" />
-                      <span className="font-medium">{item.title}</span>
-                      {pathname === item.url && <ChevronRight className="ml-auto h-4 w-4 text-white" />}
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <ScrollArea className="h-full">
+              <SidebarMenu>
+                {menuItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton 
+                      asChild 
+                      isActive={pathname === item.url}
+                      tooltip={item.title}
+                    >
+                      <Link href={item.url} className="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors text-sidebar-foreground hover:text-white">
+                        <item.icon className="h-4 w-4" />
+                        <span className="font-medium text-xs uppercase tracking-tight">{item.title}</span>
+                        {pathname === item.url && <ChevronRight className="ml-auto h-4 w-4 text-white" />}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </ScrollArea>
           </SidebarContent>
           <SidebarFooter className="p-4 border-t border-sidebar-border">
             <div className="flex items-center gap-3 px-2 py-3 rounded-xl bg-sidebar-accent/30 mb-2">
               <Avatar className="h-9 w-9 border-2 border-primary/20">
                 <AvatarImage src={`https://picsum.photos/seed/${user.id}/100/100`} />
-                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                <AvatarFallback>{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col overflow-hidden">
                 <span className="text-sm font-semibold truncate text-white">{user.name}</span>
@@ -174,11 +183,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
             <Button 
               variant="ghost" 
-              className="w-full justify-start text-sidebar-foreground/70 hover:text-white hover:bg-destructive/10"
+              className="w-full justify-start text-sidebar-foreground/70 hover:text-white hover:bg-destructive/10 h-10"
               onClick={handleLogout}
             >
               <LogOut className="mr-3 h-4 w-4" />
-              <span>Sign Out</span>
+              <span className="font-black text-[10px] uppercase tracking-widest">Sign Out</span>
             </Button>
           </SidebarFooter>
           <SidebarRail />
@@ -189,16 +198,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="md:hidden" />
               <div className="hidden md:flex flex-col">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">System Workspace</h2>
-                <h1 className="text-xl font-bold font-headline capitalize">
-                  {pathname === '/dashboard' ? 'Overview' : pathname.split('/').pop()?.replace('-', ' ')}
+                <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Digital Campus Hub</h2>
+                <h1 className="text-lg font-black font-headline uppercase tracking-tighter text-primary">
+                  {pathname === '/dashboard' ? 'Institutional Overview' : pathname.split('/').pop()?.replace('-', ' ')}
                 </h1>
               </div>
             </div>
             <div className="flex items-center gap-4">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="rounded-full relative">
+                  <Button variant="ghost" size="icon" className="rounded-full relative h-9 w-9">
                     <Bell className="h-5 w-5 text-muted-foreground" />
                     {unreadCount > 0 && (
                       <span className="absolute top-2 right-2 h-2.5 w-2.5 bg-destructive rounded-full border-2 border-white" />
@@ -207,18 +216,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </PopoverTrigger>
                 <PopoverContent className="w-80 p-0 mr-4 shadow-2xl border-none">
                   <div className="bg-primary p-4 text-white flex justify-between items-center rounded-t-lg">
-                    <h3 className="font-bold text-sm">Fleet Notifications</h3>
+                    <h3 className="font-black text-[10px] uppercase tracking-widest">System Alerts</h3>
                   </div>
-                  <ScrollArea className="h-[350px]">
+                  <ScrollArea className="h-[300px]">
                     <div className="p-8 text-center space-y-2">
-                      <Bell className="h-8 w-8 text-muted/30 mx-auto" />
-                      <p className="text-xs text-muted-foreground">No recent transit alerts.</p>
+                      <Bell className="h-8 w-8 text-muted/20 mx-auto" />
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase">No critical alerts detected.</p>
                     </div>
                   </ScrollArea>
                 </PopoverContent>
               </Popover>
               <div className="h-8 w-px bg-border mx-2" />
-              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-medium hidden sm:flex">
+              <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-black text-[10px] uppercase tracking-widest hidden sm:flex">
                 Session 2024-25
               </Badge>
             </div>

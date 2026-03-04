@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -31,7 +32,10 @@ import {
   BadgeCheck,
   MapPin,
   Bus,
-  CalendarDays
+  CalendarDays,
+  FileCheck,
+  BarChart3,
+  Shield
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -103,7 +107,7 @@ export default function DashboardPage() {
     return (
       <div className="h-screen w-full flex items-center justify-center gap-2">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <span className="font-bold text-muted-foreground uppercase tracking-widest text-xs">Initializing Workspace...</span>
+        <span className="font-black text-muted-foreground uppercase tracking-widest text-[10px]">Initializing System Node...</span>
       </div>
     );
   }
@@ -118,23 +122,23 @@ export default function DashboardPage() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900 print:hidden">
           <div>
-            <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1 uppercase">
+            <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1 uppercase tracking-tighter">
               {roleTitle}
             </h1>
-            <p className="text-muted-foreground font-medium">
+            <p className="text-muted-foreground font-bold text-sm tracking-tight">
               {user.role === 'Student' 
-                ? `Campus Life • ${user.semester || 'Academic Year 2024-25'}` 
-                : `Welcome back, ${user.name}. System status is optimal.`}
+                ? `Academic Pulse • ${user.semester || 'Academic Year 2024-25'}` 
+                : `Welcome back, ${user.name}. Institutional metrics are synced.`}
             </p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
-              <FileText className="mr-2 h-4 w-4" /> Campus Report
+            <Button variant="outline" size="sm" onClick={() => window.print()} className="font-black text-[10px] uppercase">
+              <FileText className="mr-2 h-4 w-4" /> System Audit
             </Button>
             {user.role === 'Student' && (
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="shadow-lg shadow-primary/20">
+                  <Button size="sm" className="shadow-lg shadow-primary/20 font-black text-[10px] uppercase tracking-widest">
                     <IdCard className="mr-2 h-4 w-4" /> Digital ID
                   </Button>
                 </DialogTrigger>
@@ -149,7 +153,7 @@ export default function DashboardPage() {
                         <GraduationCap className="h-6 w-6" />
                         <span className="font-black text-lg tracking-tight uppercase">UniNexus AI</span>
                       </div>
-                      <Badge variant="outline" className="border-white/30 text-white bg-white/10">STUDENT ID</Badge>
+                      <Badge variant="outline" className="border-white/30 text-white bg-white/10 font-black text-[8px]">STUDENT ID</Badge>
                     </div>
                     <div className="p-8 text-center space-y-6">
                       <Avatar className="h-32 w-32 mx-auto border-4 border-primary/10 shadow-xl">
@@ -163,8 +167,8 @@ export default function DashboardPage() {
                       <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border-2 border-slate-100">
                         <QrCode className="h-24 w-24 text-primary opacity-80" />
                       </div>
-                      <div className="flex items-center justify-center gap-2 text-[10px] font-bold text-green-600 bg-green-50 py-2 rounded-full px-4">
-                        <ShieldCheck className="h-3 w-3" /> VERIFIED DYNAMIC IDENTITY
+                      <div className="flex items-center justify-center gap-2 text-[10px] font-black text-green-600 bg-green-50 py-2 rounded-full px-4 uppercase tracking-widest">
+                        <ShieldCheck className="h-3 w-3" /> Verified Dynamic Identity
                       </div>
                     </div>
                   </div>
@@ -178,7 +182,7 @@ export default function DashboardPage() {
         {(user.role === 'Office Staff') && <StaffDashboard stats={stats} />}
         {user.role === 'Hostel Admin' && <HostelAdminDashboard stats={stats} />}
         {user.role === 'Transport Admin' && <TransportAdminDashboard stats={stats} />}
-        {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
+        {user.role === 'Super Admin' && <SuperAdminDashboard stats={stats} />}
 
         <FloatingChatbot />
       </div>
@@ -218,7 +222,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2 font-headline">
+            <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase font-black tracking-tight">
               <Sparkles className="h-5 w-5 text-primary" /> Personalized AI Insights
             </CardTitle>
           </CardHeader>
@@ -232,18 +236,18 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
               <div className="flex items-center gap-3">
                 <Brain className="h-5 w-5 text-primary" />
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold uppercase tracking-wider">Learning Pathway</span>
-                  <span className="text-[10px] text-muted-foreground">AI optimized course map</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest">Learning Pathway</span>
+                  <span className="text-[10px] text-muted-foreground font-bold">AI optimized course map</span>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" className="text-[10px] font-bold">ANALYZE <ChevronRight className="ml-1 h-3 w-3" /></Button>
+              <Button variant="ghost" size="sm" className="text-[10px] font-black uppercase">Analyze <ChevronRight className="ml-1 h-3 w-3" /></Button>
             </div>
           </CardContent>
         </Card>
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2 font-headline">
+            <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase font-black tracking-tight">
               <Activity className="h-5 w-5 text-primary" /> Recent Activity
             </CardTitle>
           </CardHeader>
@@ -253,18 +257,18 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
                 <div key={req.id} className="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{req.type}</p>
-                    <p className="text-[10px] text-muted-foreground">Submitted on {req.timestamp ? new Date(req.timestamp).toLocaleDateString() : 'N/A'}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase">Submitted on {req.timestamp ? new Date(req.timestamp).toLocaleDateString() : 'N/A'}</p>
                   </div>
-                  <Badge variant="outline" className="text-[9px] font-bold">{req.status}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-none bg-slate-100">{req.status}</Badge>
                 </div>
               )) : (
-                <div className="p-8 text-center text-muted-foreground text-xs italic">
-                  No recent service activities found in your record.
+                <div className="p-8 text-center text-muted-foreground text-[10px] uppercase font-black tracking-widest italic">
+                  No recent service activities found.
                 </div>
               )}
             </div>
             {requests.length > 0 && (
-              <Button variant="ghost" className="w-full text-[10px] font-bold uppercase" asChild>
+              <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-widest h-12" asChild>
                 <Link href="/dashboard/services">View All Requests</Link>
               </Button>
             )}
@@ -290,24 +294,24 @@ function StaffDashboard({ stats }: { stats: any }) {
           <Card className="border-none shadow-sm overflow-hidden">
              <CardHeader className="bg-muted/10 border-b flex flex-row justify-between items-center">
                <div>
-                 <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase">
+                 <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase font-black tracking-tight">
                    <Activity className="h-5 w-5 text-primary" /> Operational Status
                  </CardTitle>
-                 <CardDescription>Daily administrative workload metrics.</CardDescription>
+                 <CardDescription className="text-xs font-bold uppercase tracking-tight">Daily administrative workload metrics.</CardDescription>
                </div>
-               <Badge className="bg-green-500 text-white animate-pulse uppercase text-[10px]">Active Session</Badge>
+               <Badge className="bg-green-500 text-white animate-pulse uppercase text-[10px] font-black tracking-widest px-3">Active Session</Badge>
              </CardHeader>
              <CardContent className="p-6">
                <div className="space-y-6">
                  <div className="space-y-2">
-                   <div className="flex justify-between text-xs font-bold">
+                   <div className="flex justify-between text-[10px] font-black">
                      <span className="uppercase tracking-widest text-muted-foreground">Request Clearance Rate</span>
                      <span>84%</span>
                    </div>
                    <Progress value={84} className="h-2" />
                  </div>
                  <div className="space-y-2">
-                   <div className="flex justify-between text-xs font-bold">
+                   <div className="flex justify-between text-[10px] font-black">
                      <span className="uppercase tracking-widest text-muted-foreground">Task Completion SLA</span>
                      <span>92%</span>
                    </div>
@@ -317,14 +321,14 @@ function StaffDashboard({ stats }: { stats: any }) {
                    <div className="p-4 rounded-xl border bg-slate-50 flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600"><Clock className="h-5 w-5" /></div>
                       <div>
-                        <p className="text-xs font-bold uppercase">Response Time</p>
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Response Time</p>
                         <p className="text-xl font-black">2.4h</p>
                       </div>
                    </div>
                    <div className="p-4 rounded-xl border bg-slate-50 flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600"><CheckCircle2 className="h-5 w-5" /></div>
                       <div>
-                        <p className="text-xs font-bold uppercase">Clearance</p>
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Clearance</p>
                         <p className="text-xl font-black">128</p>
                       </div>
                    </div>
@@ -338,13 +342,13 @@ function StaffDashboard({ stats }: { stats: any }) {
           <Card className="border-none shadow-sm bg-primary text-primary-foreground overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-20"><Zap className="h-12 w-12" /></div>
             <CardHeader>
-              <CardTitle className="text-lg uppercase font-black">Staff Notice</CardTitle>
+              <CardTitle className="text-lg uppercase font-black tracking-widest">Staff Notice</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-xs opacity-90 leading-relaxed">
+              <p className="text-xs opacity-90 leading-relaxed font-bold">
                 The institutional audit is scheduled for <strong>Next Monday</strong>. Please ensure all student clearance files are updated.
               </p>
-              <Button variant="secondary" size="sm" className="w-full font-bold uppercase text-[10px]">Read Full Bulletin</Button>
+              <Button variant="secondary" size="sm" className="w-full font-black uppercase text-[10px] tracking-widest h-10">Read Full Bulletin</Button>
             </CardContent>
           </Card>
         </div>
@@ -377,20 +381,20 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl font-headline flex items-center gap-2">
+            <CardTitle className="text-xl font-headline flex items-center gap-2 uppercase font-black tracking-tight">
               <HomeIcon className="h-5 w-5 text-primary" /> Wing Status
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
              <div className="space-y-2">
-               <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+               <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                  <span>Wing A (G+3)</span>
                  <span className="text-primary">82% Occupied</span>
                </div>
                <Progress value={82} className="h-2" />
              </div>
              <div className="space-y-2">
-               <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+               <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                  <span>Wing B (G+2)</span>
                  <span className="text-primary">64% Occupied</span>
                </div>
@@ -401,7 +405,7 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl font-headline">Recent Leaves</CardTitle>
+            <CardTitle className="text-xl font-headline uppercase font-black tracking-tight">Recent Leaves</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y">
@@ -409,12 +413,12 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
                 <div key={l.id} className="p-4 flex justify-between items-center">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{l.studentName}</p>
-                    <p className="text-[10px] text-muted-foreground">{l.type} • {l.fromDate}</p>
+                    <p className="text-[10px] text-muted-foreground font-bold uppercase">{l.type} • {l.fromDate}</p>
                   </div>
-                  <Badge variant="outline" className="text-[9px]">{l.status}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-black uppercase border-none bg-slate-100">{l.status}</Badge>
                 </div>
               )) : (
-                <div className="p-8 text-center text-xs text-muted-foreground italic">No recent leaves.</div>
+                <div className="p-8 text-center text-[10px] font-black uppercase text-muted-foreground tracking-widest italic">No recent leaves in registry.</div>
               )}
             </div>
           </CardContent>
@@ -437,7 +441,7 @@ function TransportAdminDashboard({ stats }: { stats: any }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl font-headline flex items-center gap-2">
+            <CardTitle className="text-xl font-headline flex items-center gap-2 uppercase font-black tracking-tight">
               <MapPin className="h-5 w-5 text-primary" /> Active Corridors
             </CardTitle>
           </CardHeader>
@@ -446,9 +450,9 @@ function TransportAdminDashboard({ stats }: { stats: any }) {
                <div key={route} className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
                  <div className="flex items-center gap-3">
                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary"><Bus className="h-4 w-4" /></div>
-                   <span className="text-sm font-bold">{route}</span>
+                   <span className="text-xs font-black uppercase tracking-tight">{route}</span>
                  </div>
-                 <Badge className="bg-green-100 text-green-700 border-none">ACTIVE</Badge>
+                 <Badge className="bg-green-100 text-green-700 border-none font-black text-[8px] uppercase tracking-widest">Active</Badge>
                </div>
              ))}
           </CardContent>
@@ -458,10 +462,7 @@ function TransportAdminDashboard({ stats }: { stats: any }) {
   );
 }
 
-function AdminDashboard({ stats }: { stats: any }) {
-  const trustVal = stats?.trustIndex || 88;
-  const revVal = stats?.totalRevenue || 0;
-
+function SuperAdminDashboard({ stats }: { stats: any }) {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -470,46 +471,92 @@ function AdminDashboard({ stats }: { stats: any }) {
             <div className="flex justify-between items-start">
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Trust Index</p>
-                <h3 className="text-3xl font-black">{trustVal}%</h3>
+                <h3 className="text-3xl font-black">{stats?.trustIndex || 88}%</h3>
               </div>
               <Brain className="h-6 w-6 text-primary" />
             </div>
-            <Progress value={trustVal} className="h-1 mt-4" />
+            <Progress value={stats?.trustIndex || 88} className="h-1 mt-4" />
           </CardContent>
         </Card>
 
-        <StatCard label="Total Revenue" value={`₹${(revVal / 1000).toFixed(1)}k`} icon={CreditCard} />
-        <StatCard label="System Users" value={stats?.totalUsers || "0"} icon={Users} />
-        <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "0"}%`} icon={HomeIcon} />
+        <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(1)}k`} icon={CreditCard} />
+        <StatCard label="System Nodes" value={stats?.totalUsers || "0"} icon={Shield} />
+        <StatCard label="Hostel Load" value={`${stats?.hostelOccupancy || "0"}%`} icon={HomeIcon} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-sm overflow-hidden">
-          <CardHeader className="bg-muted/10 border-b">
-            <div className="flex justify-between items-center">
-              <div>
-                <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase">
-                  <Workflow className="h-5 w-5 text-primary" /> Governance Suite
-                </CardTitle>
-                <CardDescription>Strategic institutional control modules.</CardDescription>
-              </div>
-              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="grid grid-cols-1 gap-3">
-              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
-                <Link href="/dashboard/policy-designer">
-                  <div className="flex items-center gap-3">
-                    <Scale className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Policy Engine</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Card className="border-none shadow-sm group hover:shadow-md transition-shadow">
+            <CardHeader className="pb-4 border-b">
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                <FileCheck className="h-4 w-4" /> Admissions Hub
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-4">
+               <div className="flex justify-between items-center">
+                 <span className="text-[10px] font-black uppercase text-muted-foreground">Total Applicants</span>
+                 <span className="font-black">2,450</span>
+               </div>
+               <div className="flex justify-between items-center">
+                 <span className="text-[10px] font-black uppercase text-muted-foreground">Approval Rate</span>
+                 <Badge className="bg-green-100 text-green-700 font-black border-none text-[8px]">78%</Badge>
+               </div>
+               <Button variant="outline" className="w-full text-[10px] font-black h-10 uppercase tracking-widest" asChild>
+                 <Link href="/dashboard/applications">Manage Queue</Link>
+               </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="border-none shadow-sm group hover:shadow-md transition-shadow">
+            <CardHeader className="pb-4 border-b">
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                <TrendingUp className="h-4 w-4" /> Fleet Analytics
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6 space-y-4">
+               <div className="flex justify-between items-center">
+                 <span className="text-[10px] font-black uppercase text-muted-foreground">Active Routes</span>
+                 <span className="font-black">12 Corridors</span>
+               </div>
+               <div className="flex justify-between items-center">
+                 <span className="text-[10px] font-black uppercase text-muted-foreground">Utilization</span>
+                 <Badge className="bg-blue-100 text-blue-700 font-black border-none text-[8px]">92%</Badge>
+               </div>
+               <Button variant="outline" className="w-full text-[10px] font-black h-10 uppercase tracking-widest" asChild>
+                 <Link href="/dashboard/transport-analytics">Fleet Intel</Link>
+               </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card className="border-none shadow-sm overflow-hidden bg-slate-900 text-white relative">
+            <div className="absolute top-0 right-0 p-4 opacity-10"><Workflow className="h-16 w-16" /></div>
+            <CardHeader>
+              <CardTitle className="text-lg font-black uppercase tracking-tighter flex items-center gap-2">
+                <Workflow className="h-5 w-5 text-primary" /> Governance Hub
+              </CardTitle>
+              <CardDescription className="text-[10px] text-white/50 font-bold uppercase">Root system configuration</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Button variant="secondary" className="w-full justify-between font-black uppercase text-[10px] h-11" asChild>
+                <Link href="/dashboard/users">
+                  User Access Control <ChevronRight className="h-3 w-3" />
                 </Link>
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+              <Button variant="secondary" className="w-full justify-between font-black uppercase text-[10px] h-11" asChild>
+                <Link href="/dashboard/policy-designer">
+                  Policy Logic Engine <ChevronRight className="h-3 w-3" />
+                </Link>
+              </Button>
+              <Button variant="secondary" className="w-full justify-between font-black uppercase text-[10px] h-11" asChild>
+                <Link href="/dashboard/reports">
+                  System Audit Logs <ChevronRight className="h-3 w-3" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -39,6 +40,7 @@ import {
   DialogContent, 
   DialogHeader, 
   DialogTitle, 
+  DialogDescription,
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -53,7 +55,7 @@ export default function DashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch('/api/dashboard/stats');
+      const response = await fetch('/api/dashboard/stats?t=' + Date.now());
       const data = await response.json();
       setStats(data);
     } catch (error) {
@@ -107,6 +109,10 @@ export default function DashboardPage() {
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[425px] p-0 overflow-hidden border-none bg-transparent">
+                  <DialogHeader className="sr-only">
+                    <DialogTitle>Digital Student ID</DialogTitle>
+                    <DialogDescription>Electronic identification card for campus verification.</DialogDescription>
+                  </DialogHeader>
                   <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative border-none">
                     <div className="bg-primary p-6 text-white flex justify-between items-center relative overflow-hidden">
                       <div className="relative z-10 flex items-center gap-2">
@@ -165,8 +171,8 @@ function StaffDashboard({ stats }: { stats: any }) {
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="Pending Requests" value={stats?.pendingRequests || "..."} icon={FileText} />
-        <StatCard label="Active Students" value={stats?.totalStudents || "..."} icon={Users} />
+        <StatCard label="Pending Requests" value={stats?.pendingRequests || "0"} icon={FileText} />
+        <StatCard label="Active Students" value={stats?.totalStudents || "0"} icon={Users} />
         <StatCard label="Verified Dues" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(1)}k`} icon={CreditCard} />
         <StatCard label="Open Tasks" value="08" icon={ClipboardList} className="bg-primary/5" />
       </div>

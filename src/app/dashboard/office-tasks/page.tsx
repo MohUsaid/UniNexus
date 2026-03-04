@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ClipboardList, Clock, CheckCircle2, AlertCircle, ChevronRight, User, Loader2, RefreshCcw, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 
@@ -90,7 +90,10 @@ export default function OfficeTasksPage() {
                 <Button><Plus className="mr-2 h-4 w-4" /> New Task</Button>
               </DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Create Assignment</DialogTitle></DialogHeader>
+                <DialogHeader>
+                  <DialogTitle>Create Assignment</DialogTitle>
+                  <DialogDescription>Add a new administrative task to the shared institutional list.</DialogDescription>
+                </DialogHeader>
                 <div className="space-y-4 pt-4">
                   <div className="space-y-2">
                     <Label>Task Title</Label>

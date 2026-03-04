@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -6,11 +7,17 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Download, Filter, CreditCard, AlertCircle, FileText, RefreshCcw, Loader2 } from 'lucide-react';
+import { Search, Download, Filter, CreditCard, AlertCircle, FileText, RefreshCcw, Loader2, MoreVertical, CheckCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export default function OfficeFeesPage() {
   const { toast } = useToast();
@@ -35,6 +42,22 @@ export default function OfficeFeesPage() {
   React.useEffect(() => {
     fetchFees();
   }, []);
+
+  const handleUpdateStatus = async (record: any, newStatus: string) => {
+    try {
+      const response = await fetch('/api/data/fee_records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...record, status: newStatus })
+      });
+      if (response.ok) {
+        toast({ title: "Status Updated", description: `Record ${record.id} set to ${newStatus}.` });
+        fetchFees();
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Update failed." });
+    }
+  };
 
   const handleExport = (type: 'CSV' | 'PDF') => {
     toast({
@@ -138,7 +161,24 @@ export default function OfficeFeesPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="sm" onClick={() => handleReceipt(f.id)}><FileText className="h-4 w-4 mr-2" /> Receipt</Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => handleReceipt(f.id)}>
+                            <FileText className="mr-2 h-4 w-4" /> Print Receipt
+                          </DropdownMenuItem>
+                          {f.status !== 'Paid' && (
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(f, 'Paid')}>
+                              <CheckCircle className="mr-2 h-4 w-4 text-green-600" /> Mark as Paid
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem className="text-destructive" onClick={() => handleUpdateStatus(f, 'Overdue')}>
+                            <AlertCircle className="mr-2 h-4 w-4" /> Mark Overdue
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 )) : (

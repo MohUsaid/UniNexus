@@ -7,97 +7,140 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Download, Filter, CreditCard, AlertCircle, FileText } from 'lucide-react';
+import { Search, Download, Filter, CreditCard, AlertCircle, FileText, RefreshCcw, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { StatCard } from '@/components/dashboard/stat-card';
-import { useFirestore, useCollection } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function OfficeFeesPage() {
-  const db = useFirestore();
+  const { toast } = useToast();
+  const [fees, setFees] = React.useState<any[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState('');
-  
-  const feesQuery = React.useMemo(() => {
-    if (!db) return null;
-    return query(collection(db, 'fee_records'), orderBy('studentId', 'asc'));
-  }, [db]);
+  const [filterStatus, setFilterStatus] = React.useState<'all' | 'Paid' | 'Pending' | 'Overdue'>('all');
 
-  const { data: fees, loading } = useCollection(feesQuery);
+  const fetchFees = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/data/fee_records?t=' + Date.now());
+      const data = await response.json();
+      setFees(Array.isArray(data) ? data : []);
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to fetch fee records." });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const mockFees = [
-    { id: 'F-101', student: 'Bobby', type: 'Tuition', amount: 15000, status: 'Paid', date: '2024-08-01' },
-    { id: 'F-102', student: 'Mike', type: 'Hostel', amount: 5000, status: 'Pending', date: '2024-09-15' },
-    { id: 'F-103', student: 'Sarah', type: 'Transport', amount: 2500, status: 'Overdue', date: '2024-08-20' },
-  ];
+  React.useEffect(() => {
+    fetchFees();
+  }, []);
 
-  const records = fees && fees.length > 0 ? fees : mockFees;
+  const handleExport = (type: 'CSV' | 'PDF') => {
+    toast({
+      title: `Exporting ${type}`,
+      description: `Generating institutional ${type} report for ${fees.length} records...`,
+    });
+  };
+
+  const handleReceipt = (id: string) => {
+    toast({
+      title: "Generating Receipt",
+      description: `Digital receipt for record ${id} is being generated for printing.`,
+    });
+  };
+
+  const filteredRecords = fees.filter(f => {
+    const matchesSearch = (f.studentId?.toLowerCase().includes(search.toLowerCase()) || f.id?.toLowerCase().includes(search.toLowerCase()));
+    const matchesFilter = filterStatus === 'all' || f.status === filterStatus;
+    return matchesSearch && matchesFilter;
+  });
+
+  const totalCollected = fees.filter(f => f.status === 'Paid').reduce((sum, f) => sum + (f.amount || 0), 0);
+  const totalPending = fees.filter(f => f.status !== 'Paid').reduce((sum, f) => sum + (f.amount || 0), 0);
+  const defaultersCount = fees.filter(f => f.status === 'Overdue').length;
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Fee Monitoring</h1>
-            <p className="text-muted-foreground">Real-time financial status across campus services.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary uppercase">Fee Monitoring</h1>
+            <p className="text-muted-foreground font-medium">Real-time financial status across campus services.</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline"><Download className="mr-2 h-4 w-4" /> CSV</Button>
-            <Button variant="outline"><Download className="mr-2 h-4 w-4" /> PDF</Button>
+            <Button variant="outline" size="sm" onClick={() => handleExport('CSV')}><Download className="mr-2 h-4 w-4" /> CSV</Button>
+            <Button variant="outline" size="sm" onClick={() => handleExport('PDF')}><Download className="mr-2 h-4 w-4" /> PDF</Button>
+            <Button variant="outline" size="icon" onClick={fetchFees} disabled={loading}>
+              <RefreshCcw className={cn("h-4 w-4", loading && "animate-spin")} />
+            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Collected" value="₹12.4L" icon={CreditCard} />
-          <StatCard label="Pending Dues" value="₹4.2L" icon={AlertCircle} className="bg-amber-50" />
-          <StatCard label="Defaulters" value="08" icon={AlertCircle} className="bg-destructive/5" />
+          <StatCard label="Total Collected" value={`₹${(totalCollected / 1000).toFixed(1)}k`} icon={CreditCard} />
+          <StatCard label="Pending Dues" value={`₹${(totalPending / 1000).toFixed(1)}k`} icon={AlertCircle} className="bg-amber-50" />
+          <StatCard label="Defaulters" value={String(defaultersCount).padStart(2, '0')} icon={AlertCircle} className="bg-destructive/5" />
         </div>
 
         <Card className="border-none shadow-sm">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div className="relative w-64">
+          <CardHeader className="flex flex-col md:flex-row items-center justify-between gap-4 border-b pb-6">
+            <div className="relative w-full md:w-64">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search student or ID..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <Input placeholder="Search student ID..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
-            <Button variant="outline" size="sm"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-muted" onClick={() => setFilterStatus('all')}>All</Badge>
+              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-green-50" onClick={() => setFilterStatus('Paid')}>Paid</Badge>
+              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-amber-50" onClick={() => setFilterStatus('Pending')}>Pending</Badge>
+              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-red-50" onClick={() => setFilterStatus('Overdue')}>Overdue</Badge>
+              <Button variant="ghost" size="sm"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
+            </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-slate-50">
                 <TableRow>
                   <TableHead className="pl-6">Record ID</TableHead>
-                  <TableHead>Student</TableHead>
+                  <TableHead>Student ID</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Amount</TableHead>
-                  <TableHead>Due Date</TableHead>
+                  <TableHead>Date</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right pr-6">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {records.map((f: any) => (
-                  <TableRow key={f.id || f.studentId}>
-                    <TableCell className="pl-6 font-mono text-xs font-bold">{f.id || 'N/A'}</TableCell>
-                    <TableCell className="font-medium">{f.student || f.studentId || 'Unknown'}</TableCell>
-                    <TableCell>{f.type}</TableCell>
-                    <TableCell>₹{f.amount?.toLocaleString()}</TableCell>
-                    <TableCell>{f.date || f.dueDate}</TableCell>
+                {loading ? (
+                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing Ledger...</TableCell></TableRow>
+                ) : filteredRecords.length > 0 ? filteredRecords.map((f: any) => (
+                  <TableRow key={f.id} className="group hover:bg-slate-50 transition-colors">
+                    <TableCell className="pl-6 font-mono text-xs font-bold">{f.id}</TableCell>
+                    <TableCell className="font-mono text-xs">{f.studentId}</TableCell>
+                    <TableCell className="font-medium">{f.type}</TableCell>
+                    <TableCell className="font-bold">₹{f.amount?.toLocaleString()}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs">{f.date || f.dueDate}</TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline"
-                        className={
+                        className={cn(
+                          "px-3 py-1 border-none shadow-sm font-bold text-[10px] uppercase",
                           f.status === 'Paid' ? 'bg-green-100 text-green-700' :
                           f.status === 'Overdue' ? 'bg-red-100 text-red-700' :
                           'bg-amber-100 text-amber-700'
-                        }
+                        )}
                       >
                         {f.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="sm"><FileText className="h-4 w-4 mr-2" /> Receipt</Button>
+                      <Button variant="ghost" size="sm" onClick={() => handleReceipt(f.id)}><FileText className="h-4 w-4 mr-2" /> Receipt</Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-muted-foreground italic">No fee records found.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

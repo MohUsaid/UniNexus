@@ -105,13 +105,17 @@ export default function DashboardPage() {
     );
   }
 
+  const roleTitle = user.role === 'Student' 
+    ? `Hi, ${user.name ? user.name.split(' ')[0] : 'Student'}!` 
+    : `${user.role || 'User'} Portal`;
+
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900 print:hidden">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1 uppercase">
-              {user.role === 'Student' ? `Hi, ${user.name.split(' ')[0]}!` : `${user.role} Portal`}
+              {roleTitle}
             </h1>
             <p className="text-muted-foreground font-medium">
               {user.role === 'Student' 

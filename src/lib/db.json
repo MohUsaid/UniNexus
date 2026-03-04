@@ -26,7 +26,9 @@
     },
     {
       "id": "STU-101",
+      "username": "stu-101",
       "name": "Bobby deol",
+      "role": "Student",
       "email": "stu-101@uninexus.edu"
     }
   ],

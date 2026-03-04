@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
@@ -40,6 +39,7 @@ export async function GET(
   const { searchParams } = new URL(request.url);
   let data = [...(db[entityName] as any[])];
 
+  // Simple filtering
   searchParams.forEach((value, key) => {
     if (key !== 'all' && key !== 't') {
       data = data.filter(item => 
@@ -64,12 +64,15 @@ export async function POST(
     return NextResponse.json({ error: 'Entity not found' }, { status: 404 });
   }
 
-  const index = (db[entityName] as any[]).findIndex((item: any) => item.id === newData.id);
+  const collection = db[entityName] as any[];
+  const index = collection.findIndex((item: any) => item.id === newData.id);
   
   if (index !== -1) {
-    (db[entityName] as any[])[index] = { ...(db[entityName] as any[])[index], ...newData };
+    // Update existing
+    collection[index] = { ...collection[index], ...newData };
   } else {
-    (db[entityName] as any[]).push(newData);
+    // Create new
+    collection.push(newData);
   }
 
   const success = saveDb(db);
@@ -105,7 +108,7 @@ export async function DELETE(
   }
 
   const initialLength = (db[entityName] as any[]).length;
-  (db[entityName] as any[]) = (db[entityName] as any[]).filter((item: any) => item.id !== id);
+  db[entityName] = (db[entityName] as any[]).filter((item: any) => item.id !== id);
 
   if ((db[entityName] as any[]).length === initialLength) {
     return NextResponse.json({ error: 'Record not found' }, { status: 404 });

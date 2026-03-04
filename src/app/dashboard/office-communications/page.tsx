@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -42,6 +41,11 @@ export default function OfficeCommunicationsPage() {
 
   const handleSendCircular = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!subject || !content) {
+      toast({ variant: "destructive", title: "Missing Data", description: "Subject and content are required." });
+      return;
+    }
+
     setIsBroadcasting(true);
     try {
       const circular = {

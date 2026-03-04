@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -140,7 +139,7 @@ export default function DashboardPage() {
         </div>
 
         {user.role === 'Student' && <StudentDashboard user={user} />}
-        {user.role === 'Office Staff' && <StaffDashboard stats={stats} />}
+        {(user.role === 'Office Staff' || user.role === 'Super Admin') && <StaffDashboard stats={stats} />}
         {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
 
         <FloatingChatbot />
@@ -302,7 +301,7 @@ function AdminDashboard({ stats }: { stats: any }) {
           </CardContent>
         </Card>
 
-        <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 10000000).toFixed(2)}Cr`} icon={CreditCard} />
+        <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(1)}k`} icon={CreditCard} />
         <StatCard label="System Users" value={stats?.totalUsers || "..."} icon={Users} />
         <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "..."}%`} icon={HomeIcon} />
       </div>
@@ -382,38 +381,6 @@ function AdminDashboard({ stats }: { stats: any }) {
           </CardContent>
         </Card>
       </div>
-      
-      <Card className="border-none shadow-sm overflow-hidden">
-        <CardHeader className="bg-muted/10 border-b">
-          <div className="flex justify-between items-center">
-            <div>
-              <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase">
-                <Network className="h-5 w-5 text-primary" /> Institutional Connectivity
-              </CardTitle>
-              <CardDescription>System integrity and sync status.</CardDescription>
-            </div>
-            <Badge className="bg-green-500 text-white animate-pulse uppercase text-[10px]">Optimal</Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-4 rounded-xl bg-slate-50 border">
-              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Service Health</p>
-              <div className="space-y-2">
-                <div className="flex justify-between text-xs"><span>Identity Mgmt</span> <span className="text-green-600 font-bold uppercase">Active</span></div>
-                <div className="flex justify-between text-xs"><span>Billing Engine</span> <span className="text-green-600 font-bold uppercase">Active</span></div>
-                <div className="flex justify-between text-xs"><span>Transport GPS</span> <span className="text-green-600 font-bold uppercase">Active</span></div>
-              </div>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-50 border md:col-span-2">
-              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Platform Summary</p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                UniNexus AI is currently operating with zero reported latency across all Vellore and Ranipet campus nodes. Automated failover protocols are active for the centralized identity database.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

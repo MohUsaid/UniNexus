@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -40,7 +39,7 @@ export default function OfficeFeesPage() {
   const handleExport = (type: 'CSV' | 'PDF') => {
     toast({
       title: `Exporting ${type}`,
-      description: `Generating institutional ${type} report for ${fees.length} records...`,
+      description: `Generating institutional ${type} report for ${filteredRecords.length} records...`,
     });
   };
 
@@ -52,7 +51,12 @@ export default function OfficeFeesPage() {
   };
 
   const filteredRecords = fees.filter(f => {
-    const matchesSearch = (f.studentId?.toLowerCase().includes(search.toLowerCase()) || f.id?.toLowerCase().includes(search.toLowerCase()));
+    const searchLower = search.toLowerCase();
+    const matchesSearch = (
+      (f.studentId?.toLowerCase().includes(searchLower)) || 
+      (f.id?.toLowerCase().includes(searchLower)) ||
+      (f.type?.toLowerCase().includes(searchLower))
+    );
     const matchesFilter = filterStatus === 'all' || f.status === filterStatus;
     return matchesSearch && matchesFilter;
   });
@@ -79,8 +83,8 @@ export default function OfficeFeesPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Collected" value={`₹${(totalCollected / 1000).toFixed(1)}k`} icon={CreditCard} />
-          <StatCard label="Pending Dues" value={`₹${(totalPending / 1000).toFixed(1)}k`} icon={AlertCircle} className="bg-amber-50" />
+          <StatCard label="Total Collected" value={`₹${totalCollected.toLocaleString()}`} icon={CreditCard} />
+          <StatCard label="Pending Dues" value={`₹${totalPending.toLocaleString()}`} icon={AlertCircle} className="bg-amber-50" />
           <StatCard label="Defaulters" value={String(defaultersCount).padStart(2, '0')} icon={AlertCircle} className="bg-destructive/5" />
         </div>
 
@@ -91,11 +95,10 @@ export default function OfficeFeesPage() {
               <Input placeholder="Search student ID..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-muted" onClick={() => setFilterStatus('all')}>All</Badge>
-              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-green-50" onClick={() => setFilterStatus('Paid')}>Paid</Badge>
-              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-amber-50" onClick={() => setFilterStatus('Pending')}>Pending</Badge>
-              <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-red-50" onClick={() => setFilterStatus('Overdue')}>Overdue</Badge>
-              <Button variant="ghost" size="sm"><Filter className="mr-2 h-4 w-4" /> Filter</Button>
+              <Badge variant={filterStatus === 'all' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('all')}>All</Badge>
+              <Badge variant={filterStatus === 'Paid' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Paid')}>Paid</Badge>
+              <Badge variant={filterStatus === 'Pending' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Pending')}>Pending</Badge>
+              <Badge variant={filterStatus === 'Overdue' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Overdue')}>Overdue</Badge>
             </div>
           </CardHeader>
           <CardContent className="p-0">

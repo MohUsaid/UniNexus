@@ -111,11 +111,20 @@
     {
       "id": "301",
       "type": "Dorm",
-      "status": "Available",
-      "student": null,
+      "status": "Partial",
+      "student": "Bobby deol",
       "floor": 3,
       "beds": 4,
-      "availableBeds": 4
+      "availableBeds": 3
+    },
+    {
+      "id": "302",
+      "type": "Single",
+      "floor": 3,
+      "beds": 1,
+      "status": "Available",
+      "student": null,
+      "availableBeds": 1
     }
   ],
   "fee_records": [

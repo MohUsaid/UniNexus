@@ -125,8 +125,8 @@ export default function HostelAllocationsPage() {
       const updatedRoom = {
         ...room,
         student: student.name,
-        status: room.beds > 1 && room.availableBeds > 1 ? 'Partial' : 'Occupied',
-        availableBeds: Math.max(0, room.availableBeds - 1)
+        status: room.beds > 1 && (room.availableBeds || room.beds) > 1 ? 'Partial' : 'Occupied',
+        availableBeds: Math.max(0, (room.availableBeds ?? room.beds) - 1)
       };
 
       const response = await fetch('/api/data/hostel_rooms', {
@@ -195,7 +195,8 @@ export default function HostelAllocationsPage() {
     return matchesSearch && matchesFloor;
   });
 
-  const availableStudents = students.filter(s => s.services?.hostel === true);
+  const occupiedStudentNames = rooms.filter(r => r.student).map(r => r.student);
+  const availableStudents = students.filter(s => s.services?.hostel === true && !occupiedStudentNames.includes(s.name));
 
   return (
     <DashboardLayout>
@@ -229,11 +230,19 @@ export default function HostelAllocationsPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Floor</Label>
-                      <Input type="number" value={newRoom.floor} onChange={e => setNewRoom({...newRoom, floor: parseInt(e.target.value)})} />
+                      <Input 
+                        type="number" 
+                        value={isNaN(newRoom.floor) ? '' : newRoom.floor} 
+                        onChange={e => setNewRoom({...newRoom, floor: parseInt(e.target.value) || 0})} 
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label>Beds</Label>
-                      <Input type="number" value={newRoom.beds} onChange={e => setNewRoom({...newRoom, beds: parseInt(e.target.value)})} />
+                      <Input 
+                        type="number" 
+                        value={isNaN(newRoom.beds) ? '' : newRoom.beds} 
+                        onChange={e => setNewRoom({...newRoom, beds: parseInt(e.target.value) || 0})} 
+                      />
                     </div>
                   </div>
                   <div className="space-y-2">
@@ -273,14 +282,16 @@ export default function HostelAllocationsPage() {
                         <SelectValue placeholder="Select student..." />
                       </SelectTrigger>
                       <SelectContent>
-                        {availableStudents.map(s => (
+                        {availableStudents.length > 0 ? availableStudents.map(s => (
                           <SelectItem key={s.id} value={s.id}>
                             <div className="flex flex-col items-start">
                               <span className="font-bold">{s.name}</span>
                               <span className="text-[10px] opacity-70">{s.id} • {s.department}</span>
                             </div>
                           </SelectItem>
-                        ))}
+                        )) : (
+                          <div className="p-2 text-xs text-muted-foreground text-center">No students awaiting allocation.</div>
+                        )}
                       </SelectContent>
                     </Select>
                   </div>
@@ -291,8 +302,8 @@ export default function HostelAllocationsPage() {
                         <SelectValue placeholder="Select available room..." />
                       </SelectTrigger>
                       <SelectContent>
-                        {rooms.filter(r => r.availableBeds > 0).map(r => (
-                          <SelectItem key={r.id} value={r.id}>Room {r.id} ({r.type} • {r.availableBeds} beds free)</SelectItem>
+                        {rooms.filter(r => (r.availableBeds ?? r.beds) > 0).map(r => (
+                          <SelectItem key={r.id} value={r.id}>Room {r.id} ({r.type} • {r.availableBeds ?? r.beds} beds free)</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -369,7 +380,7 @@ export default function HostelAllocationsPage() {
                               <div className="h-px w-8 bg-white/30 my-1" />
                               <span className="text-[9px] opacity-80 uppercase font-black tracking-widest">{room.type}</span>
                               <Badge variant="outline" className="mt-1 border-white/30 text-white bg-white/10 text-[8px] px-1 h-4">
-                                {room.beds - room.availableBeds}/{room.beds} Beds
+                                {(room.beds || 1) - (room.availableBeds ?? room.beds ?? 1)}/{room.beds || 1} Beds
                               </Badge>
                             </button>
                           </TooltipTrigger>

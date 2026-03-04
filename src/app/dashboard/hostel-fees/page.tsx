@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -48,6 +47,22 @@ export default function HostelFeesPage() {
     const matchesFilter = filter === 'all' || item.status.toLowerCase() === filter.toLowerCase();
     return matchesSearch && matchesFilter;
   });
+
+  const handleUpdateStatus = async (record: any, status: string) => {
+    try {
+      const response = await fetch('/api/data/fee_records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...record, status, date: status === 'Paid' ? new Date().toISOString().split('T')[0] : record.date })
+      });
+      if (response.ok) {
+        toast({ title: "Status Updated", description: "Ledger entry synchronized with institutional database." });
+        fetchFees();
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Failed to update record." });
+    }
+  };
 
   const handleNotify = (sid: string) => {
     toast({
@@ -151,11 +166,13 @@ export default function HostelFeesPage() {
                             <FileText className="h-3 w-3 mr-1" /> Receipt
                           </Button>
                         ) : (
-                          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold text-primary" onClick={() => handleNotify(item.studentId)}>
-                            <Bell className="h-3 w-3 mr-1" /> Notify
-                          </Button>
+                          <>
+                            <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold text-primary" onClick={() => handleNotify(item.studentId)}>
+                              <Bell className="h-3 w-3 mr-1" /> Notify
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600" onClick={() => handleUpdateStatus(item, 'Paid')}><CheckCircle2 className="h-4 w-4" /></Button>
+                          </>
                         )}
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => toast({ title: "Quick Update", description: "Ledger entry updated." })}><CheckCircle2 className="h-4 w-4" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>

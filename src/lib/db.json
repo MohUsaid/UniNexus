@@ -23,14 +23,19 @@
       "username": "transport_mgr",
       "name": "Sarah Connor",
       "role": "Transport Admin"
+    },
+    {
+      "id": "STU-101",
+      "name": "Bobby deol",
+      "email": "stu-101@uninexus.edu"
     }
   ],
   "students": [
     {
       "id": "STU-101",
-      "name": "Bobby Kumar",
+      "name": "Bobby deol",
       "department": "B.Tech CS",
-      "contact": "+91-9876543210",
+      "contact": "+91-98765-43210",
       "email": "stu-101@uninexus.edu",
       "status": "Active",
       "attendance": 88,
@@ -91,8 +96,8 @@
       "studentId": "STU-101",
       "type": "Hostel",
       "amount": 5000,
-      "status": "Pending",
-      "date": "2024-09-15"
+      "status": "Paid",
+      "date": "2026-03-04"
     }
   ],
   "service_requests": [

@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -15,7 +16,8 @@ import {
   ShieldCheck,
   Loader2,
   RefreshCcw,
-  User as UserIcon
+  User as UserIcon,
+  Plus
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -54,6 +56,10 @@ export default function HostelAllocationsPage() {
   const [targetStudentId, setTargetStudentId] = React.useState('');
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
+  // New Room Form State
+  const [isRoomDialogOpen, setIsRoomDialogOpen] = React.useState(false);
+  const [newRoom, setNewRoom] = React.useState({ id: '', type: 'Single', floor: 1, beds: 1 });
+
   const fetchData = async () => {
     setLoading(true);
     try {
@@ -77,6 +83,34 @@ export default function HostelAllocationsPage() {
   React.useEffect(() => {
     fetchData();
   }, []);
+
+  const handleCreateRoom = async () => {
+    if (!newRoom.id) return;
+    setIsSubmitting(true);
+    try {
+      const roomData = {
+        ...newRoom,
+        status: 'Available',
+        student: null,
+        availableBeds: newRoom.beds
+      };
+      const response = await fetch('/api/data/hostel_rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(roomData)
+      });
+      if (response.ok) {
+        toast({ title: "Room Created", description: `Room ${newRoom.id} added to wing.` });
+        setIsRoomDialogOpen(false);
+        setNewRoom({ id: '', type: 'Single', floor: 1, beds: 1 });
+        fetchData();
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "Error", description: "Failed to create room." });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleAllocate = async () => {
     if (!targetRoomId || !targetStudentId) {
@@ -159,8 +193,8 @@ export default function HostelAllocationsPage() {
   const floors = Array.from(new Set(rooms.map(r => r.floor))).sort((a: any, b: any) => a - b);
   
   const filteredRooms = rooms.filter(r => {
-    const matchesSearch = r.id.includes(search) || (r.student && r.student.toLowerCase().includes(search.toLowerCase()));
-    const matchesFloor = selectedFloor === 'all' || r.floor === parseInt(selectedFloor);
+    const matchesSearch = String(r.id).includes(search) || (r.student && r.student.toLowerCase().includes(search.toLowerCase()));
+    const matchesFloor = selectedFloor === 'all' || String(r.floor) === selectedFloor;
     return matchesSearch && matchesFloor;
   });
 
@@ -171,18 +205,58 @@ export default function HostelAllocationsPage() {
       <div className="space-y-6 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary">Hostel Allocation Intel</h1>
-            <p className="text-muted-foreground font-medium">Persistent bed-level tracking via dynamic API layer.</p>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-primary uppercase">Room Intel Console</h1>
+            <p className="text-muted-foreground font-medium">Persistent bed-level tracking and student allocation.</p>
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={fetchData} disabled={loading}>
               <RefreshCcw className={cn("h-4 w-4", loading && "animate-spin")} />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setView(view === 'grid' ? 'table' : 'grid')} className="h-9">
-              {view === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
-              {view === 'grid' ? 'Table View' : 'Visual Grid'}
-            </Button>
             
+            <Dialog open={isRoomDialogOpen} onOpenChange={setIsRoomDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="font-bold h-9">
+                  <Plus className="mr-2 h-4 w-4" /> Add Room
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Register New Room</DialogTitle>
+                  <DialogDescription>Add a physical room unit to the hostel wing.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="space-y-2">
+                    <Label>Room ID / Number</Label>
+                    <Input value={newRoom.id} onChange={e => setNewRoom({...newRoom, id: e.target.value})} placeholder="e.g. 301" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Floor</Label>
+                      <Input type="number" value={newRoom.floor} onChange={e => setNewRoom({...newRoom, floor: parseInt(e.target.value)})} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Beds</Label>
+                      <Input type="number" value={newRoom.beds} onChange={e => setNewRoom({...newRoom, beds: parseInt(e.target.value)})} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Type</Label>
+                    <Select value={newRoom.type} onValueChange={v => setNewRoom({...newRoom, type: v})}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Single">Single Executive</SelectItem>
+                        <SelectItem value="Shared">Shared Standard</SelectItem>
+                        <SelectItem value="Dorm">Dormitory</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button className="w-full" onClick={handleCreateRoom} disabled={isSubmitting}>Register Room</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="font-bold h-9 shadow-lg shadow-primary/20">
@@ -258,6 +332,10 @@ export default function HostelAllocationsPage() {
               ))}
             </SelectContent>
           </Select>
+          <Button variant="ghost" size="sm" onClick={() => setView(view === 'grid' ? 'table' : 'grid')} className="h-10 ml-auto">
+            {view === 'grid' ? <List className="mr-2 h-4 w-4" /> : <Grid className="mr-2 h-4 w-4" />}
+            {view === 'grid' ? 'Table View' : 'Visual Grid'}
+          </Button>
         </div>
 
         {loading ? (
@@ -267,7 +345,7 @@ export default function HostelAllocationsPage() {
           </div>
         ) : view === 'grid' ? (
           <div className="space-y-8">
-            {floors.filter(f => selectedFloor === 'all' || f === parseInt(selectedFloor)).map((floor: any) => (
+            {floors.filter(f => selectedFloor === 'all' || String(f) === selectedFloor).map((floor: any) => (
               <Card key={floor} className="border-none shadow-sm overflow-hidden">
                 <CardHeader className="bg-muted/30 py-3 border-b flex flex-row justify-between items-center">
                   <CardTitle className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">

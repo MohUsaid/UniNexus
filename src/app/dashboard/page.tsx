@@ -29,7 +29,9 @@ import {
   MessageSquare,
   Clock,
   ShieldAlert,
-  BadgeCheck
+  BadgeCheck,
+  MapPin,
+  Bus
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -165,6 +167,8 @@ export default function DashboardPage() {
 
         {user.role === 'Student' && <StudentDashboard user={user} studentProfile={studentProfile} />}
         {(user.role === 'Office Staff' || user.role === 'Super Admin') && <StaffDashboard stats={stats} />}
+        {user.role === 'Hostel Admin' && <HostelAdminDashboard stats={stats} />}
+        {user.role === 'Transport Admin' && <TransportAdminDashboard stats={stats} />}
         {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
 
         <FloatingChatbot />
@@ -317,28 +321,6 @@ function StaffDashboard({ stats }: { stats: any }) {
                </div>
              </CardContent>
           </Card>
-
-          <Card className="border-none shadow-sm overflow-hidden">
-            <CardHeader className="bg-muted/10 border-b">
-              <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase">
-                <MessageSquare className="h-5 w-5 text-primary" /> Recent Circulars
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-               <div className="divide-y">
-                 <div className="p-4 hover:bg-muted/20 transition-colors cursor-pointer flex justify-between items-center group">
-                    <div className="space-y-1">
-                       <p className="text-xs font-bold uppercase text-primary">Holiday Notice</p>
-                       <p className="text-sm font-medium">Saturday is declared a holiday for all departments.</p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                 </div>
-               </div>
-               <Button variant="ghost" className="w-full h-10 text-[10px] font-bold uppercase" asChild>
-                 <Link href="/dashboard/office-communications">View Archive History</Link>
-               </Button>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-6">
@@ -354,20 +336,110 @@ function StaffDashboard({ stats }: { stats: any }) {
               <Button variant="secondary" size="sm" className="w-full font-bold uppercase text-[10px]">Read Full Bulletin</Button>
             </CardContent>
           </Card>
-
-          <Card className="border-none shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg uppercase font-black flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-primary" /> Alerts
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-               <div className="p-3 rounded-lg bg-red-50 text-red-700 text-[10px] font-bold border border-red-100">
-                 04 Pending Fee Waivers require review
-               </div>
-            </CardContent>
-          </Card>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function HostelAdminDashboard({ stats }: { stats: any }) {
+  const [leaves, setLeaves] = React.useState<any[]>([]);
+  const [grievances, setGrievances] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    fetch('/api/data/leave_requests').then(r => r.json()).then(setLeaves);
+    fetch('/api/data/grievances?category=Hostel').then(r => r.json()).then(setGrievances);
+  }, []);
+
+  const pendingLeaves = leaves.filter(l => l.status === 'Pending').length;
+  const openIssues = grievances.filter(g => g.status === 'Open').length;
+
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Occupancy" value={`${stats?.hostelOccupancy || "0"}%`} icon={HomeIcon} />
+        <StatCard label="Pending Leaves" value={String(pendingLeaves).padStart(2, '0')} icon={CalendarDays} />
+        <StatCard label="Active Issues" value={String(openIssues).padStart(2, '0')} icon={ShieldAlert} className="bg-destructive/5" />
+        <StatCard label="Revenue Target" value="94%" icon={TrendingUp} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl font-headline flex items-center gap-2">
+              <HomeIcon className="h-5 w-5 text-primary" /> Wing Status
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+             <div className="space-y-2">
+               <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                 <span>Wing A (G+3)</span>
+                 <span className="text-primary">82% Occupied</span>
+               </div>
+               <Progress value={82} className="h-2" />
+             </div>
+             <div className="space-y-2">
+               <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                 <span>Wing B (G+2)</span>
+                 <span className="text-primary">64% Occupied</span>
+               </div>
+               <Progress value={64} className="h-2" />
+             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl font-headline">Recent Leaves</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y">
+              {leaves.slice(0, 4).map(l => (
+                <div key={l.id} className="p-4 flex justify-between items-center">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold">{l.studentName}</p>
+                    <p className="text-[10px] text-muted-foreground">{l.type} • {l.fromDate}</p>
+                  </div>
+                  <Badge variant="outline" className="text-[9px]">{l.status}</Badge>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function TransportAdminDashboard({ stats }: { stats: any }) {
+  return (
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard label="Fleet Size" value="12 Buses" icon={Bus} />
+        <StatCard label="Daily Passengers" value="480+" icon={Users} />
+        <StatCard label="Route Efficiency" value="98%" icon={TrendingUp} />
+        <StatCard label="On-Time Rate" value="92%" icon={Clock} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl font-headline flex items-center gap-2">
+              <MapPin className="h-5 w-5 text-primary" /> Active Corridors
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+             {['Route 1 (Vellore Local)', 'Route 2 (Ranipet)', 'Route 3 (Gudiyatham)'].map(route => (
+               <div key={route} className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
+                 <div className="flex items-center gap-3">
+                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary"><Bus className="h-4 w-4" /></div>
+                   <span className="text-sm font-bold">{route}</span>
+                 </div>
+                 <Badge className="bg-green-100 text-green-700 border-none">ACTIVE</Badge>
+               </div>
+             ))}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -53,12 +53,28 @@ export default function FeesPage() {
   const totalPaid = fees.filter(f => f.status === 'Paid').reduce((s, f) => s + f.amount, 0);
   const pendingDues = fees.filter(f => f.status !== 'Paid').reduce((s, f) => s + f.amount, 0);
 
-  const handlePay = (invoice: any) => {
-    toast({ title: "Processing Payment", description: "Secure window opening..." });
-    setTimeout(() => {
-      toast({ title: "Success", description: "Payment verified by institutional gateway." });
-      if (user) fetchFees(user.id);
-    }, 1500);
+  const handlePay = async (invoice: any) => {
+    toast({ title: "Processing Payment", description: "Secure institutional gateway connecting..." });
+    try {
+      const updatedRecord = { 
+        ...invoice, 
+        status: 'Paid', 
+        date: new Date().toISOString().split('T')[0] 
+      };
+      
+      const response = await fetch('/api/data/fee_records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedRecord)
+      });
+
+      if (response.ok) {
+        toast({ title: "Success", description: "Payment verified and sync with ledger complete." });
+        if (user) fetchFees(user.id);
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "Gateway Error", description: "Could not finalize payment record." });
+    }
   };
 
   if (!user) return null;

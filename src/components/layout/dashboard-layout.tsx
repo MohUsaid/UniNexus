@@ -27,7 +27,8 @@ import {
   ClipboardList,
   MessageSquare,
   CalendarDays,
-  MapPin
+  MapPin,
+  ShieldCheck
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -44,11 +45,11 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User, Role } from '@/lib/types';
-import { mockNotifications, studentSpecificData } from '@/lib/mock-data';
+import { mockNotifications } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 
 const roleMenus: Record<Role, any[]> = {
@@ -78,6 +79,7 @@ const roleMenus: Record<Role, any[]> = {
   'Transport Admin': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
     { title: 'Fleet Routes', icon: MapPin, url: '/dashboard/transport-routes' },
+    { title: 'Absence Tracking', icon: CalendarDays, url: '/dashboard/transport-absences' },
     { title: 'Fee Status', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
   'Super Admin': [
@@ -120,18 +122,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  let menuItems = roleMenus[user.role] || [];
-  if (user.role === 'Student') {
-    const enrollment = studentSpecificData[user.id];
-    if (enrollment) {
-      menuItems = menuItems.filter(item => {
-        if (item.title === 'Hostel Stay' && enrollment.hostel === null) return false;
-        if (item.title === 'Transport' && enrollment.transport === null) return false;
-        return true;
-      });
-    }
-  }
-
+  const menuItems = roleMenus[user.role] || [];
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (

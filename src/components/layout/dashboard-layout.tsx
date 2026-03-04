@@ -28,7 +28,12 @@ import {
   MessageSquare,
   CalendarDays,
   MapPin,
-  ShieldCheck
+  ShieldCheck,
+  Navigation,
+  SteeringWheel,
+  TrendingUp,
+  BellRing,
+  UserPlus
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -77,10 +82,14 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'Fee Status', icon: CreditCard, url: '/dashboard/hostel-fees' },
   ],
   'Transport Admin': [
-    { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Fleet Routes', icon: MapPin, url: '/dashboard/transport-routes' },
-    { title: 'Absence Tracking', icon: CalendarDays, url: '/dashboard/transport-absences' },
-    { title: 'Fee Status', icon: CreditCard, url: '/dashboard/transport-fees' },
+    { title: 'Overview', icon: LayoutDashboard, url: '/dashboard' },
+    { title: 'Route Planner', icon: MapPin, url: '/dashboard/transport-routes' },
+    { title: 'Seat Allocations', icon: UserPlus, url: '/dashboard/transport-allocations' },
+    { title: 'Staff Ops', icon: Navigation, url: '/dashboard/transport-drivers' },
+    { title: 'Fleet Analytics', icon: TrendingUp, url: '/dashboard/transport-analytics' },
+    { title: 'Transit Alerts', icon: BellRing, url: '/dashboard/transport-notifications' },
+    { title: 'Absence Registry', icon: CalendarDays, url: '/dashboard/transport-absences' },
+    { title: 'Billing', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
   'Super Admin': [
     { title: 'Main Dashboard', icon: LayoutDashboard, url: '/dashboard' },
@@ -89,10 +98,8 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'System Settings', icon: Settings, url: '/dashboard/settings' },
     { title: 'Admissions', icon: FileCheck, url: '/dashboard/applications' },
     { title: 'Student Records', icon: Users, url: '/dashboard/students' },
-    { title: 'Room Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
-    { title: 'Hostel Fees', icon: CreditCard, url: '/dashboard/hostel-fees' },
-    { title: 'Transport Routes', icon: Bus, url: '/dashboard/transport-routes' },
-    { title: 'Transport Fees', icon: CreditCard, url: '/dashboard/transport-fees' },
+    { title: 'Hostel Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Transport Planner', icon: Bus, url: '/dashboard/transport-routes' },
   ],
 };
 
@@ -116,10 +123,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const handleLogout = () => {
     localStorage.removeItem('user');
     router.push('/login');
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
   const menuItems = roleMenus[user.role] || [];
@@ -194,65 +197,27 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <div className="relative">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button variant="ghost" size="icon" className="rounded-full relative">
-                      <Bell className="h-5 w-5 text-muted-foreground" />
-                      {unreadCount > 0 && (
-                        <span className="absolute top-2 right-2 h-2.5 w-2.5 bg-destructive rounded-full border-2 border-white" />
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-80 p-0 mr-4 shadow-2xl border-none">
-                    <div className="bg-primary p-4 text-white flex justify-between items-center rounded-t-lg">
-                      <h3 className="font-bold text-sm">Notifications</h3>
-                      {unreadCount > 0 && (
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="text-[10px] h-auto p-0 text-white hover:bg-transparent hover:text-white/80"
-                          onClick={handleMarkAllRead}
-                        >
-                          Mark all read
-                        </Button>
-                      )}
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full relative">
+                    <Bell className="h-5 w-5 text-muted-foreground" />
+                    {unreadCount > 0 && (
+                      <span className="absolute top-2 right-2 h-2.5 w-2.5 bg-destructive rounded-full border-2 border-white" />
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-80 p-0 mr-4 shadow-2xl border-none">
+                  <div className="bg-primary p-4 text-white flex justify-between items-center rounded-t-lg">
+                    <h3 className="font-bold text-sm">Fleet Notifications</h3>
+                  </div>
+                  <ScrollArea className="h-[350px]">
+                    <div className="p-8 text-center space-y-2">
+                      <Bell className="h-8 w-8 text-muted/30 mx-auto" />
+                      <p className="text-xs text-muted-foreground">No recent transit alerts.</p>
                     </div>
-                    <ScrollArea className="h-[350px]">
-                      {notifications.length > 0 ? (
-                        <div className="divide-y">
-                          {notifications.map((n) => (
-                            <div key={n.id} className={cn("p-4 transition-colors", !n.isRead && "bg-primary/5")}>
-                              <div className="flex gap-3">
-                                {n.priority === 'High' ? (
-                                  <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
-                                ) : n.isRead ? (
-                                  <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
-                                ) : (
-                                  <Clock className="h-4 w-4 text-primary shrink-0" />
-                                )}
-                                <div className="space-y-1">
-                                  <p className={cn("text-xs font-bold", !n.isRead ? "text-primary" : "text-foreground")}>{n.title}</p>
-                                  <p className="text-[11px] text-muted-foreground leading-relaxed">{n.message}</p>
-                                  <p className="text-[9px] text-muted-foreground/60">{new Date(n.timestamp).toLocaleDateString()} • {new Date(n.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="p-8 text-center space-y-2">
-                          <Bell className="h-8 w-8 text-muted/30 mx-auto" />
-                          <p className="text-xs text-muted-foreground">All caught up!</p>
-                        </div>
-                      )}
-                    </ScrollArea>
-                    <div className="p-2 border-t bg-muted/20 rounded-b-lg">
-                      <Button variant="ghost" className="w-full text-[10px] font-bold h-8">View All Activity</Button>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
+                  </ScrollArea>
+                </PopoverContent>
+              </Popover>
               <div className="h-8 w-px bg-border mx-2" />
               <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-medium hidden sm:flex">
                 Session 2024-25

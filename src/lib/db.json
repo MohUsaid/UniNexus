@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -71,60 +72,6 @@
       "floor": 1,
       "beds": 1,
       "availableBeds": 0
-    },
-    {
-      "id": "102",
-      "type": "Single",
-      "status": "Available",
-      "student": null,
-      "floor": 1,
-      "beds": 1,
-      "availableBeds": 1
-    },
-    {
-      "id": "103",
-      "type": "Shared",
-      "status": "Partial",
-      "student": "Diass",
-      "floor": 1,
-      "beds": 2,
-      "availableBeds": 1
-    },
-    {
-      "id": "201",
-      "type": "Shared",
-      "status": "Available",
-      "student": null,
-      "floor": 2,
-      "beds": 2,
-      "availableBeds": 2
-    },
-    {
-      "id": "202",
-      "type": "Shared",
-      "status": "Available",
-      "student": null,
-      "floor": 2,
-      "beds": 2,
-      "availableBeds": 2
-    },
-    {
-      "id": "301",
-      "type": "Dorm",
-      "status": "Partial",
-      "student": "Bobby deol",
-      "floor": 3,
-      "beds": 4,
-      "availableBeds": 3
-    },
-    {
-      "id": "302",
-      "type": "Single",
-      "floor": 3,
-      "beds": 1,
-      "status": "Available",
-      "student": null,
-      "availableBeds": 1
     }
   ],
   "fee_records": [
@@ -135,56 +82,44 @@
       "amount": 15000,
       "status": "Paid",
       "date": "2024-08-01"
-    },
-    {
-      "id": "F-102",
-      "studentId": "STU-101",
-      "type": "Hostel",
-      "amount": 5000,
-      "status": "Paid",
-      "date": "2026-03-04"
     }
   ],
-  "service_requests": [
-    {
-      "id": "REQ-1001",
-      "studentId": "STU-101",
-      "type": "Bonafide Certificate",
-      "priority": "High",
-      "status": "Approved",
-      "timestamp": "2024-09-01T10:00:00Z"
-    },
-    {
-      "id": "REQ-4767",
-      "studentId": "STU-101",
-      "type": "Bus Pass Renewal",
-      "remarks": "need an urgent renew",
-      "priority": "High",
-      "status": "Under Review",
-      "timestamp": "2026-03-04T09:23:18.071Z"
-    }
-  ],
-  "grievances": [
-    {
-      "id": "GRV-8770",
-      "studentId": "STU-101",
-      "category": "Office Services",
-      "description": "Need the balance fees details",
-      "isAnonymous": false,
-      "status": "Open",
-      "timestamp": "2026-03-04T09:23:49.549Z"
-    }
-  ],
+  "service_requests": [],
+  "grievances": [],
   "transport_routes": [
     {
       "id": "R-01",
       "name": "Route 1 (Vellore Local)",
-      "coverage": "Katpadi - Vellore",
       "busNo": "BUS-VLR-01",
-      "status": "Active"
+      "capacity": 40,
+      "status": "Active",
+      "stops": [
+        { "name": "Katpadi", "time": "07:30 AM", "capacity": 10 },
+        { "name": "Sathuvachari", "time": "07:45 AM", "capacity": 15 }
+      ]
     }
   ],
+  "transport_drivers": [
+    {
+      "id": "D-01",
+      "name": "Murugan K.",
+      "license": "TN-23-2020-001",
+      "status": "On Duty",
+      "assignedBus": "BUS-VLR-01"
+    }
+  ],
+  "transport_allocations": [
+    {
+      "id": "AL-01",
+      "studentId": "STU-101",
+      "routeId": "R-01",
+      "stopName": "Katpadi",
+      "seatNo": "12"
+    }
+  ],
+  "transport_notifications": [],
   "tasks": [],
   "circulars": [],
-  "leave_requests": []
+  "leave_requests": [],
+  "transport_absences": []
 }

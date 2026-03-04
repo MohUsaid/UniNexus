@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2, Briefcase } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2, Briefcase, Home, Bus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
@@ -131,7 +131,7 @@ export default function LoginPage() {
               <div className="space-y-6">
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-                  <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Role Access Keys</span></div>
+                  <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-2 text-muted-foreground font-bold">Quick Access Keys</span></div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-2">
@@ -140,36 +140,68 @@ export default function LoginPage() {
                       type="button" 
                       variant="outline" 
                       size="sm" 
-                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
-                      onClick={() => handleLogin(undefined, 'bobby_t')}
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100"
+                      onClick={() => handleLogin(undefined, 'STU-101')}
                       disabled={isLoading}
                     >
                       <div className="flex items-center w-full">
                         <ArrowRight className="mr-1 h-2 w-2 text-primary opacity-50" />
-                        <span className="font-bold">Student Entry</span>
+                        <span className="font-bold">Student</span>
                       </div>
-                      <span className="text-[7px] opacity-60">TEST ACCESS</span>
+                      <span className="text-[7px] opacity-60">BOBBY KUMAR</span>
                     </Button>
                     <Button 
                       type="button" 
                       variant="outline" 
                       size="sm" 
-                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100 group"
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100"
                       onClick={() => handleLogin(undefined, 'office_jane')}
                       disabled={isLoading}
                     >
                       <div className="flex items-center w-full">
                         <Briefcase className="mr-1 h-2 w-2 text-primary opacity-50" />
-                        <span className="font-bold">Office Entry</span>
+                        <span className="font-bold">Office Staff</span>
                       </div>
-                      <span className="text-[7px] opacity-60">STAFF WORKSPACE</span>
+                      <span className="text-[7px] opacity-60">JANE SMITH</span>
                     </Button>
                   </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100"
+                      onClick={() => handleLogin(undefined, 'hostel_mgr')}
+                      disabled={isLoading}
+                    >
+                      <div className="flex items-center w-full">
+                        <Home className="mr-1 h-2 w-2 text-primary opacity-50" />
+                        <span className="font-bold">Hostel Admin</span>
+                      </div>
+                      <span className="text-[7px] opacity-60">MIKE ROSS</span>
+                    </Button>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      size="sm" 
+                      className="text-[9px] h-11 rounded-xl flex-col items-start px-3 bg-white/50 hover:bg-primary/5 border-slate-100"
+                      onClick={() => handleLogin(undefined, 'transport_mgr')}
+                      disabled={isLoading}
+                    >
+                      <div className="flex items-center w-full">
+                        <Bus className="mr-1 h-2 w-2 text-primary opacity-50" />
+                        <span className="font-bold">Transport Admin</span>
+                      </div>
+                      <span className="text-[7px] opacity-60">SARAH CONNOR</span>
+                    </Button>
+                  </div>
+
                   <Button 
                     type="button" 
                     variant="outline" 
                     size="sm" 
-                    className="text-[9px] h-11 rounded-xl flex-col items-center justify-center bg-white/50 hover:bg-primary/5 border-slate-100 group w-full"
+                    className="text-[9px] h-11 rounded-xl flex-col items-center justify-center bg-white/50 hover:bg-primary/5 border-slate-100 w-full"
                     onClick={() => handleLogin(undefined, 'super_admin')}
                     disabled={isLoading}
                   >
@@ -177,7 +209,7 @@ export default function LoginPage() {
                       <ShieldCheck className="mr-2 h-3 w-3 text-primary opacity-50" />
                       <span className="font-bold">Super Admin Control</span>
                     </div>
-                    <span className="text-[7px] opacity-60">FULL SYSTEM ACCESS</span>
+                    <span className="text-[7px] opacity-60">ROOT SYSTEM ACCESS</span>
                   </Button>
                 </div>
               </div>

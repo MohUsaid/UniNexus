@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -11,6 +12,18 @@
       "username": "office_jane",
       "name": "Jane Smith",
       "role": "Office Staff"
+    },
+    {
+      "id": "hostel-01",
+      "username": "hostel_mgr",
+      "name": "Mike Ross",
+      "role": "Hostel Admin"
+    },
+    {
+      "id": "transport-01",
+      "username": "transport_mgr",
+      "name": "Sarah Connor",
+      "role": "Transport Admin"
     }
   ],
   "students": [

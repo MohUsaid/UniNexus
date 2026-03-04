@@ -19,7 +19,8 @@ import {
   LogOut,
   Wrench,
   Users,
-  Info
+  Info,
+  Loader2
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -42,55 +43,96 @@ import { Input } from '@/components/ui/input';
 export default function HostelPage() {
   const { toast } = useToast();
   const [user, setUser] = React.useState<any>(null);
+  const [loading, setLoading] = React.useState(false);
+  const [isLeaveOpen, setIsLeaveOpen] = React.useState(false);
+  const [isReportOpen, setIsReportOpen] = React.useState(false);
+  const [roomDetails, setRoomDetails] = React.useState<any>(null);
 
   React.useEffect(() => {
     const storedUser = localStorage.getItem('user');
-    if (storedUser) setUser(JSON.parse(storedUser));
+    if (storedUser) {
+      const u = JSON.parse(storedUser);
+      setUser(u);
+      // Fetch specific room for this student
+      fetch(`/api/data/hostel_rooms?student=${u.name}`)
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data) && data.length > 0) setRoomDetails(data[0]);
+        });
+    }
   }, []);
+
+  const handleLeaveRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch('/api/data/leave_requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 'LV-' + Date.now(),
+          studentId: user?.id,
+          studentName: user?.name,
+          status: 'Pending',
+          timestamp: new Date().toISOString()
+        })
+      });
+      if (res.ok) {
+        toast({ title: "Leave Requested", description: "Warden has been notified." });
+        setIsLeaveOpen(false);
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Request failed." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleReportIssue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const res = await fetch('/api/data/grievances', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 'MNT-' + Date.now(),
+          studentId: user?.id,
+          category: 'Hostel',
+          status: 'Open',
+          timestamp: new Date().toISOString()
+        })
+      });
+      if (res.ok) {
+        toast({ title: "Issue Logged", description: "Maintenance ticket generated." });
+        setIsReportOpen(false);
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Report failed." });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!user) return null;
 
   const mealSchedule = [
-    { 
-      type: 'Breakfast', 
-      time: '07:30 AM - 09:00 AM', 
-      menu: 'Oats, Scrambled Eggs, Toast & Juice', 
-      icon: Coffee,
-      color: 'bg-amber-100 text-amber-700'
-    },
-    { 
-      type: 'Lunch', 
-      time: '12:30 PM - 02:00 PM', 
-      menu: 'Steamed Rice, Dal Tadka, Seasonal Veggies & Curd', 
-      icon: UtensilsCrossed,
-      color: 'bg-blue-100 text-blue-700'
-    },
-    { 
-      type: 'Evening Snacks', 
-      time: '04:30 PM - 05:30 PM', 
-      menu: 'Masala Tea, Samosas or Biscuits', 
-      icon: Cookie,
-      color: 'bg-orange-100 text-orange-700'
-    },
-    { 
-      type: 'Dinner', 
-      time: '07:30 PM - 09:00 PM', 
-      menu: 'Whole Wheat Roti, Paneer Butter Masala & Salad', 
-      icon: Soup,
-      color: 'bg-indigo-100 text-indigo-700'
-    }
+    { type: 'Breakfast', time: '07:30 AM - 09:00 AM', menu: 'Oats, Scrambled Eggs, Toast & Juice', icon: Coffee, color: 'bg-amber-100 text-amber-700' },
+    { type: 'Lunch', time: '12:30 PM - 02:00 PM', menu: 'Steamed Rice, Dal Tadka, Seasonal Veggies & Curd', icon: UtensilsCrossed, color: 'bg-blue-100 text-blue-700' },
+    { type: 'Evening Snacks', time: '04:30 PM - 05:30 PM', menu: 'Masala Tea, Samosas or Biscuits', icon: Cookie, color: 'bg-orange-100 text-orange-700' },
+    { type: 'Dinner', time: '07:30 PM - 09:00 PM', menu: 'Whole Wheat Roti, Paneer Butter Masala & Salad', icon: Soup, color: 'bg-indigo-100 text-indigo-700' }
   ];
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Living Space</h1>
             <p className="text-muted-foreground font-medium">Manage your stay and hostel services.</p>
           </div>
           <div className="flex gap-2">
-            <Dialog>
+            <Dialog open={isLeaveOpen} onOpenChange={setIsLeaveOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="font-bold">
                   <LogOut className="mr-2 h-4 w-4" /> Request Leave
@@ -101,39 +143,39 @@ export default function HostelPage() {
                   <DialogTitle>Apply for Hostel Leave</DialogTitle>
                   <DialogDescription>Submit your leave details for warden approval.</DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4 pt-4">
+                <form onSubmit={handleLeaveRequest} className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <Label>Leave Duration</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select type..." />
-                      </SelectTrigger>
+                    <Label>Leave Type</Label>
+                    <Select required>
+                      <SelectTrigger><SelectValue placeholder="Select type..." /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="short">Short Leave (1 Day)</SelectItem>
                         <SelectItem value="weekend">Weekend Leave</SelectItem>
-                        <SelectItem value="long">Vacation / Long Leave</SelectItem>
+                        <SelectItem value="vacation">Long Vacation</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-2">
                       <Label>From Date</Label>
-                      <Input type="date" />
+                      <Input type="date" required />
                     </div>
                     <div className="space-y-2">
                       <Label>To Date</Label>
-                      <Input type="date" />
+                      <Input type="date" required />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label>Reason</Label>
-                    <Textarea placeholder="Explain your reason for leave..." />
+                    <Textarea placeholder="Explain your reason..." required />
                   </div>
-                  <Button className="w-full" onClick={() => toast({ title: "Leave Requested", description: "Warden has been notified. Check status in services." })}>Submit Leave Request</Button>
-                </div>
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? <Loader2 className="animate-spin" /> : "Submit Leave Request"}
+                  </Button>
+                </form>
               </DialogContent>
             </Dialog>
-            <Dialog>
+            <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
               <DialogTrigger asChild>
                 <Button variant="destructive" size="sm" className="font-bold">
                   <Wrench className="mr-2 h-4 w-4" /> Report Issue
@@ -142,58 +184,47 @@ export default function HostelPage() {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Report Maintenance Issue</DialogTitle>
-                  <DialogDescription>Let us know if something needs fixing in your room or wing.</DialogDescription>
+                  <DialogDescription>Let us know if something needs fixing in your room.</DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4 pt-4">
+                <form onSubmit={handleReportIssue} className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <Label>Issue Category</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="What's wrong?" />
-                      </SelectTrigger>
+                    <Label>Category</Label>
+                    <Select required>
+                      <SelectTrigger><SelectValue placeholder="What's wrong?" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="elec">Electricity / Lighting</SelectItem>
-                        <SelectItem value="plumb">Plumbing / Water</SelectItem>
-                        <SelectItem value="furn">Furniture / Civil</SelectItem>
-                        <SelectItem value="wifi">WiFi / Connectivity</SelectItem>
+                        <SelectItem value="electrical">Electricity / Fan</SelectItem>
+                        <SelectItem value="plumbing">Plumbing / Water</SelectItem>
+                        <SelectItem value="furniture">Furniture / Bed</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
                     <Label>Details</Label>
-                    <Textarea placeholder="Describe the specific problem (e.g. Fan making noise, tap leaking)..." />
+                    <Textarea placeholder="Describe the problem..." required />
                   </div>
-                  <div className="p-3 bg-destructive/5 rounded-lg border border-destructive/10">
-                    <p className="text-[10px] font-bold text-destructive uppercase tracking-widest">SLA Notice</p>
-                    <p className="text-[11px] text-muted-foreground italic">Emergency issues are typically addressed within 4 hours.</p>
-                  </div>
-                  <Button variant="destructive" className="w-full" onClick={() => toast({ title: "Ticket Generated", description: "Maintenance ID: MNT-" + Math.floor(Math.random()*1000) })}>Create Support Ticket</Button>
-                </div>
+                  <Button type="submit" variant="destructive" className="w-full" disabled={loading}>
+                    {loading ? <Loader2 className="animate-spin" /> : "Create Maintenance Ticket"}
+                  </Button>
+                </form>
               </DialogContent>
             </Dialog>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Room Number" value="B-201" icon={HomeIcon} />
-          <StatCard label="Block / Wing" value="Wing A" icon={MapPin} />
-          <StatCard label="Floor" value="2nd Floor" icon={ShieldCheck} />
-          <StatCard label="Compliance" value="100%" icon={ShieldCheck} description="Perfect conduct" />
+          <StatCard label="Room Number" value={roomDetails?.id || "Pending"} icon={HomeIcon} />
+          <StatCard label="Floor" value={roomDetails?.floor || "N/A"} icon={MapPin} />
+          <StatCard label="Type" value={roomDetails?.type || "Standard"} icon={ShieldCheck} />
+          <StatCard label="Hostel Fee" value="Verified" icon={ShieldCheck} description="Session Active" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <Card className="border-none shadow-sm overflow-hidden">
               <CardHeader className="pb-4 border-b bg-muted/5">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <CardTitle className="text-xl flex items-center gap-2">
-                      <UtensilsCrossed className="h-5 w-5 text-primary" /> Daily Mess Schedule
-                    </CardTitle>
-                    <CardDescription>Timings and menu for today's services.</CardDescription>
-                  </div>
-                  <Badge variant="outline" className="font-mono text-[10px] uppercase">Session: 2024-25</Badge>
-                </div>
+                <CardTitle className="text-xl flex items-center gap-2">
+                  <UtensilsCrossed className="h-5 w-5 text-primary" /> Daily Mess Schedule
+                </CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -203,45 +234,13 @@ export default function HostelPage() {
                         <meal.icon className="h-6 w-6" />
                       </div>
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-bold">{meal.type}</p>
-                          <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
-                            <Clock className="h-3 w-3" /> {meal.time.split(' - ')[0]}
-                          </div>
-                        </div>
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{meal.time}</p>
-                        <p className="text-xs text-foreground/80 leading-relaxed italic">"{meal.menu}"</p>
+                        <p className="text-sm font-bold">{meal.type}</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase">{meal.time}</p>
+                        <p className="text-xs text-foreground/80 italic">"{meal.menu}"</p>
                       </div>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-none shadow-sm overflow-hidden">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xl flex items-center gap-2">
-                  <Users className="h-5 w-5 text-primary" /> Roommates
-                </CardTitle>
-                <CardDescription>The team sharing your living space.</CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[
-                  { name: 'Robert Wilson', course: 'B.Tech CS', id: 'student-201', role: 'Room Prefect' },
-                  { name: 'David Clerk', course: 'B.Sc Physics', id: 'student-202', role: 'Resident' },
-                ].map((mate) => (
-                  <div key={mate.id} className="flex items-center gap-4 p-4 rounded-xl border bg-card hover:shadow-md transition-shadow">
-                    <Avatar className="h-12 w-12 border-2 border-primary/10">
-                      <AvatarImage src={`https://picsum.photos/seed/${mate.id}/100/100`} />
-                      <AvatarFallback>{mate.name[0]}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold truncate">{mate.name}</p>
-                      <p className="text-xs text-muted-foreground truncate">{mate.course}</p>
-                    </div>
-                    <Badge variant="outline" className="text-[10px] font-bold uppercase">{mate.role}</Badge>
-                  </div>
-                ))}
               </CardContent>
             </Card>
           </div>
@@ -249,36 +248,25 @@ export default function HostelPage() {
           <div className="space-y-8">
             <Card className="border-none shadow-sm bg-primary text-primary-foreground">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Info className="h-5 w-5" /> Quick Notice
-                </CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2"><Info className="h-5 w-5" /> Quick Notice</CardTitle>
               </CardHeader>
               <CardContent className="text-xs space-y-4 opacity-90">
                 <p>Maintenance scheduled for the water system on <strong>Sept 12th</strong> between 10:00 AM and 02:00 PM.</p>
                 <div className="h-px bg-white/20 w-full" />
-                <p>Please ensure all guests are registered at the main gate before entry.</p>
-                <Button variant="secondary" size="sm" className="w-full text-[10px] font-bold uppercase mt-2">View Bulletin Board</Button>
+                <p>Curfew is strictly 09:30 PM. Please register leaves in advance.</p>
               </CardContent>
             </Card>
 
             <Card className="border-none shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg">Amenities Status</CardTitle>
-              </CardHeader>
+              <CardHeader><CardTitle className="text-lg">Amenities</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 gap-3">
-                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                      <div className="flex items-center gap-2"><Wifi className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Campus WiFi</span></div>
-                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
-                   </div>
-                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                      <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-primary" /><span className="text-xs font-bold">24/7 Power</span></div>
-                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
-                   </div>
-                   <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                      <div className="flex items-center gap-2"><UtensilsCrossed className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Mess Service</span></div>
-                      <Badge className="bg-green-100 text-green-700 border-none text-[9px]">OPEN</Badge>
-                   </div>
+                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                  <div className="flex items-center gap-2"><Wifi className="h-4 w-4 text-primary" /><span className="text-xs font-bold">WiFi</span></div>
+                  <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
+                </div>
+                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
+                  <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Power</span></div>
+                  <Badge className="bg-green-100 text-green-700 border-none text-[9px]">24/7</Badge>
                 </div>
               </CardContent>
             </Card>

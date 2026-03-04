@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -33,6 +34,8 @@
       "contact": "+91-9876543210",
       "email": "stu-101@uninexus.edu",
       "status": "Active",
+      "attendance": 88,
+      "cgpa": 3.7,
       "services": {
         "hostel": true,
         "transport": true,
@@ -45,6 +48,8 @@
       "department": "MCA",
       "contact": "",
       "status": "Active",
+      "attendance": 92,
+      "cgpa": 3.4,
       "email": "mca-25@uninexus.edu",
       "services": {
         "hostel": true,
@@ -73,7 +78,6 @@
       "availableBeds": 2
     }
   ],
-  "applications": [],
   "fee_records": [
     {
       "id": "F-101",
@@ -82,6 +86,14 @@
       "amount": 15000,
       "status": "Paid",
       "date": "2024-08-01"
+    },
+    {
+      "id": "F-102",
+      "studentId": "STU-101",
+      "type": "Hostel",
+      "amount": 5000,
+      "status": "Pending",
+      "date": "2024-09-15"
     }
   ],
   "service_requests": [
@@ -104,36 +116,7 @@
       "status": "Active"
     }
   ],
-  "tasks": [
-    {
-      "id": "TSK-204",
-      "title": "Verify Student ID Documentation",
-      "status": "Assigned",
-      "priority": "High",
-      "due": "Today",
-      "type": "Verification"
-    },
-    {
-      "id": "TSK-383",
-      "title": "Check the bill due",
-      "priority": "Medium",
-      "type": "Administrative",
-      "status": "Assigned",
-      "due": "Today"
-    }
-  ],
-  "circulars": [
-    {
-      "id": "CIRC-1772612314809",
-      "subject": "Holiday",
-      "content": "OFFICIAL NOTICE:\n\nthis is to inform that coming saturday is holiday\n\nRegards,\nUniNexus Administration",
-      "timestamp": "2026-03-04T08:18:34.809Z"
-    },
-    {
-      "id": "CIRC-1772612633997",
-      "subject": "Fees pending",
-      "content": "OFFICIAL NOTICE:\n\nFees pending student are requested to pay before this month\n\nRegards,\nUniNexus Administration",
-      "timestamp": "2026-03-04T08:23:53.997Z"
-    }
-  ]
+  "tasks": [],
+  "circulars": [],
+  "leave_requests": []
 }

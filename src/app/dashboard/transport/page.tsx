@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -11,10 +12,10 @@ import {
   Phone, 
   Navigation,
   CheckCircle2,
-  Calendar,
   AlertCircle,
   CalendarDays,
-  MessageSquare
+  MessageSquare,
+  Loader2
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -35,25 +36,29 @@ import { Input } from '@/components/ui/input';
 
 export default function TransportPage() {
   const { toast } = useToast();
+  const [isTrackOpen, setIsTrackOpen] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
 
   const stops = [
     { name: 'Ranipet Muthukadai', time: '07:00 AM', type: 'Start' },
     { name: 'Walajah Road Junction', time: '07:15 AM', type: 'Stop' },
     { name: 'Arcot Bypass', time: '07:30 AM', type: 'Personal', highlight: true },
     { name: 'CMC Vellore', time: '07:45 AM', type: 'Stop' },
-    { name: 'UniNexus Campus (Katpadi)', time: '08:00 AM', type: 'End' },
+    { name: 'UniNexus Campus', time: '08:00 AM', type: 'End' },
   ];
 
-  const handleCallDriver = () => {
-    toast({
-      title: "Calling Driver",
-      description: "Connecting to Driver Murugan (+91 98456 12345)...",
-    });
+  const handleMarkAbsence = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      toast({ title: "Absence Marked", description: "Fleet captain has been notified." });
+    }, 1000);
   };
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Commute</h1>
@@ -69,130 +74,110 @@ export default function TransportPage() {
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Mark Planned Absence</DialogTitle>
-                  <DialogDescription>Notify the transport department if you won't be using the service on specific dates.</DialogDescription>
+                  <DialogDescription>Notify transport if you won't be using the service.</DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4 pt-4">
+                <form onSubmit={handleMarkAbsence} className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <Label>Select Date</Label>
-                    <Input type="date" />
+                    <Label>Date</Label>
+                    <Input type="date" required />
                   </div>
-                  <div className="space-y-2">
-                    <Label>Reason (Optional)</Label>
-                    <Input placeholder="e.g., Working from home, personal leave" />
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? <Loader2 className="animate-spin" /> : "Confirm Absence"}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+            <Dialog open={isTrackOpen} onOpenChange={setIsTrackOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="outline" onClick={() => setIsTrackOpen(true)}>
+                  <Navigation className="mr-2 h-4 w-4 text-primary" /> Track Live
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[700px]">
+                <DialogHeader>
+                  <DialogTitle>Live Fleet Telemetry</DialogTitle>
+                  <DialogDescription>Real-time GPS tracking for Route 2.</DialogDescription>
+                </DialogHeader>
+                <div className="h-[400px] w-full bg-slate-100 rounded-xl relative overflow-hidden border border-slate-200">
+                  {/* Simulated Map */}
+                  <div className="absolute inset-0 p-8">
+                     <svg viewBox="0 0 800 400" className="w-full h-full opacity-30">
+                        <path d="M50 200 Q 200 100, 400 200 T 750 200" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
+                     </svg>
+                     <div className="absolute left-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
+                        <div className="h-4 w-4 bg-primary rounded-full animate-pulse" />
+                        <span className="text-[10px] font-bold uppercase mt-2">Ranipet</span>
+                     </div>
+                     <div className="absolute left-[45%] top-[50%] -translate-y-1/2 flex flex-col items-center">
+                        <Bus className="h-8 w-8 text-primary animate-bounce" />
+                        <Badge className="mt-2 bg-primary text-white text-[8px]">BUS-VLR-07</Badge>
+                     </div>
+                     <div className="absolute right-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
+                        <div className="h-4 w-4 bg-slate-400 rounded-full" />
+                        <span className="text-[10px] font-bold uppercase mt-2">Campus</span>
+                     </div>
                   </div>
-                  <Button className="w-full" onClick={() => toast({ title: "Absence Marked", description: "The bus driver has been notified." })}>Confirm Absence</Button>
+                  <div className="absolute bottom-4 left-4 right-4 p-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-xl border flex justify-between items-center">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary"><Clock className="h-5 w-5" /></div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase text-muted-foreground">ETA to your stop</p>
+                        <p className="text-sm font-black">12 Minutes</p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="bg-green-50 text-green-700 border-none">ON TIME</Badge>
+                  </div>
                 </div>
               </DialogContent>
             </Dialog>
-            <Button size="sm" variant="outline" onClick={() => toast({ title: "Tracking...", description: "Connecting to GPS..." })}>
-              <Navigation className="mr-2 h-4 w-4 text-primary" /> Track Live
-            </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Assigned Bus" value="BUS-VLR-07" icon={Bus} description="TATA Starbus" />
-          <StatCard label="Pick-up Time" value="07:30 AM" icon={Clock} description="At Arcot Bypass" />
-          <StatCard label="Usage History" value="100%" icon={CheckCircle2} description="Service Active" />
-          <StatCard label="Route Name" value="Route 2" icon={MapPin} description="Ranipet Express" />
+          <StatCard label="Assigned Bus" value="BUS-VLR-07" icon={Bus} />
+          <StatCard label="Pick-up" value="07:30 AM" icon={Clock} />
+          <StatCard label="Usage" value="Active" icon={CheckCircle2} />
+          <StatCard label="Route" value="Route 2" icon={MapPin} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Route Timeline */}
           <Card className="lg:col-span-2 border-none shadow-sm overflow-hidden">
-            <CardHeader className="border-b bg-muted/20">
-              <div className="flex justify-between items-center">
-                <div>
-                  <CardTitle>Route Map & Schedule</CardTitle>
-                  <CardDescription>Visual timeline of stops for the Ranipet-Vellore route.</CardDescription>
-                </div>
-                <Calendar className="h-5 w-5 text-muted-foreground" />
-              </div>
-            </CardHeader>
+            <CardHeader className="border-b bg-muted/20"><CardTitle>Route Map & Schedule</CardTitle></CardHeader>
             <CardContent className="pt-8 pb-12">
-              <div className="relative pl-8 space-y-12">
-                {/* Vertical line connector */}
-                <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-gradient-to-b from-primary via-primary/50 to-muted-foreground/20" />
-                
+              <div className="relative pl-8 space-y-8">
+                <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-primary/30" />
                 {stops.map((stop, index) => (
-                  <div key={index} className="relative group">
-                    {/* Stop marker */}
-                    <div 
-                      className={cn(
-                        "absolute -left-[27px] top-1 h-5 w-5 rounded-full border-4 transition-transform group-hover:scale-125",
-                        stop.highlight ? "bg-primary border-white ring-4 ring-primary/20" : "bg-white border-primary"
-                      )} 
-                    />
-                    
-                    <div className={cn(
-                      "flex justify-between items-start rounded-xl p-4 transition-colors",
-                      stop.highlight ? "bg-primary/5 border-l-4 border-l-primary" : "hover:bg-muted/50"
-                    )}>
-                      <div>
-                        <div className={cn("text-sm font-bold", stop.highlight ? "text-primary" : "text-foreground")}>
-                          {stop.name}
-                          {stop.type === 'Personal' && <Badge variant="outline" className="ml-2 bg-primary/20 text-primary border-none text-[10px]">YOUR STOP</Badge>}
-                        </div>
-                        <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{stop.type} Station</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm font-mono font-bold">{stop.time}</p>
-                        <p className="text-[10px] text-muted-foreground">Estimated</p>
-                      </div>
+                  <div key={index} className="relative group flex justify-between items-center p-3 rounded-xl hover:bg-slate-50 transition-colors">
+                    <div className={cn("absolute -left-[27px] top-1/2 -translate-y-1/2 h-4 w-4 rounded-full border-2 bg-white", stop.highlight ? "border-primary ring-4 ring-primary/20" : "border-slate-300")} />
+                    <div>
+                      <p className={cn("text-sm font-bold", stop.highlight && "text-primary")}>{stop.name}</p>
+                      <p className="text-[10px] font-medium text-muted-foreground uppercase">{stop.type}</p>
                     </div>
+                    <p className="text-sm font-mono font-bold">{stop.time}</p>
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
 
-          {/* Driver Info & Quick Actions */}
           <div className="space-y-6">
-            <Card className="border-none shadow-sm overflow-hidden">
-              <CardHeader className="text-center pb-2 pt-8">
-                <div className="relative mx-auto w-24 h-24 mb-4">
-                  <Avatar className="w-full h-full border-4 border-primary/10">
-                    <AvatarImage src="https://picsum.photos/seed/driver-vlr/200/200" />
-                    <AvatarFallback>RS</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute bottom-0 right-0 h-6 w-6 bg-green-500 border-2 border-white rounded-full flex items-center justify-center">
-                    <CheckCircle2 className="h-3 w-3 text-white" />
-                  </div>
-                </div>
-                <CardTitle className="text-xl">Driver Murugan</CardTitle>
+            <Card className="border-none shadow-sm text-center p-6">
+                <Avatar className="mx-auto h-20 w-20 mb-4 border-2 border-primary/10">
+                  <AvatarImage src="https://picsum.photos/seed/driver-murugan/100/100" />
+                  <AvatarFallback>DM</AvatarFallback>
+                </Avatar>
+                <CardTitle>Driver Murugan</CardTitle>
                 <CardDescription>Vellore Fleet Captain</CardDescription>
-                <Badge variant="secondary" className="mt-2 px-3">4.9 ★ Rating</Badge>
-              </CardHeader>
-              <CardContent className="space-y-4 pt-4">
-                <div className="p-4 rounded-xl bg-muted/30 space-y-3">
-                  <div className="flex items-center gap-3 text-sm">
-                    <Phone className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">+91 98456 12345</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <Bus className="h-4 w-4 text-primary" />
-                    <span className="font-semibold">White TATA Starbus</span>
-                  </div>
+                <div className="grid grid-cols-2 gap-2 mt-6">
+                  <Button variant="outline" size="sm" className="h-10"><Phone className="mr-2 h-4 w-4" /> Call</Button>
+                  <Button variant="outline" size="sm" className="h-10"><MessageSquare className="mr-2 h-4 w-4" /> Chat</Button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="outline" className="h-12" onClick={handleCallDriver}>
-                    <Phone className="mr-2 h-4 w-4" /> Call
-                  </Button>
-                  <Button variant="outline" className="h-12" onClick={() => toast({ title: "Opening Chat", description: "Connecting to secure messenger..." })}>
-                    <MessageSquare className="mr-2 h-4 w-4" /> Message
-                  </Button>
-                </div>
-              </CardContent>
             </Card>
 
             <Card className="border-none shadow-sm border-l-4 border-l-amber-500 bg-amber-50/50">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2 text-amber-900">
-                  <AlertCircle className="h-4 w-4 text-amber-500" /> Service Alert
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-amber-800">
-                Transport services will be restricted on <strong>Katpadi Road</strong> tomorrow due to institutional event. Expect 10m delay.
+              <CardContent className="pt-4 text-xs text-amber-800">
+                <AlertCircle className="h-4 w-4 mb-2 text-amber-500" />
+                Transport services will be restricted on <strong>Katpadi Road</strong> tomorrow. Expect 10m delay.
               </CardContent>
             </Card>
           </div>

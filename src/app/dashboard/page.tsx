@@ -23,7 +23,6 @@ import {
   ChevronRight,
   Scale,
   TrendingUp,
-  Network,
   Loader2,
   Sparkles,
   ClipboardList,
@@ -51,6 +50,7 @@ export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const [stats, setStats] = React.useState<any>(null);
+  const [studentProfile, setStudentProfile] = React.useState<any>(null);
   const router = useRouter();
 
   const fetchStats = async () => {
@@ -63,11 +63,29 @@ export default function DashboardPage() {
     }
   };
 
+  const fetchStudentProfile = async (id: string) => {
+    try {
+      const response = await fetch(`/api/data/students?id=${id}&t=${Date.now()}`);
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        setStudentProfile(data[0]);
+      } else if (data && !Array.isArray(data)) {
+        setStudentProfile(data);
+      }
+    } catch (e) {
+      console.error("Failed to fetch student profile");
+    }
+  };
+
   React.useEffect(() => {
     setIsMounted(true);
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+      if (parsedUser.role === 'Student') {
+        fetchStudentProfile(parsedUser.id);
+      }
       fetchStats();
     } else {
       router.push('/login');
@@ -128,7 +146,7 @@ export default function DashboardPage() {
                       </Avatar>
                       <div className="space-y-1">
                         <h2 className="text-2xl font-black text-foreground">{user.name}</h2>
-                        <p className="text-primary font-bold text-sm tracking-wide uppercase">{user.course}</p>
+                        <p className="text-primary font-bold text-sm tracking-wide uppercase">{user.course || 'Enrolled Student'}</p>
                       </div>
                       <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border-2 border-slate-100">
                         <QrCode className="h-24 w-24 text-primary opacity-80" />
@@ -144,7 +162,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {user.role === 'Student' && <StudentDashboard user={user} />}
+        {user.role === 'Student' && <StudentDashboard user={user} studentProfile={studentProfile} />}
         {(user.role === 'Office Staff' || user.role === 'Super Admin') && <StaffDashboard stats={stats} />}
         {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
 
@@ -154,14 +172,74 @@ export default function DashboardPage() {
   );
 }
 
-function StudentDashboard({ user }: { user: User }) {
+function StudentDashboard({ user, studentProfile }: { user: User, studentProfile: any }) {
+  const [requests, setRequests] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    fetch(`/api/data/service_requests?studentId=${user.id}`)
+      .then(res => res.json())
+      .then(data => setRequests(Array.isArray(data) ? data : []));
+  }, [user.id]);
+
+  const pendingRequests = requests.filter(r => r.status === 'Under Review').length;
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="My Attendance" value={`${user.attendance || 0}%`} icon={CheckCircle2} />
-        <StatCard label="Current CGPA" value={user.cgpa || 0} icon={GraduationCap} />
-        <StatCard label="Active Requests" value="02" icon={FileText} />
-        <StatCard label="Pending Fees" value="₹15,000" icon={CreditCard} className="bg-amber-50" />
+        <StatCard label="My Attendance" value={`${studentProfile?.attendance || 0}%`} icon={CheckCircle2} />
+        <StatCard label="Current CGPA" value={studentProfile?.cgpa || 0} icon={GraduationCap} />
+        <StatCard label="Active Requests" value={String(pendingRequests).padStart(2, '0')} icon={FileText} />
+        <StatCard label="Fee Status" value={studentProfile?.services?.fees ? "Review Fees" : "No Dues"} icon={CreditCard} className="bg-amber-50" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" /> Personalized AI Insights
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
+              <p className="text-sm font-medium leading-relaxed">
+                Based on your current attendance of <strong>{studentProfile?.attendance}%</strong>, you are in the safe zone. Maintaining this will ensure eligibility for all end-semester certifications.
+              </p>
+            </div>
+            <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
+              <div className="flex items-center gap-3">
+                <Brain className="h-5 w-5 text-primary" />
+                <span className="text-xs font-bold uppercase">Learning Pathway</span>
+              </div>
+              <Button variant="ghost" size="sm" className="text-[10px] font-bold">ANALYZE <ChevronRight className="ml-1 h-3 w-3" /></Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Activity className="h-5 w-5 text-primary" /> Recent Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="divide-y">
+              {requests.slice(0, 3).map((req) => (
+                <div key={req.id} className="p-4 flex justify-between items-center">
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold">{req.type}</p>
+                    <p className="text-[10px] text-muted-foreground">Status updated to {req.status}</p>
+                  </div>
+                  <Badge variant="outline" className="text-[9px]">{req.status}</Badge>
+                </div>
+              ))}
+              {requests.length === 0 && (
+                <div className="p-8 text-center text-muted-foreground text-xs italic">
+                  No recent service activities.
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
@@ -240,13 +318,6 @@ function StaffDashboard({ stats }: { stats: any }) {
                     </div>
                     <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                  </div>
-                 <div className="p-4 hover:bg-muted/20 transition-colors cursor-pointer flex justify-between items-center group">
-                    <div className="space-y-1">
-                       <p className="text-xs font-bold uppercase text-primary">Exam Schedule</p>
-                       <p className="text-sm font-medium">Final semester exam timetable has been released.</p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                 </div>
                </div>
                <Button variant="ghost" className="w-full h-10 text-[10px] font-bold uppercase" asChild>
                  <Link href="/dashboard/office-communications">View Archive History</Link>
@@ -278,9 +349,6 @@ function StaffDashboard({ stats }: { stats: any }) {
             <CardContent className="space-y-3">
                <div className="p-3 rounded-lg bg-red-50 text-red-700 text-[10px] font-bold border border-red-100">
                  04 Pending Fee Waivers require review
-               </div>
-               <div className="p-3 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-100">
-                 System update scheduled for 11:00 PM
                </div>
             </CardContent>
           </Card>
@@ -336,53 +404,6 @@ function AdminDashboard({ stats }: { stats: any }) {
                   <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
               </Button>
-              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
-                <Link href="/dashboard/workflow-designer">
-                  <div className="flex items-center gap-3">
-                    <Workflow className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Workflow Designer</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              </Button>
-              <Button variant="outline" className="w-full justify-between h-12 hover:bg-primary/5 transition-colors group" asChild>
-                <Link href="/dashboard/users">
-                  <div className="flex items-center gap-3">
-                    <Zap className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-bold uppercase tracking-wider">Permission Matrix</span>
-                  </div>
-                  <ChevronRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-sm overflow-hidden">
-          <CardHeader className="bg-muted/10 border-b">
-            <div>
-              <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase">
-                <TrendingUp className="h-5 w-5 text-primary" /> Predictive Intelligence
-              </CardTitle>
-              <CardDescription>AI-driven foresight into campus operations.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-6">
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border">
-                <Activity className="h-5 w-5 text-primary shrink-0 mt-1" />
-                <div>
-                  <p className="text-xs font-bold uppercase">Service Bottleneck Alert</p>
-                  <p className="text-[11px] text-muted-foreground">Predicting a 12% delay in Bonafide Certificate processing due to upcoming exams.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border">
-                <Brain className="h-5 w-5 text-primary shrink-0 mt-1" />
-                <div>
-                  <p className="text-xs font-bold uppercase">Risk Detection</p>
-                  <p className="text-[11px] text-muted-foreground">Anomaly detected in fee payment patterns for Semester 4. Investigation recommended.</p>
-                </div>
-              </div>
             </div>
           </CardContent>
         </Card>

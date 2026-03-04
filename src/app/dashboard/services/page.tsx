@@ -17,11 +17,11 @@ import {
   ArrowRight,
   IdCard,
   Home,
-  Bus
+  Loader2,
+  RefreshCcw
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { mockServiceRequests } from '@/lib/mock-data';
 import {
   Dialog,
   DialogContent,
@@ -38,14 +38,73 @@ import { cn } from '@/lib/utils';
 
 export default function ServicesPage() {
   const { toast } = useToast();
-  const [requests, setRequests] = React.useState(mockServiceRequests);
+  const [user, setUser] = React.useState<any>(null);
+  const [requests, setRequests] = React.useState<any[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
-  const handleNewRequest = (e: React.FormEvent) => {
+  const [formData, setFormData] = React.useState({
+    type: '',
+    remarks: '',
+    priority: 'Medium'
+  });
+
+  const fetchRequests = async (id: string) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/data/service_requests?studentId=${id}&t=${Date.now()}`);
+      const data = await res.json();
+      setRequests(Array.isArray(data) ? data : []);
+    } catch (e) {
+      toast({ variant: "destructive", title: "Sync Error", description: "Failed to fetch request history." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    const stored = localStorage.getItem('user');
+    if (stored) {
+      const u = JSON.parse(stored);
+      setUser(u);
+      fetchRequests(u.id);
+    }
+  }, []);
+
+  const handleNewRequest = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Request Submitted",
-      description: "Your digital service request has been sent for review.",
-    });
+    if (!user || !formData.type) return;
+
+    setIsSubmitting(true);
+    try {
+      const newReq = {
+        id: 'REQ-' + Math.floor(Math.random() * 10000),
+        studentId: user.id,
+        type: formData.type,
+        remarks: formData.remarks,
+        priority: formData.priority,
+        status: 'Under Review',
+        timestamp: new Date().toISOString()
+      };
+
+      const res = await fetch('/api/data/service_requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newReq)
+      });
+
+      if (res.ok) {
+        toast({ title: "Request Submitted", description: "Sent to administration for processing." });
+        setIsDialogOpen(false);
+        setFormData({ type: '', remarks: '', priority: 'Medium' });
+        fetchRequests(user.id);
+      }
+    } catch (e) {
+      toast({ variant: "destructive", title: "API Error", description: "Could not save request." });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -56,49 +115,70 @@ export default function ServicesPage() {
             <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Campus Services</h1>
             <p className="text-muted-foreground font-medium">Digital requests and document automation.</p>
           </div>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button size="lg" className="shadow-lg shadow-primary/20">
-                <Plus className="mr-2 h-5 w-5" /> New Service Request
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
-              <DialogHeader>
-                <DialogTitle>Apply for Campus Service</DialogTitle>
-                <DialogDescription>Select the type of service or document you require from the administration.</DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleNewRequest} className="space-y-6 pt-4">
-                <div className="space-y-2">
-                  <Label>Service Category</Label>
-                  <Select required>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Choose service type..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="bonafide">Bonafide Certificate</SelectItem>
-                      <SelectItem value="id-reissue">ID Card Reissue</SelectItem>
-                      <SelectItem value="fee-ext">Fee Extension Request</SelectItem>
-                      <SelectItem value="hostel-leave">Hostel Leave Request</SelectItem>
-                      <SelectItem value="bus-pass">Bus Pass Renewal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Purpose / Remarks</Label>
-                  <Textarea placeholder="Explain why you need this service..." className="min-h-[100px]" required />
-                </div>
-                <div className="p-4 bg-muted/50 rounded-xl space-y-3">
-                  <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Automation Note</p>
-                  <p className="text-xs text-muted-foreground italic leading-relaxed">
-                    AI-driven routing will automatically send this request to the relevant department (Office, Accounts, or Warden).
-                  </p>
-                </div>
-                <DialogFooter>
-                  <Button type="submit" className="w-full">Submit Application</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <div className="flex gap-2">
+            <Button variant="outline" size="icon" onClick={() => user && fetchRequests(user.id)} disabled={loading}>
+              <RefreshCcw className={cn("h-4 w-4", loading && "animate-spin")} />
+            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="lg" className="shadow-lg shadow-primary/20">
+                  <Plus className="mr-2 h-5 w-5" /> New Service Request
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Apply for Campus Service</DialogTitle>
+                  <DialogDescription>Select the type of service or document you require from the administration.</DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleNewRequest} className="space-y-6 pt-4">
+                  <div className="space-y-2">
+                    <Label>Service Category</Label>
+                    <Select onValueChange={(v) => setFormData({...formData, type: v})} required>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose service type..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Bonafide Certificate">Bonafide Certificate</SelectItem>
+                        <SelectItem value="ID Card Reissue">ID Card Reissue</SelectItem>
+                        <SelectItem value="Fee Extension Request">Fee Extension Request</SelectItem>
+                        <SelectItem value="Hostel Leave Request">Hostel Leave Request</SelectItem>
+                        <SelectItem value="Bus Pass Renewal">Bus Pass Renewal</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Priority</Label>
+                    <Select onValueChange={(v) => setFormData({...formData, priority: v})} defaultValue="Medium">
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select priority" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Critical">Critical</SelectItem>
+                        <SelectItem value="High">High</SelectItem>
+                        <SelectItem value="Medium">Medium</SelectItem>
+                        <SelectItem value="Low">Low</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Purpose / Remarks</Label>
+                    <Textarea 
+                      placeholder="Explain why you need this service..." 
+                      className="min-h-[100px]" 
+                      value={formData.remarks}
+                      onChange={(e) => setFormData({...formData, remarks: e.target.value})}
+                      required 
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                      {isSubmitting ? <Loader2 className="animate-spin" /> : "Submit Application"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -138,10 +218,6 @@ export default function ServicesPage() {
                 <CardTitle>Request History</CardTitle>
                 <CardDescription>Monitor the approval status of your submitted applications.</CardDescription>
               </div>
-              <div className="relative w-64">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search requests..." className="pl-9 h-9" />
-              </div>
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -156,11 +232,13 @@ export default function ServicesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {requests.map((req) => (
+                {loading ? (
+                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">Syncing history...</TableCell></TableRow>
+                ) : requests.map((req) => (
                   <TableRow key={req.id}>
                     <TableCell className="pl-6 font-mono text-[11px] font-bold">{req.id}</TableCell>
                     <TableCell className="font-semibold">{req.type}</TableCell>
-                    <TableCell className="text-muted-foreground">{new Date(req.timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</TableCell>
+                    <TableCell className="text-muted-foreground">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline" 
@@ -172,14 +250,11 @@ export default function ServicesPage() {
                           'bg-slate-100 text-slate-700'
                         )}
                       >
-                        {req.status === 'Approved' && <CheckCircle2 className="mr-1.5 h-3 w-3" />}
-                        {req.status === 'Under Review' && <Clock className="mr-1.5 h-3 w-3" />}
-                        {req.status === 'Rejected' && <XCircle className="mr-1.5 h-3 w-3" />}
                         {req.status}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="sm" onClick={() => toast({ title: "View Details", description: `Details for ${req.id} opening...` })}>
+                      <Button variant="ghost" size="sm" onClick={() => toast({ title: "Service Details", description: req.remarks || "No additional remarks." })}>
                         Details <ArrowRight className="ml-2 h-3 w-3" />
                       </Button>
                     </TableCell>

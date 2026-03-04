@@ -192,8 +192,9 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
   React.useEffect(() => {
     if (user?.id) {
       fetch(`/api/data/service_requests?studentId=${user.id}`)
-        .then(res => res.json())
-        .then(data => setRequests(Array.isArray(data) ? data : []));
+        .then(res => res.ok ? res.json() : [])
+        .then(data => setRequests(Array.isArray(data) ? data : []))
+        .catch(() => setRequests([]));
     }
   }, [user.id]);
 
@@ -252,7 +253,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
                 <div key={req.id} className="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{req.type}</p>
-                    <p className="text-[10px] text-muted-foreground">Submitted on {new Date(req.timestamp).toLocaleDateString()}</p>
+                    <p className="text-[10px] text-muted-foreground">Submitted on {req.timestamp ? new Date(req.timestamp).toLocaleDateString() : 'N/A'}</p>
                   </div>
                   <Badge variant="outline" className="text-[9px] font-bold">{req.status}</Badge>
                 </div>
@@ -357,8 +358,8 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
   const [grievances, setGrievances] = React.useState<any[]>([]);
 
   React.useEffect(() => {
-    fetch('/api/data/leave_requests').then(r => r.json()).then(data => setLeaves(Array.isArray(data) ? data : []));
-    fetch('/api/data/grievances?category=Hostel').then(r => r.json()).then(data => setGrievances(Array.isArray(data) ? data : []));
+    fetch('/api/data/leave_requests').then(r => r.ok ? r.json() : []).then(data => setLeaves(Array.isArray(data) ? data : [])).catch(() => setLeaves([]));
+    fetch('/api/data/grievances?category=Hostel').then(r => r.ok ? r.json() : []).then(data => setGrievances(Array.isArray(data) ? data : [])).catch(() => setGrievances([]));
   }, []);
 
   const pendingLeaves = leaves.filter(l => l.status === 'Pending').length;
@@ -404,7 +405,7 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y">
-              {leaves.slice(0, 4).map(l => (
+              {leaves.length > 0 ? leaves.slice(0, 4).map(l => (
                 <div key={l.id} className="p-4 flex justify-between items-center">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{l.studentName}</p>
@@ -412,8 +413,9 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
                   </div>
                   <Badge variant="outline" className="text-[9px]">{l.status}</Badge>
                 </div>
-              ))}
-              {leaves.length === 0 && <div className="p-8 text-center text-xs text-muted-foreground italic">No recent leaves.</div>}
+              )) : (
+                <div className="p-8 text-center text-xs text-muted-foreground italic">No recent leaves.</div>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -457,6 +459,9 @@ function TransportAdminDashboard({ stats }: { stats: any }) {
 }
 
 function AdminDashboard({ stats }: { stats: any }) {
+  const trustVal = stats?.trustIndex || 88;
+  const revVal = stats?.totalRevenue || 0;
+
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -465,15 +470,15 @@ function AdminDashboard({ stats }: { stats: any }) {
             <div className="flex justify-between items-start">
               <div className="space-y-1">
                 <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Trust Index</p>
-                <h3 className="text-3xl font-black">{stats?.trustIndex || 88}%</h3>
+                <h3 className="text-3xl font-black">{trustVal}%</h3>
               </div>
               <Brain className="h-6 w-6 text-primary" />
             </div>
-            <Progress value={stats?.trustIndex || 88} className="h-1 mt-4" />
+            <Progress value={trustVal} className="h-1 mt-4" />
           </CardContent>
         </Card>
 
-        <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(1)}k`} icon={CreditCard} />
+        <StatCard label="Total Revenue" value={`₹${(revVal / 1000).toFixed(1)}k`} icon={CreditCard} />
         <StatCard label="System Users" value={stats?.totalUsers || "0"} icon={Users} />
         <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "0"}%`} icon={HomeIcon} />
       </div>

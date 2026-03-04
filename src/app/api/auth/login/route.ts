@@ -15,12 +15,15 @@ export async function POST(request: Request) {
     const dbData = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
     
     // Normalize input
-    const loginId = username?.trim();
+    const loginId = (username || '').trim();
+    if (!loginId) {
+      return NextResponse.json({ success: false, message: 'Identity required' }, { status: 400 });
+    }
     
-    // Check student registry first as it's the primary source for student details
-    const student = dbData.students?.find((s: any) => 
-      s.id?.toLowerCase() === loginId?.toLowerCase() || 
-      s.email?.toLowerCase() === loginId?.toLowerCase()
+    // Check student registry first
+    const student = (dbData.students || []).find((s: any) => 
+      s.id?.toLowerCase() === loginId.toLowerCase() || 
+      s.email?.toLowerCase() === loginId.toLowerCase()
     );
     
     let user;
@@ -33,9 +36,9 @@ export async function POST(request: Request) {
       };
     } else {
       // Fallback to administrative users registry
-      user = dbData.users?.find((u: any) => 
-        u.username?.toLowerCase() === loginId?.toLowerCase() || 
-        u.id?.toLowerCase() === loginId?.toLowerCase()
+      user = (dbData.users || []).find((u: any) => 
+        u.username?.toLowerCase() === loginId.toLowerCase() || 
+        u.id?.toLowerCase() === loginId.toLowerCase()
       );
     }
 
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
           id: user.id,
           name: user.name || 'User',
           username: user.username || user.id,
-          role: user.role || 'Student',
+          role: user.role || (student ? 'Student' : 'User'),
           email: user.email || '',
           course: user.department || user.course || 'Institutional Administration',
           semester: user.semester || 'Academic Year 2024-25',
@@ -61,6 +64,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: 'Invalid credentials' }, { status: 401 });
   } catch (error) {
     console.error('Auth error:', error);
-    return NextResponse.json({ success: false, message: 'Server error' }, { status: 500 });
+    return NextResponse.json({ success: false, message: 'Server error during authentication' }, { status: 500 });
   }
 }

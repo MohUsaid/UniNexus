@@ -20,14 +20,14 @@ export default function TransportAnalyticsPage() {
         fetch('/api/data/transport_allocations?t=' + Date.now()),
         fetch('/api/data/transport_routes?t=' + Date.now())
       ]);
-      const allocations = await allRes.json();
-      const routes = await rteRes.json();
+      const allocations = allRes.ok ? await allRes.json() : [];
+      const routes = rteRes.ok ? await rteRes.json() : [];
 
       const validRoutes = Array.isArray(routes) ? routes : [];
       const validAllocations = Array.isArray(allocations) ? allocations : [];
 
       const utilizationData = validRoutes.map((r: any) => ({
-        name: r.name ? (r.name.split(' ')[0] + ' ' + (r.name.split(' ')[1] || '')) : 'Route',
+        name: r.name ? (String(r.name).split(' ')[0] + ' ' + (String(r.name).split(' ')[1] || '')) : 'Route',
         load: validAllocations.filter((a: any) => a.routeId === r.id).length,
         capacity: r.capacity || 40
       }));
@@ -111,16 +111,18 @@ export default function TransportAnalyticsPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={stats.utilizationData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} fontStyle="bold" />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} fontSize={10} />
                   <YAxis axisLine={false} tickLine={false} fontSize={10} />
                   <Tooltip 
                     cursor={{fill: '#f8fafc'}}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
+                        const data = payload[0]?.payload;
+                        if (!data) return null;
                         return (
                           <div className="bg-white p-3 border rounded-xl shadow-xl text-[10px] font-bold">
-                            <p className="uppercase text-primary">{payload[0].payload.name}</p>
-                            <p className="mt-1">Load: {payload[0].value} / {payload[0].payload.capacity}</p>
+                            <p className="uppercase text-primary">{data.name}</p>
+                            <p className="mt-1">Load: {payload[0].value} / {data.capacity}</p>
                           </div>
                         );
                       }
@@ -129,7 +131,7 @@ export default function TransportAnalyticsPage() {
                   />
                   <Bar dataKey="load" radius={[6, 6, 0, 0]}>
                     {stats.utilizationData.map((entry: any, index: number) => (
-                      <Cell key={`cell-${index}`} fill={entry.load / entry.capacity > 0.8 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} />
+                      <Cell key={`cell-${index}`} fill={entry.load / (entry.capacity || 40) > 0.8 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -145,7 +147,7 @@ export default function TransportAnalyticsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="text-[11px] font-medium leading-relaxed">
-                Route 1 (Vellore Local) is trending at 92% capacity. Institutional rule recommends adding a peak-hour shuttle or resizing fleet.
+                Some geographical corridors are trending above 80% capacity. Simulation recommends fleet resizing for peak nodes.
               </CardContent>
             </Card>
 

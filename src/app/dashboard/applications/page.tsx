@@ -22,9 +22,10 @@ export default function ApplicationsPage() {
     try {
       const response = await fetch('/api/data/applications?t=' + Date.now());
       const data = await response.json();
-      setApps(data);
+      setApps(Array.isArray(data) ? data : []);
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Failed to fetch applications." });
+      setApps([]);
     } finally {
       setLoading(false);
     }
@@ -60,8 +61,8 @@ export default function ApplicationsPage() {
   };
 
   const filteredApps = apps.filter(a => 
-    a.name.toLowerCase().includes(search.toLowerCase()) || 
-    a.id.toLowerCase().includes(search.toLowerCase())
+    (a.name?.toLowerCase() || "").includes(search.toLowerCase()) || 
+    (a.id?.toLowerCase() || "").includes(search.toLowerCase())
   );
 
   return (
@@ -104,7 +105,7 @@ export default function ApplicationsPage() {
               <TableBody>
                 {loading ? (
                   <TableRow><TableCell colSpan={6} className="h-32 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">Fetching Admissions Data...</TableCell></TableRow>
-                ) : filteredApps.map((app) => (
+                ) : filteredApps.length > 0 ? filteredApps.map((app) => (
                   <TableRow key={app.id}>
                     <TableCell className="pl-6 font-mono text-xs">{app.id}</TableCell>
                     <TableCell className="font-medium">{app.name}</TableCell>
@@ -124,7 +125,9 @@ export default function ApplicationsPage() {
                       <Button variant="ghost" size="icon" className="text-red-600" onClick={() => handleAction(app.id, 'Reject')}><XCircle className="h-4 w-4" /></Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                  <TableRow><TableCell colSpan={6} className="h-32 text-center text-muted-foreground italic">No applications found in the institutional registry.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

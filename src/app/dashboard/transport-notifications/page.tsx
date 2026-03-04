@@ -35,10 +35,16 @@ export default function TransportNotificationsPage() {
         fetch('/api/data/transport_routes?t=' + Date.now()),
         fetch('/api/data/transport_notifications?t=' + Date.now())
       ]);
-      setRoutes(await rteRes.json());
-      setHistory(await histRes.json());
+      
+      const routesData = await rteRes.json();
+      const historyData = await histRes.json();
+      
+      setRoutes(Array.isArray(routesData) ? routesData : []);
+      setHistory(Array.isArray(historyData) ? historyData : []);
     } catch (e) {
       console.error(e);
+      setRoutes([]);
+      setHistory([]);
     } finally {
       setLoading(false);
     }
@@ -168,7 +174,7 @@ export default function TransportNotificationsPage() {
               <div className="h-32 flex items-center justify-center"><Loader2 className="animate-spin text-primary" /></div>
             ) : history.length > 0 ? (
               <div className="space-y-4">
-                {history.slice(0, 5).reverse().map((hist) => (
+                {[...history].reverse().slice(0, 5).map((hist) => (
                   <Card key={hist.id} className="border-none shadow-sm hover:shadow-md transition-shadow group">
                     <CardContent className="p-4">
                       <div className="flex justify-between items-start mb-2">

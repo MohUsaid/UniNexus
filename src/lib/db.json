@@ -39,33 +39,11 @@
         "transport": true,
         "fees": true
       }
-    },
-    {
-      "id": "STU-102",
-      "name": "Sarah Jenkins",
-      "department": "MBA Marketing",
-      "contact": "+91-8765432109",
-      "email": "stu-102@uninexus.edu",
-      "status": "Active",
-      "services": {
-        "hostel": true,
-        "transport": false,
-        "fees": true
-      }
     }
   ],
   "hostel_rooms": [
     {
       "id": "101",
-      "type": "Single",
-      "status": "Available",
-      "student": null,
-      "floor": 1,
-      "beds": 1,
-      "availableBeds": 1
-    },
-    {
-      "id": "102",
       "type": "Single",
       "status": "Available",
       "student": null,
@@ -84,8 +62,45 @@
     }
   ],
   "applications": [],
-  "fee_records": [],
-  "service_requests": [],
+  "fee_records": [
+    {
+      "id": "F-101",
+      "studentId": "STU-101",
+      "type": "Tuition",
+      "amount": 15000,
+      "status": "Paid",
+      "date": "2024-08-01"
+    }
+  ],
+  "service_requests": [
+    {
+      "id": "REQ-1001",
+      "studentId": "STU-101",
+      "type": "Bonafide Certificate",
+      "priority": "High",
+      "status": "Under Review",
+      "timestamp": "2024-09-01T10:00:00Z"
+    }
+  ],
   "grievances": [],
-  "transport_routes": []
+  "transport_routes": [
+    {
+      "id": "R-01",
+      "name": "Route 1 (Vellore Local)",
+      "coverage": "Katpadi - Vellore",
+      "busNo": "BUS-VLR-01",
+      "status": "Active"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "TSK-204",
+      "title": "Verify Student ID Documentation",
+      "status": "Assigned",
+      "priority": "High",
+      "due": "Today",
+      "type": "Verification"
+    }
+  ],
+  "circulars": []
 }

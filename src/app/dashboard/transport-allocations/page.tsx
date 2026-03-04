@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { UserPlus, Search, RefreshCcw, Loader2, Trash2, Bus, MapPin, ShieldCheck } from 'lucide-react';
+import { UserPlus, Search, RefreshCcw, Loader2, Trash2, Bus, MapPin, ShieldCheck, UserCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -160,7 +160,7 @@ export default function TransportAllocationsPage() {
                     <Label>Seat Number (Optional)</Label>
                     <Input placeholder="e.g. 12A" value={formData.seatNo} onChange={e => setFormData({...formData, seatNo: e.target.value})} />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  <Button type="submit" className="w-full h-12 font-black uppercase tracking-widest shadow-lg shadow-primary/20" disabled={isSubmitting}>
                     {isSubmitting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
                     Complete Allocation
                   </Button>
@@ -201,9 +201,12 @@ export default function TransportAllocationsPage() {
                   return (
                     <TableRow key={a.id} className="group hover:bg-slate-50 transition-colors">
                       <TableCell className="pl-6 py-4">
-                        <div className="flex flex-col">
-                          <span className="font-bold text-sm">{student?.name || 'Unknown'}</span>
-                          <span className="text-[10px] text-muted-foreground font-mono uppercase">ID: {a.studentId}</span>
+                        <div className="flex items-center gap-3">
+                          <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary"><UserCircle className="h-5 w-5" /></div>
+                          <div className="flex flex-col">
+                            <span className="font-bold text-sm">{student?.name || 'Unknown'}</span>
+                            <span className="text-[10px] text-muted-foreground font-mono uppercase">ID: {a.studentId}</span>
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell>
@@ -219,7 +222,7 @@ export default function TransportAllocationsPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="font-mono text-[10px] bg-slate-50">{a.seatNo || 'ANY'}</Badge>
+                        <Badge variant="outline" className="font-mono text-[10px] bg-slate-50 border-slate-200">{a.seatNo || 'ANY'}</Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
                         <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => handleDelete(a.id)}>

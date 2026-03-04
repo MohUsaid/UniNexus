@@ -82,6 +82,14 @@
       "amount": 15000,
       "status": "Paid",
       "date": "2024-08-01"
+    },
+    {
+      "id": "TF-202",
+      "studentId": "STU-101",
+      "type": "Transport",
+      "amount": 2500,
+      "status": "Pending",
+      "dueDate": "2024-09-15"
     }
   ],
   "service_requests": [],
@@ -94,8 +102,35 @@
       "capacity": 40,
       "status": "Active",
       "stops": [
-        { "name": "Katpadi", "time": "07:30 AM", "capacity": 10 },
-        { "name": "Sathuvachari", "time": "07:45 AM", "capacity": 15 }
+        {
+          "name": "Katpadi",
+          "time": "07:30 AM",
+          "capacity": 10
+        },
+        {
+          "name": "Sathuvachari",
+          "time": "07:45 AM",
+          "capacity": 15
+        }
+      ]
+    },
+    {
+      "id": "R-02",
+      "name": "Route 2 (Ranipet Express)",
+      "busNo": "BUS-VLR-07",
+      "capacity": 35,
+      "status": "Active",
+      "stops": [
+        {
+          "name": "Ranipet Muthukadai",
+          "time": "07:00 AM",
+          "capacity": 12
+        },
+        {
+          "name": "Walajah Road",
+          "time": "07:15 AM",
+          "capacity": 10
+        }
       ]
     }
   ],
@@ -106,18 +141,33 @@
       "license": "TN-23-2020-001",
       "status": "On Duty",
       "assignedBus": "BUS-VLR-01"
+    },
+    {
+      "id": "D-02",
+      "name": "Ravi Shankar",
+      "license": "TN-23-2018-045",
+      "status": "Resting",
+      "assignedBus": "BUS-VLR-07"
     }
   ],
   "transport_allocations": [
     {
-      "id": "AL-01",
+      "id": "AL-1772619037202",
       "studentId": "STU-101",
       "routeId": "R-01",
-      "stopName": "Katpadi",
-      "seatNo": "12"
+      "stopName": "Sathuvachari",
+      "seatNo": "13"
     }
   ],
-  "transport_notifications": [],
+  "transport_notifications": [
+    {
+      "id": "NOT-1",
+      "targetType": "all",
+      "type": "Update",
+      "message": "Welcome to the new academic session fleet. Please ensure your digital IDs are ready for verification.",
+      "timestamp": "2024-08-30T09:00:00Z"
+    }
+  ],
   "tasks": [],
   "circulars": [],
   "leave_requests": [],

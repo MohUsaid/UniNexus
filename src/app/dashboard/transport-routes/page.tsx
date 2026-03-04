@@ -166,14 +166,14 @@ export default function TransportRoutesPage() {
                           </div>
                           <div className="col-span-3 space-y-1">
                             <Label className="text-[9px] uppercase font-bold">Capacity</Label>
-                            <Input type="number" value={stop.capacity} onChange={e => updateStop(index, 'capacity', parseInt(e.target.value))} required />
+                            <Input type="number" value={stop.capacity} onChange={e => updateStop(index, 'capacity', parseInt(e.target.value) || 0)} required />
                           </div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <Button type="submit" className="w-full h-12 shadow-xl shadow-primary/20" disabled={isSubmitting}>
+                  <Button type="submit" className="w-full h-12 shadow-xl shadow-primary/20 font-black uppercase tracking-widest" disabled={isSubmitting}>
                     {isSubmitting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
                     Deploy optimized Route
                   </Button>

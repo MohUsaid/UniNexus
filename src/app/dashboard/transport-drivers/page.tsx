@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { SteeringWheel, ShieldCheck, AlertTriangle, Plus, Loader2, RefreshCcw, MoreVertical, CheckCircle2, UserCheck, Navigation } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, Plus, Loader2, RefreshCcw, MoreVertical, CheckCircle2, UserCheck, Navigation, Users, Bus, Clock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
@@ -58,7 +58,7 @@ export default function TransportDriversPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary uppercase flex items-center gap-2">
-              <SteeringWheel className="h-8 w-8" /> Driver Ops Console
+              <Users className="h-8 w-8" /> Driver Ops Console
             </h1>
             <p className="text-muted-foreground font-medium">Safety monitoring, license verification, and duty logs.</p>
           </div>

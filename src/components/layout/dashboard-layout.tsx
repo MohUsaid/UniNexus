@@ -25,7 +25,9 @@ import {
   FileText,
   MessageSquareHeart,
   ClipboardList,
-  MessageSquare
+  MessageSquare,
+  CalendarDays,
+  MapPin
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -42,7 +44,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/avatar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { User, Role } from '@/lib/types';
@@ -69,12 +71,13 @@ const roleMenus: Record<Role, any[]> = {
   ],
   'Hostel Admin': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Room Allocations', icon: HomeIcon, url: '/dashboard/hostel-allocations' },
+    { title: 'Leave Requests', icon: CalendarDays, url: '/dashboard/hostel-leaves' },
     { title: 'Fee Status', icon: CreditCard, url: '/dashboard/hostel-fees' },
   ],
   'Transport Admin': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
-    { title: 'Routes', icon: Bus, url: '/dashboard/transport-routes' },
+    { title: 'Fleet Routes', icon: MapPin, url: '/dashboard/transport-routes' },
     { title: 'Fee Status', icon: CreditCard, url: '/dashboard/transport-fees' },
   ],
   'Super Admin': [
@@ -122,8 +125,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     const enrollment = studentSpecificData[user.id];
     if (enrollment) {
       menuItems = menuItems.filter(item => {
-        if (item.title === 'Hostel Stay' && !enrollment.hostel) return false;
-        if (item.title === 'Transport' && !enrollment.transport) return false;
+        if (item.title === 'Hostel Stay' && enrollment.hostel === null) return false;
+        if (item.title === 'Transport' && enrollment.transport === null) return false;
         return true;
       });
     }

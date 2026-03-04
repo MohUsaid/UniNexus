@@ -66,6 +66,12 @@ export default function HostelPage() {
     e.preventDefault();
     setLoading(true);
     try {
+      const form = e.target as HTMLFormElement;
+      const type = (form.elements.namedItem('leaveType') as HTMLSelectElement).value;
+      const fromDate = (form.elements.namedItem('fromDate') as HTMLInputElement).value;
+      const toDate = (form.elements.namedItem('toDate') as HTMLInputElement).value;
+      const reason = (form.elements.namedItem('reason') as HTMLTextAreaElement).value;
+
       const res = await fetch('/api/data/leave_requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -73,6 +79,11 @@ export default function HostelPage() {
           id: 'LV-' + Date.now(),
           studentId: user?.id,
           studentName: user?.name,
+          room: roomDetails?.id || 'N/A',
+          type,
+          fromDate,
+          toDate,
+          reason,
           status: 'Pending',
           timestamp: new Date().toISOString()
         })
@@ -92,13 +103,19 @@ export default function HostelPage() {
     e.preventDefault();
     setLoading(true);
     try {
+      const form = e.target as HTMLFormElement;
+      const category = (form.elements.namedItem('category') as HTMLSelectElement).value;
+      const details = (form.elements.namedItem('details') as HTMLTextAreaElement).value;
+
       const res = await fetch('/api/data/grievances', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           id: 'MNT-' + Date.now(),
           studentId: user?.id,
-          category: 'Hostel',
+          studentName: user?.name,
+          category: `Hostel - ${category}`,
+          description: details,
           status: 'Open',
           timestamp: new Date().toISOString()
         })
@@ -128,46 +145,46 @@ export default function HostelPage() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Your Living Space</h1>
-            <p className="text-muted-foreground font-medium">Manage your stay and hostel services.</p>
+            <h1 className="text-4xl font-black tracking-tight font-headline text-primary uppercase">Living Space</h1>
+            <p className="text-muted-foreground font-medium">Manage your campus stay and warden interactions.</p>
           </div>
           <div className="flex gap-2">
             <Dialog open={isLeaveOpen} onOpenChange={setIsLeaveOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="font-bold">
+                <Button variant="outline" size="sm" className="font-bold border-primary text-primary hover:bg-primary/5">
                   <LogOut className="mr-2 h-4 w-4" /> Request Leave
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Apply for Hostel Leave</DialogTitle>
-                  <DialogDescription>Submit your leave details for warden approval.</DialogDescription>
+                  <DialogDescription>Submit your leave details for official warden approval.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleLeaveRequest} className="space-y-4 pt-4">
                   <div className="space-y-2">
                     <Label>Leave Type</Label>
-                    <Select required>
+                    <Select name="leaveType" required>
                       <SelectTrigger><SelectValue placeholder="Select type..." /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="short">Short Leave (1 Day)</SelectItem>
-                        <SelectItem value="weekend">Weekend Leave</SelectItem>
-                        <SelectItem value="vacation">Long Vacation</SelectItem>
+                        <SelectItem value="Short Leave">Short Leave (1 Day)</SelectItem>
+                        <SelectItem value="Weekend">Weekend Leave</SelectItem>
+                        <SelectItem value="Vacation">Long Vacation</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-2">
                       <Label>From Date</Label>
-                      <Input type="date" required />
+                      <Input name="fromDate" type="date" required />
                     </div>
                     <div className="space-y-2">
                       <Label>To Date</Label>
-                      <Input type="date" required />
+                      <Input name="toDate" type="date" required />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label>Reason</Label>
-                    <Textarea placeholder="Explain your reason..." required />
+                    <Textarea name="reason" placeholder="Explain your reason..." required />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="animate-spin" /> : "Submit Leave Request"}
@@ -177,30 +194,31 @@ export default function HostelPage() {
             </Dialog>
             <Dialog open={isReportOpen} onOpenChange={setIsReportOpen}>
               <DialogTrigger asChild>
-                <Button variant="destructive" size="sm" className="font-bold">
+                <Button variant="destructive" size="sm" className="font-bold shadow-lg shadow-destructive/20">
                   <Wrench className="mr-2 h-4 w-4" /> Report Issue
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Report Maintenance Issue</DialogTitle>
-                  <DialogDescription>Let us know if something needs fixing in your room.</DialogDescription>
+                  <DialogDescription>Directly notify the hostel administration for repairs.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleReportIssue} className="space-y-4 pt-4">
                   <div className="space-y-2">
                     <Label>Category</Label>
-                    <Select required>
+                    <Select name="category" required>
                       <SelectTrigger><SelectValue placeholder="What's wrong?" /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="electrical">Electricity / Fan</SelectItem>
-                        <SelectItem value="plumbing">Plumbing / Water</SelectItem>
-                        <SelectItem value="furniture">Furniture / Bed</SelectItem>
+                        <SelectItem value="Electrical">Electricity / Fan</SelectItem>
+                        <SelectItem value="Plumbing">Plumbing / Water</SelectItem>
+                        <SelectItem value="Furniture">Furniture / Bed</SelectItem>
+                        <SelectItem value="WiFi">Internet / Connectivity</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
                     <Label>Details</Label>
-                    <Textarea placeholder="Describe the problem..." required />
+                    <Textarea name="details" placeholder="Describe the problem in detail..." required />
                   </div>
                   <Button type="submit" variant="destructive" className="w-full" disabled={loading}>
                     {loading ? <Loader2 className="animate-spin" /> : "Create Maintenance Ticket"}
@@ -212,17 +230,17 @@ export default function HostelPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatCard label="Room Number" value={roomDetails?.id || "Pending"} icon={HomeIcon} />
-          <StatCard label="Floor" value={roomDetails?.floor || "N/A"} icon={MapPin} />
-          <StatCard label="Type" value={roomDetails?.type || "Standard"} icon={ShieldCheck} />
-          <StatCard label="Hostel Fee" value="Verified" icon={ShieldCheck} description="Session Active" />
+          <StatCard label="Room Number" value={roomDetails?.id || "N/A"} icon={HomeIcon} />
+          <StatCard label="Floor" value={roomDetails?.floor || "1st"} icon={MapPin} />
+          <StatCard label="Occupancy" value={roomDetails?.type || "Standard"} icon={Users} />
+          <StatCard label="System Status" value="Synced" icon={ShieldCheck} description="DB.json persistent" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             <Card className="border-none shadow-sm overflow-hidden">
-              <CardHeader className="pb-4 border-b bg-muted/5">
-                <CardTitle className="text-xl flex items-center gap-2">
+              <CardHeader className="pb-4 border-b bg-slate-50">
+                <CardTitle className="text-xl flex items-center gap-2 font-headline">
                   <UtensilsCrossed className="h-5 w-5 text-primary" /> Daily Mess Schedule
                 </CardTitle>
               </CardHeader>
@@ -246,27 +264,28 @@ export default function HostelPage() {
           </div>
 
           <div className="space-y-8">
-            <Card className="border-none shadow-sm bg-primary text-primary-foreground">
+            <Card className="border-none shadow-sm bg-primary text-primary-foreground overflow-hidden relative">
+              <div className="absolute top-0 right-0 p-4 opacity-10"><Info className="h-16 w-16" /></div>
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2"><Info className="h-5 w-5" /> Quick Notice</CardTitle>
+                <CardTitle className="text-lg flex items-center gap-2 uppercase font-black"><Info className="h-5 w-5" /> Official Notice</CardTitle>
               </CardHeader>
-              <CardContent className="text-xs space-y-4 opacity-90">
+              <CardContent className="text-xs space-y-4 opacity-90 leading-relaxed font-medium">
                 <p>Maintenance scheduled for the water system on <strong>Sept 12th</strong> between 10:00 AM and 02:00 PM.</p>
                 <div className="h-px bg-white/20 w-full" />
-                <p>Curfew is strictly 09:30 PM. Please register leaves in advance.</p>
+                <p>Curfew is strictly 09:30 PM. Please register all overnight leaves 24h in advance via the portal.</p>
               </CardContent>
             </Card>
 
             <Card className="border-none shadow-sm">
-              <CardHeader><CardTitle className="text-lg">Amenities</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="text-lg font-black uppercase tracking-wider text-primary">Amenities Status</CardTitle></CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                  <div className="flex items-center gap-2"><Wifi className="h-4 w-4 text-primary" /><span className="text-xs font-bold">WiFi</span></div>
-                  <Badge className="bg-green-100 text-green-700 border-none text-[9px]">ACTIVE</Badge>
+                <div className="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <div className="flex items-center gap-2"><Wifi className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Campus WiFi</span></div>
+                  <Badge className="bg-green-100 text-green-700 border-none text-[9px] font-black">STABLE</Badge>
                 </div>
-                <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50">
-                  <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Power</span></div>
-                  <Badge className="bg-green-100 text-green-700 border-none text-[9px]">24/7</Badge>
+                <div className="flex justify-between items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <div className="flex items-center gap-2"><Zap className="h-4 w-4 text-primary" /><span className="text-xs font-bold">Back-up Power</span></div>
+                  <Badge className="bg-green-100 text-green-700 border-none text-[9px] font-black">24/7 ACTIVE</Badge>
                 </div>
               </CardContent>
             </Card>

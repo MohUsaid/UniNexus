@@ -28,7 +28,8 @@ import {
   ClipboardList,
   MessageSquare,
   Clock,
-  ShieldAlert
+  ShieldAlert,
+  BadgeCheck
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -189,13 +190,19 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
         <StatCard label="My Attendance" value={`${studentProfile?.attendance || 0}%`} icon={CheckCircle2} />
         <StatCard label="Current CGPA" value={studentProfile?.cgpa || 0} icon={GraduationCap} />
         <StatCard label="Active Requests" value={String(pendingRequests).padStart(2, '0')} icon={FileText} />
-        <StatCard label="Fee Status" value={studentProfile?.services?.fees ? "Review Fees" : "No Dues"} icon={CreditCard} className="bg-amber-50" />
+        <StatCard 
+          label="Admission Status" 
+          value={studentProfile?.status || "Active"} 
+          icon={BadgeCheck} 
+          className="bg-primary/5" 
+          description="Institutional Enrollment"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2">
+            <CardTitle className="text-xl flex items-center gap-2 font-headline">
               <Sparkles className="h-5 w-5 text-primary" /> Personalized AI Insights
             </CardTitle>
           </CardHeader>
@@ -208,7 +215,10 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
             <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
               <div className="flex items-center gap-3">
                 <Brain className="h-5 w-5 text-primary" />
-                <span className="text-xs font-bold uppercase">Learning Pathway</span>
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold uppercase tracking-wider">Learning Pathway</span>
+                  <span className="text-[10px] text-muted-foreground">AI optimized course map</span>
+                </div>
               </div>
               <Button variant="ghost" size="sm" className="text-[10px] font-bold">ANALYZE <ChevronRight className="ml-1 h-3 w-3" /></Button>
             </div>
@@ -217,27 +227,32 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
 
         <Card className="border-none shadow-sm">
           <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2">
+            <CardTitle className="text-xl flex items-center gap-2 font-headline">
               <Activity className="h-5 w-5 text-primary" /> Recent Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y">
               {requests.slice(0, 3).map((req) => (
-                <div key={req.id} className="p-4 flex justify-between items-center">
+                <div key={req.id} className="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{req.type}</p>
-                    <p className="text-[10px] text-muted-foreground">Status updated to {req.status}</p>
+                    <p className="text-[10px] text-muted-foreground">Submitted on {new Date(req.timestamp).toLocaleDateString()}</p>
                   </div>
-                  <Badge variant="outline" className="text-[9px]">{req.status}</Badge>
+                  <Badge variant="outline" className="text-[9px] font-bold">{req.status}</Badge>
                 </div>
               ))}
               {requests.length === 0 && (
                 <div className="p-8 text-center text-muted-foreground text-xs italic">
-                  No recent service activities.
+                  No recent service activities found in your record.
                 </div>
               )}
             </div>
+            {requests.length > 0 && (
+              <Button variant="ghost" className="w-full text-[10px] font-bold uppercase" asChild>
+                <Link href="/dashboard/services">View All Requests</Link>
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>

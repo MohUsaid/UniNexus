@@ -18,6 +18,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { cn } from '@/lib/utils';
 
 export default function FeesPage() {
   const { toast } = useToast();
@@ -101,7 +102,7 @@ export default function FeesPage() {
               <TableBody>
                 {loading ? (
                   <TableRow><TableCell colSpan={6} className="h-32 text-center text-xs font-black uppercase text-muted-foreground">Syncing ledger...</TableCell></TableRow>
-                ) : fees.map((f) => (
+                ) : fees.length > 0 ? fees.map((f) => (
                   <TableRow key={f.id}>
                     <TableCell className="font-mono text-xs font-bold">{f.id}</TableCell>
                     <TableCell className="font-medium">{f.type} Fee</TableCell>
@@ -128,7 +129,9 @@ export default function FeesPage() {
                       )}
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                  <TableRow><TableCell colSpan={6} className="h-32 text-center text-muted-foreground italic">No fee records found.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

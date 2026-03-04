@@ -66,10 +66,28 @@
     {
       "id": "101",
       "type": "Single",
+      "status": "Occupied",
+      "student": "Bobby deol",
+      "floor": 1,
+      "beds": 1,
+      "availableBeds": 0
+    },
+    {
+      "id": "102",
+      "type": "Single",
       "status": "Available",
       "student": null,
       "floor": 1,
       "beds": 1,
+      "availableBeds": 1
+    },
+    {
+      "id": "103",
+      "type": "Shared",
+      "status": "Partial",
+      "student": "Diass",
+      "floor": 1,
+      "beds": 2,
       "availableBeds": 1
     },
     {
@@ -80,6 +98,24 @@
       "floor": 2,
       "beds": 2,
       "availableBeds": 2
+    },
+    {
+      "id": "202",
+      "type": "Shared",
+      "status": "Available",
+      "student": null,
+      "floor": 2,
+      "beds": 2,
+      "availableBeds": 2
+    },
+    {
+      "id": "301",
+      "type": "Dorm",
+      "status": "Available",
+      "student": null,
+      "floor": 3,
+      "beds": 4,
+      "availableBeds": 4
     }
   ],
   "fee_records": [

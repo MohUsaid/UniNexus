@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -12,11 +11,9 @@ import {
   Search, 
   Grid, 
   List, 
-  CheckCircle2,
   ShieldCheck,
   Loader2,
   RefreshCcw,
-  User as UserIcon,
   Plus
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';

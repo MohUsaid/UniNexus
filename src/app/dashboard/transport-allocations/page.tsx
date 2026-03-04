@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -40,9 +39,13 @@ export default function TransportAllocationsPage() {
         fetch('/api/data/students?t=' + Date.now()),
         fetch('/api/data/transport_routes?t=' + Date.now())
       ]);
-      setAllocations(await allRes.json());
-      setStudents(await stuRes.json());
-      setRoutes(await rteRes.json());
+      const allocationsData = await allRes.json();
+      const studentsData = await stuRes.json();
+      const routesData = await rteRes.json();
+
+      setAllocations(Array.isArray(allocationsData) ? allocationsData : []);
+      setStudents(Array.isArray(studentsData) ? studentsData : []);
+      setRoutes(Array.isArray(routesData) ? routesData : []);
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Failed to load data." });
     } finally {
@@ -91,10 +94,14 @@ export default function TransportAllocationsPage() {
   };
 
   const selectedRoute = routes.find(r => r.id === formData.routeId);
-  const filteredAllocations = allocations.filter(a => 
-    a.studentId?.toLowerCase().includes(search.toLowerCase()) || 
-    students.find(s => s.id === a.studentId)?.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredAllocations = allocations.filter(a => {
+    const searchLower = search.toLowerCase();
+    const student = students.find(s => s.id === a.studentId);
+    return (
+      a.studentId?.toLowerCase().includes(searchLower) || 
+      student?.name?.toLowerCase().includes(searchLower)
+    );
+  });
 
   return (
     <DashboardLayout>

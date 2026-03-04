@@ -1,10 +1,9 @@
-
 "use client"
 
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Cell as PieCell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { TrendingUp, Users, Bus, AlertCircle, Loader2, RefreshCcw, Map } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,17 +23,20 @@ export default function TransportAnalyticsPage() {
       const allocations = await allRes.json();
       const routes = await rteRes.json();
 
-      const utilizationData = routes.map((r: any) => ({
-        name: r.name.split(' ')[0] + ' ' + (r.name.split(' ')[1] || ''),
-        load: allocations.filter((a: any) => a.routeId === r.id).length,
+      const validRoutes = Array.isArray(routes) ? routes : [];
+      const validAllocations = Array.isArray(allocations) ? allocations : [];
+
+      const utilizationData = validRoutes.map((r: any) => ({
+        name: r.name ? (r.name.split(' ')[0] + ' ' + (r.name.split(' ')[1] || '')) : 'Route',
+        load: validAllocations.filter((a: any) => a.routeId === r.id).length,
         capacity: r.capacity || 40
       }));
 
       setStats({
         utilizationData,
-        totalPassengers: allocations.length,
-        fleetSize: routes.length,
-        avgUtilization: Math.round((allocations.length / (routes.length * 40)) * 100) || 0
+        totalPassengers: validAllocations.length,
+        fleetSize: validRoutes.length,
+        avgUtilization: validRoutes.length > 0 ? Math.round((validAllocations.length / (validRoutes.length * 40)) * 100) : 0
       });
     } catch (e) {
       console.error(e);
@@ -47,7 +49,7 @@ export default function TransportAnalyticsPage() {
     fetchAnalytics();
   }, []);
 
-  if (loading) {
+  if (loading || !stats) {
     return (
       <DashboardLayout>
         <div className="h-64 flex flex-col items-center justify-center gap-4">
@@ -74,7 +76,7 @@ export default function TransportAnalyticsPage() {
             <CardContent className="p-6 space-y-1">
               <p className="text-[10px] font-black uppercase text-primary/70 tracking-widest">Fleet Utilization</p>
               <div className="flex items-baseline gap-2">
-                <h3 className="text-3xl font-black">{stats.avgUtilization}%</h3>
+                <h3 className="text-3xl font-black">{stats.avgUtilization || 0}%</h3>
                 <TrendingUp className="h-4 w-4 text-green-600" />
               </div>
             </CardContent>
@@ -82,13 +84,13 @@ export default function TransportAnalyticsPage() {
           <Card className="border-none shadow-sm">
             <CardContent className="p-6 space-y-1">
               <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Daily Ridership</p>
-              <h3 className="text-3xl font-black">{stats.totalPassengers}</h3>
+              <h3 className="text-3xl font-black">{stats.totalPassengers || 0}</h3>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm">
             <CardContent className="p-6 space-y-1">
               <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Active Corridors</p>
-              <h3 className="text-3xl font-black">{stats.fleetSize}</h3>
+              <h3 className="text-3xl font-black">{stats.fleetSize || 0}</h3>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm">

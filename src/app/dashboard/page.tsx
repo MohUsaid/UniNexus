@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -85,12 +84,16 @@ export default function DashboardPage() {
     setIsMounted(true);
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
-      if (parsedUser.role === 'Student') {
-        fetchStudentProfile(parsedUser.id);
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        if (parsedUser.role === 'Student') {
+          fetchStudentProfile(parsedUser.id);
+        }
+        fetchStats();
+      } catch (e) {
+        router.push('/login');
       }
-      fetchStats();
     } else {
       router.push('/login');
     }
@@ -105,8 +108,9 @@ export default function DashboardPage() {
     );
   }
 
+  const firstName = user.name ? user.name.split(' ')[0] : 'User';
   const roleTitle = user.role === 'Student' 
-    ? `Hi, ${user.name ? user.name.split(' ')[0] : 'Student'}!` 
+    ? `Hi, ${firstName}!` 
     : `${user.role || 'User'} Portal`;
 
   return (
@@ -150,7 +154,7 @@ export default function DashboardPage() {
                     <div className="p-8 text-center space-y-6">
                       <Avatar className="h-32 w-32 mx-auto border-4 border-primary/10 shadow-xl">
                         <AvatarImage src={`https://picsum.photos/seed/${user.id}/200/200`} />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
                       </Avatar>
                       <div className="space-y-1">
                         <h2 className="text-2xl font-black text-foreground">{user.name}</h2>
@@ -171,7 +175,7 @@ export default function DashboardPage() {
         </div>
 
         {user.role === 'Student' && <StudentDashboard user={user} studentProfile={studentProfile} />}
-        {(user.role === 'Office Staff' || user.role === 'Super Admin') && <StaffDashboard stats={stats} />}
+        {(user.role === 'Office Staff') && <StaffDashboard stats={stats} />}
         {user.role === 'Hostel Admin' && <HostelAdminDashboard stats={stats} />}
         {user.role === 'Transport Admin' && <TransportAdminDashboard stats={stats} />}
         {user.role === 'Super Admin' && <AdminDashboard stats={stats} />}
@@ -186,9 +190,11 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
   const [requests, setRequests] = React.useState<any[]>([]);
 
   React.useEffect(() => {
-    fetch(`/api/data/service_requests?studentId=${user.id}`)
-      .then(res => res.json())
-      .then(data => setRequests(Array.isArray(data) ? data : []));
+    if (user?.id) {
+      fetch(`/api/data/service_requests?studentId=${user.id}`)
+        .then(res => res.json())
+        .then(data => setRequests(Array.isArray(data) ? data : []));
+    }
   }, [user.id]);
 
   const pendingRequests = requests.filter(r => r.status === 'Under Review').length;
@@ -218,7 +224,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
           <CardContent className="space-y-4">
             <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
               <p className="text-sm font-medium leading-relaxed">
-                Based on your current attendance of <strong>{studentProfile?.attendance}%</strong>, you are in the safe zone. Maintaining this will ensure eligibility for all end-semester certifications.
+                Based on your current attendance of <strong>{studentProfile?.attendance || 0}%</strong>, you are in the safe zone. Maintaining this will ensure eligibility for all end-semester certifications.
               </p>
             </div>
             <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
@@ -242,7 +248,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
           </CardHeader>
           <CardContent className="p-0">
             <div className="divide-y">
-              {requests.slice(0, 3).map((req) => (
+              {requests.length > 0 ? requests.slice(0, 3).map((req) => (
                 <div key={req.id} className="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
                   <div className="space-y-1">
                     <p className="text-xs font-bold">{req.type}</p>
@@ -250,8 +256,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
                   </div>
                   <Badge variant="outline" className="text-[9px] font-bold">{req.status}</Badge>
                 </div>
-              ))}
-              {requests.length === 0 && (
+              )) : (
                 <div className="p-8 text-center text-muted-foreground text-xs italic">
                   No recent service activities found in your record.
                 </div>
@@ -352,8 +357,8 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
   const [grievances, setGrievances] = React.useState<any[]>([]);
 
   React.useEffect(() => {
-    fetch('/api/data/leave_requests').then(r => r.json()).then(setLeaves);
-    fetch('/api/data/grievances?category=Hostel').then(r => r.json()).then(setGrievances);
+    fetch('/api/data/leave_requests').then(r => r.json()).then(data => setLeaves(Array.isArray(data) ? data : []));
+    fetch('/api/data/grievances?category=Hostel').then(r => r.json()).then(data => setGrievances(Array.isArray(data) ? data : []));
   }, []);
 
   const pendingLeaves = leaves.filter(l => l.status === 'Pending').length;
@@ -408,6 +413,7 @@ function HostelAdminDashboard({ stats }: { stats: any }) {
                   <Badge variant="outline" className="text-[9px]">{l.status}</Badge>
                 </div>
               ))}
+              {leaves.length === 0 && <div className="p-8 text-center text-xs text-muted-foreground italic">No recent leaves.</div>}
             </div>
           </CardContent>
         </Card>
@@ -468,8 +474,8 @@ function AdminDashboard({ stats }: { stats: any }) {
         </Card>
 
         <StatCard label="Total Revenue" value={`₹${((stats?.totalRevenue || 0) / 1000).toFixed(1)}k`} icon={CreditCard} />
-        <StatCard label="System Users" value={stats?.totalUsers || "..."} icon={Users} />
-        <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "..."}%`} icon={HomeIcon} />
+        <StatCard label="System Users" value={stats?.totalUsers || "0"} icon={Users} />
+        <StatCard label="Hostel Occupancy" value={`${stats?.hostelOccupancy || "0"}%`} icon={HomeIcon} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

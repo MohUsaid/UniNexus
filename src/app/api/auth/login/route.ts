@@ -14,19 +14,29 @@ export async function POST(request: Request) {
 
     const dbData = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
     
+    // Normalize input
+    const loginId = username?.trim();
+    
     // Check student registry first as it's the primary source for student details
-    let student = dbData.students?.find((s: any) => s.id === username || s.email === username);
+    const student = dbData.students?.find((s: any) => 
+      s.id?.toLowerCase() === loginId?.toLowerCase() || 
+      s.email?.toLowerCase() === loginId?.toLowerCase()
+    );
+    
     let user;
 
     if (student) {
       user = {
         ...student,
-        role: 'Student', // Force student role for registry matches
+        role: 'Student', 
         username: student.id
       };
     } else {
       // Fallback to administrative users registry
-      user = dbData.users.find((u: any) => u.username === username || u.id === username);
+      user = dbData.users?.find((u: any) => 
+        u.username?.toLowerCase() === loginId?.toLowerCase() || 
+        u.id?.toLowerCase() === loginId?.toLowerCase()
+      );
     }
 
     // Hardcoded password 'password' for all users in prototype
@@ -37,9 +47,9 @@ export async function POST(request: Request) {
           id: user.id,
           name: user.name || 'User',
           username: user.username || user.id,
-          role: user.role || 'Student', // Default to Student if role is missing
+          role: user.role || 'Student',
           email: user.email || '',
-          course: user.department || user.course || '',
+          course: user.department || user.course || 'Institutional Administration',
           semester: user.semester || 'Academic Year 2024-25',
           attendance: user.attendance || 0,
           cgpa: user.cgpa || 0,

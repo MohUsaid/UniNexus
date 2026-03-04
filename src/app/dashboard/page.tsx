@@ -31,7 +31,8 @@ import {
   ShieldAlert,
   BadgeCheck,
   MapPin,
-  Bus
+  Bus,
+  CalendarDays
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';

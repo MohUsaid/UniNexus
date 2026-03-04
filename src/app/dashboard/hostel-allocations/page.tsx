@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -232,7 +233,7 @@ export default function HostelAllocationsPage() {
                       <Label>Floor</Label>
                       <Input 
                         type="number" 
-                        value={isNaN(newRoom.floor) ? '' : newRoom.floor} 
+                        value={isNaN(newRoom.floor) ? '' : String(newRoom.floor)} 
                         onChange={e => setNewRoom({...newRoom, floor: parseInt(e.target.value) || 0})} 
                       />
                     </div>
@@ -240,7 +241,7 @@ export default function HostelAllocationsPage() {
                       <Label>Beds</Label>
                       <Input 
                         type="number" 
-                        value={isNaN(newRoom.beds) ? '' : newRoom.beds} 
+                        value={isNaN(newRoom.beds) ? '' : String(newRoom.beds)} 
                         onChange={e => setNewRoom({...newRoom, beds: parseInt(e.target.value) || 0})} 
                       />
                     </div>
@@ -320,7 +321,7 @@ export default function HostelAllocationsPage() {
         </div>
 
         <div className="flex flex-col md:flex-row gap-4 items-center bg-white p-4 rounded-xl border shadow-sm">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative flex-1 max-sm:w-full max-w-sm">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
               placeholder="Search room or student..." 

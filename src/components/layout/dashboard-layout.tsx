@@ -23,7 +23,7 @@ import {
   Clock,
   AlertCircle,
   FileText,
-  MessageSquareHeart,
+  LifeBuoy,
   ClipboardList,
   MessageSquare,
   CalendarDays,
@@ -60,7 +60,7 @@ const roleMenus: Record<Role, any[]> = {
   'Student': [
     { title: 'Dashboard', icon: LayoutDashboard, url: '/dashboard' },
     { title: 'Campus Services', icon: FileText, url: '/dashboard/services' },
-    { title: 'Support & Issues', icon: MessageSquareHeart, url: '/dashboard/grievances' },
+    { title: 'Support & Issues', icon: LifeBuoy, url: '/dashboard/grievances' },
     { title: 'Hostel Stay', icon: HomeIcon, url: '/dashboard/hostel' },
     { title: 'Transport', icon: Bus, url: '/dashboard/transport' },
     { title: 'Fees & Billing', icon: CreditCard, url: '/dashboard/fees' },

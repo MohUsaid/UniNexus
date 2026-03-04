@@ -2,6 +2,7 @@
 "use client"
 
 import * as React from 'react';
+import { cn } from '@/lib/utils';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
@@ -18,7 +19,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { cn } from '@/lib/utils';
 
 export default function FeesPage() {
   const { toast } = useToast();

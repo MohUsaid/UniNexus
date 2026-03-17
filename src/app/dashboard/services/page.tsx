@@ -18,7 +18,8 @@ import {
   IdCard,
   Home,
   Loader2,
-  RefreshCcw
+  RefreshCcw,
+  Monitor
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -143,6 +144,7 @@ export default function ServicesPage() {
                         <SelectItem value="Fee Extension Request">Fee Extension Request</SelectItem>
                         <SelectItem value="Hostel Leave Request">Hostel Leave Request</SelectItem>
                         <SelectItem value="Bus Pass Renewal">Bus Pass Renewal</SelectItem>
+                        <SelectItem value="IT / Portal Support">IT / Portal Support (Login/Password)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -163,7 +165,7 @@ export default function ServicesPage() {
                   <div className="space-y-2">
                     <Label>Purpose / Remarks</Label>
                     <Textarea 
-                      placeholder="Explain why you need this service..." 
+                      placeholder="Explain the issue or purpose (e.g., Login problems, Password reset)..." 
                       className="min-h-[100px]" 
                       value={formData.remarks}
                       onChange={(e) => setFormData({...formData, remarks: e.target.value})}
@@ -181,23 +183,23 @@ export default function ServicesPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
             <CardHeader className="pb-2">
               <FileText className="h-8 w-8 text-primary mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg">Bonafide Certificate</CardTitle>
+              <CardTitle className="text-lg">Bonafide</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">Standardized document for bank, passport, or internship purposes. 24h approval time.</p>
+              <p className="text-[10px] text-muted-foreground">Standardized documents for bank or passport. 24h approval.</p>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
             <CardHeader className="pb-2">
               <IdCard className="h-8 w-8 text-primary mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg">ID Card Reissue</CardTitle>
+              <CardTitle className="text-lg">ID Card</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">Lost or damaged your card? Request a high-security digital or physical reissue.</p>
+              <p className="text-[10px] text-muted-foreground">Lost or damaged card? Request a high-security reissue.</p>
             </CardContent>
           </Card>
           <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
@@ -206,7 +208,16 @@ export default function ServicesPage() {
               <CardTitle className="text-lg">Hostel Leave</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-xs text-muted-foreground">Mandatory for staying out after curfew or weekend trips. Auto-routed to Warden.</p>
+              <p className="text-[10px] text-muted-foreground">Stay out after curfew or weekend trips. Auto-routed to Warden.</p>
+            </CardContent>
+          </Card>
+          <Card className="border-none shadow-sm bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer group border-l-4 border-l-amber-500">
+            <CardHeader className="pb-2">
+              <Monitor className="h-8 w-8 text-amber-600 mb-2 transition-transform group-hover:scale-110" />
+              <CardTitle className="text-lg text-amber-900">IT / Portal Support</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-[10px] text-amber-800/70 font-medium">Report login issues or password resets for fast-track IT response.</p>
             </CardContent>
           </Card>
         </div>
@@ -234,16 +245,16 @@ export default function ServicesPage() {
               <TableBody>
                 {loading ? (
                   <TableRow><TableCell colSpan={5} className="h-32 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">Syncing history...</TableCell></TableRow>
-                ) : requests.map((req) => (
+                ) : requests.length > 0 ? requests.map((req) => (
                   <TableRow key={req.id}>
                     <TableCell className="pl-6 font-mono text-[11px] font-bold">{req.id}</TableCell>
-                    <TableCell className="font-semibold">{req.type}</TableCell>
-                    <TableCell className="text-muted-foreground">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
+                    <TableCell className="font-semibold text-xs">{req.type}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline" 
                         className={cn(
-                          "px-3 py-1 border-none shadow-sm",
+                          "px-3 py-1 border-none shadow-sm text-[10px] font-bold uppercase",
                           req.status === 'Approved' ? 'bg-green-100 text-green-700' :
                           req.status === 'Under Review' ? 'bg-amber-100 text-amber-700' :
                           req.status === 'Rejected' ? 'bg-red-100 text-red-700' :
@@ -259,7 +270,9 @@ export default function ServicesPage() {
                       </Button>
                     </TableCell>
                   </TableRow>
-                ))}
+                )) : (
+                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-muted-foreground italic text-xs">No service requests found.</TableCell></TableRow>
+                )}
               </TableBody>
             </Table>
           </CardContent>

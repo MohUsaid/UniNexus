@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -27,7 +28,7 @@ export default function WorkflowDesignerPage() {
             <Button variant="outline" size="lg" className="font-bold">
               <RotateCcw className="mr-2 h-4 w-4" /> Rollback (v1.8)
             </Button>
-            <Button size="lg" className="shadow-lg shadow-primary/20 font-bold uppercase tracking-widest">
+            <Button size="lg" className="shadow-lg shadow-primary/20 font-bold uppercase tracking-widest" onClick={() => toast({ title: "Deployment Sync", description: "Active workflow changes pushed to production nodes." })}>
               <Save className="mr-2 h-5 w-5" /> Deploy Workflow
             </Button>
           </div>
@@ -37,7 +38,7 @@ export default function WorkflowDesignerPage() {
           <div className="space-y-4">
             <h3 className="text-[10px] font-black uppercase text-muted-foreground tracking-widest px-1">Service Pipelines</h3>
             <div className="space-y-2">
-              {['Bonafide Issuance', 'TC Workflow', 'Grievance Routing', 'Fee Refund Flow'].map((flow) => (
+              {['Bonafide Issuance', 'TC Workflow', 'Grievance Routing', 'Fee Refund Flow', 'IT Support Flow'].map((flow) => (
                 <button
                   key={flow}
                   onClick={() => setActiveWorkflow(flow)}
@@ -62,18 +63,18 @@ export default function WorkflowDesignerPage() {
             <div className="relative z-10 flex flex-col items-center gap-8 w-full max-w-lg p-8">
               <div className="w-48 p-4 bg-white border-2 border-primary rounded-2xl shadow-sm text-center relative group">
                 <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[8px] font-black">START</Badge>
-                <p className="text-xs font-bold">Student Submits</p>
+                <p className="text-xs font-bold">{activeWorkflow === 'IT Support Flow' ? 'Ticket Raised' : 'Student Submits'}</p>
                 <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 h-8 w-0.5 bg-primary" />
               </div>
 
               <div className="w-64 p-5 bg-white border-2 border-slate-200 rounded-2xl shadow-md space-y-3 relative group hover:border-primary transition-colors">
                 <div className="flex justify-between items-start">
-                  <Badge variant="secondary" className="text-[8px] font-black">OFFICE ADMIN</Badge>
+                  <Badge variant="secondary" className="text-[8px] font-black">{activeWorkflow === 'IT Support Flow' ? 'SYS ADMIN' : 'OFFICE ADMIN'}</Badge>
                   <GitBranch className="h-4 w-4 text-muted-foreground" />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-tight">Eligibility Verification</p>
+                <p className="text-xs font-bold uppercase tracking-tight">{activeWorkflow === 'IT Support Flow' ? 'Technical Triaging' : 'Eligibility Verification'}</p>
                 <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-medium">
-                  <ShieldAlert className="h-3 w-3 text-amber-500" /> Auto-check: Dues & Conduct
+                  <ShieldAlert className="h-3 w-3 text-amber-500" /> {activeWorkflow === 'IT Support Flow' ? 'Auto-verify ID node' : 'Auto-check: Dues & Conduct'}
                 </div>
                 <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 h-8 w-0.5 bg-slate-200 group-hover:bg-primary transition-colors" />
               </div>
@@ -93,7 +94,7 @@ export default function WorkflowDesignerPage() {
                  </div>
                  <div>
                     <p className="text-[8px] font-black text-green-600 uppercase tracking-widest">SUCCESS</p>
-                    <p className="text-xs font-bold">Auto-sign & PDF Generation</p>
+                    <p className="text-xs font-bold">{activeWorkflow === 'IT Support Flow' ? 'Key Reset / Node Access' : 'Auto-sign & PDF Generation'}</p>
                  </div>
               </div>
 

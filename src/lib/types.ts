@@ -31,7 +31,7 @@ export interface FeeRecord {
 
 export interface ServiceRequest {
   id: string;
-  type: 'Bonafide Certificate' | 'ID Card Reissue' | 'Fee Extension' | 'Hostel Leave' | 'Bus Pass Renewal';
+  type: 'Bonafide Certificate' | 'ID Card Reissue' | 'Fee Extension' | 'Hostel Leave' | 'Bus Pass Renewal' | 'IT / Portal Support';
   status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected';
   timestamp: string;
   remarks?: string;

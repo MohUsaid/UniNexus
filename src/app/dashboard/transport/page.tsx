@@ -3,7 +3,7 @@
 
 import * as React from 'react';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   Bus, 
@@ -64,7 +64,7 @@ export default function TransportPage() {
     try {
       const res = await fetch(`/api/data/transport_requests?studentId=${id}&t=${Date.now()}`);
       const data = await res.json();
-      setRequests(Array.isArray(data) ? data.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
+      setRequests(Array.isArray(data) ? data.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -248,7 +248,7 @@ export default function TransportPage() {
 
             <Dialog open={isTrackOpen} onOpenChange={setIsTrackOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" className="font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/20 h-11 px-6 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all">
+                <Button size="sm" className="font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/20 h-11 px-6 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all text-white">
                   <Navigation className="mr-2 h-4 w-4" /> Live Tracking
                 </Button>
               </DialogTrigger>

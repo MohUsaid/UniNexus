@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -7,7 +6,21 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Download, Filter, CreditCard, AlertCircle, FileText, RefreshCcw, Loader2, MoreVertical, CheckCircle } from 'lucide-react';
+import { 
+  Search, 
+  Download, 
+  Filter, 
+  CreditCard, 
+  AlertCircle, 
+  FileText, 
+  RefreshCcw, 
+  Loader2, 
+  MoreVertical, 
+  CheckCircle,
+  Smartphone,
+  Building2,
+  Calendar
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { useToast } from '@/hooks/use-toast';
@@ -48,7 +61,12 @@ export default function OfficeFeesPage() {
       const response = await fetch('/api/data/fee_records', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...record, status: newStatus })
+        body: JSON.stringify({ 
+          ...record, 
+          status: newStatus,
+          date: newStatus === 'Paid' ? new Date().toISOString().split('T')[0] : record.date,
+          paymentMethod: newStatus === 'Paid' ? (record.paymentMethod || 'Manual Override') : record.paymentMethod
+        })
       });
       if (response.ok) {
         toast({ title: "Status Updated", description: `Record ${record.id} set to ${newStatus}.` });
@@ -63,13 +81,6 @@ export default function OfficeFeesPage() {
     toast({
       title: `Exporting ${type}`,
       description: `Generating institutional ${type} report for ${filteredRecords.length} records...`,
-    });
-  };
-
-  const handleReceipt = (id: string) => {
-    toast({
-      title: "Generating Receipt",
-      description: `Digital receipt for record ${id} is being generated for printing.`,
     });
   };
 
@@ -94,7 +105,7 @@ export default function OfficeFeesPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight font-headline text-primary uppercase">Fee Monitoring</h1>
-            <p className="text-muted-foreground font-medium">Real-time financial status across campus services.</p>
+            <p className="text-muted-foreground font-medium">Real-time financial status and collection audit logs.</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => handleExport('CSV')}><Download className="mr-2 h-4 w-4" /> CSV</Button>
@@ -118,10 +129,16 @@ export default function OfficeFeesPage() {
               <Input placeholder="Search student ID..." className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant={filterStatus === 'all' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('all')}>All</Badge>
-              <Badge variant={filterStatus === 'Paid' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Paid')}>Paid</Badge>
-              <Badge variant={filterStatus === 'Pending' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Pending')}>Pending</Badge>
-              <Badge variant={filterStatus === 'Overdue' ? 'default' : 'outline'} className="text-[10px] font-black uppercase tracking-widest cursor-pointer" onClick={() => setFilterStatus('Overdue')}>Overdue</Badge>
+              {['all', 'Paid', 'Pending', 'Overdue'].map((s) => (
+                <Badge 
+                  key={s}
+                  variant={filterStatus === s ? 'default' : 'outline'} 
+                  className="text-[10px] font-black uppercase tracking-widest cursor-pointer px-3" 
+                  onClick={() => setFilterStatus(s as any)}
+                >
+                  {s}
+                </Badge>
+              ))}
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -130,9 +147,9 @@ export default function OfficeFeesPage() {
                 <TableRow>
                   <TableHead className="pl-6">Record ID</TableHead>
                   <TableHead>Student ID</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead>Segment & Method</TableHead>
                   <TableHead>Amount</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>Settlement Date</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right pr-6">Action</TableHead>
                 </TableRow>
@@ -144,14 +161,26 @@ export default function OfficeFeesPage() {
                   <TableRow key={f.id} className="group hover:bg-slate-50 transition-colors">
                     <TableCell className="pl-6 font-mono text-xs font-bold">{f.id}</TableCell>
                     <TableCell className="font-mono text-xs">{f.studentId}</TableCell>
-                    <TableCell className="font-medium">{f.type}</TableCell>
-                    <TableCell className="font-bold">₹{f.amount?.toLocaleString()}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs">{f.date || f.dueDate}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col">
+                        <span className="font-bold text-xs uppercase">{f.type}</span>
+                        {f.paymentMethod && (
+                          <div className="flex items-center gap-1 text-[9px] font-black text-muted-foreground uppercase mt-0.5">
+                            {f.paymentMethod === 'UPI' ? <Smartphone className="h-2.5 w-2.5" /> : f.paymentMethod === 'Card' ? <CreditCard className="h-2.5 w-2.5" /> : <Building2 className="h-2.5 w-2.5" />}
+                            {f.paymentMethod}
+                          </div>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-black text-sm">₹{f.amount?.toLocaleString()}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs font-medium flex items-center gap-1">
+                      <Calendar className="h-3 w-3" /> {f.date || f.dueDate}
+                    </TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline"
                         className={cn(
-                          "px-3 py-1 border-none shadow-sm font-bold text-[10px] uppercase",
+                          "px-3 py-1 border-none shadow-sm font-black text-[9px] uppercase tracking-widest",
                           f.status === 'Paid' ? 'bg-green-100 text-green-700' :
                           f.status === 'Overdue' ? 'bg-red-100 text-red-700' :
                           'bg-amber-100 text-amber-700'
@@ -165,24 +194,24 @@ export default function OfficeFeesPage() {
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon"><MoreVertical className="h-4 w-4" /></Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleReceipt(f.id)}>
+                        <DropdownMenuContent align="end" className="w-48 rounded-xl p-2">
+                          <DropdownMenuItem onClick={() => toast({ title: "Receipt Generated", description: `Pushing invoice ${f.id} to print node.` })}>
                             <FileText className="mr-2 h-4 w-4" /> Print Receipt
                           </DropdownMenuItem>
                           {f.status !== 'Paid' && (
-                            <DropdownMenuItem onClick={() => handleUpdateStatus(f, 'Paid')}>
-                              <CheckCircle className="mr-2 h-4 w-4 text-green-600" /> Mark as Paid
+                            <DropdownMenuItem onClick={() => handleUpdateStatus(f, 'Paid')} className="text-green-600 font-bold">
+                              <CheckCircle className="mr-2 h-4 w-4" /> Manual Reconcile
                             </DropdownMenuItem>
                           )}
-                          <DropdownMenuItem className="text-destructive" onClick={() => handleUpdateStatus(f, 'Overdue')}>
-                            <AlertCircle className="mr-2 h-4 w-4" /> Mark Overdue
+                          <DropdownMenuItem className="text-destructive font-bold" onClick={() => handleUpdateStatus(f, 'Overdue')}>
+                            <AlertCircle className="mr-2 h-4 w-4" /> Mark Delinquent
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-muted-foreground italic">No fee records found.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-muted-foreground italic">No financial records detected in current query.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

@@ -30,6 +30,8 @@ export interface FeeRecord {
   status: 'Paid' | 'Pending' | 'Overdue';
   dueDate: string;
   date?: string;
+  paymentMethod?: 'UPI' | 'Card' | 'Net Banking';
+  paidDate?: string;
 }
 
 export interface ServiceRequest {

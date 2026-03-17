@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Filter, Search, Bell, FileText, Download, CheckCircle2, RefreshCcw, Loader2 } from 'lucide-react';
+import { Filter, Search, Bell, FileText, Download, CheckCircle2, RefreshCcw, Loader2, Smartphone, CreditCard, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -53,7 +53,12 @@ export default function HostelFeesPage() {
       const response = await fetch('/api/data/fee_records', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...record, status, date: status === 'Paid' ? new Date().toISOString().split('T')[0] : record.date })
+        body: JSON.stringify({ 
+          ...record, 
+          status, 
+          date: status === 'Paid' ? new Date().toISOString().split('T')[0] : record.date,
+          paymentMethod: status === 'Paid' ? (record.paymentMethod || 'Warden Direct') : record.paymentMethod
+        })
       });
       if (response.ok) {
         toast({ title: "Status Updated", description: "Ledger entry synchronized with institutional database." });
@@ -62,20 +67,6 @@ export default function HostelFeesPage() {
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Failed to update record." });
     }
-  };
-
-  const handleNotify = (sid: string) => {
-    toast({
-      title: "Notification Sent",
-      description: `Payment reminder sent to student ${sid} via email node.`,
-    });
-  };
-
-  const handleReceipt = (id: string) => {
-    toast({
-      title: "Generating Receipt",
-      description: `Digital receipt for transaction ${id} is being generated.`,
-    });
   };
 
   return (
@@ -109,20 +100,20 @@ export default function HostelFeesPage() {
                 />
               </div>
               <Select value={filter} onValueChange={setFilter}>
-                <SelectTrigger className="w-[140px] h-10">
+                <SelectTrigger className="w-[140px] h-10 font-bold uppercase text-[10px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="paid">Paid</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="overdue">Overdue</SelectItem>
+                  <SelectItem value="Paid">Paid</SelectItem>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Overdue">Overdue</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex gap-2">
-               <Badge className="bg-green-100 text-green-700 hover:bg-green-100 px-3 py-1">₹{fees.filter(d => d.status === 'Paid').reduce((a, b) => a + b.amount, 0).toLocaleString()} Collected</Badge>
-               <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 px-3 py-1">₹{fees.filter(d => d.status !== 'Paid').reduce((a, b) => a + b.amount, 0).toLocaleString()} Pending</Badge>
+               <Badge className="bg-green-100 text-green-700 hover:bg-green-100 px-3 py-1 font-black text-[10px] uppercase">₹{fees.filter(d => d.status === 'Paid').reduce((a, b) => a + b.amount, 0).toLocaleString()} Collected</Badge>
+               <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 px-3 py-1 font-black text-[10px] uppercase">₹{fees.filter(d => d.status !== 'Paid').reduce((a, b) => a + b.amount, 0).toLocaleString()} Pending</Badge>
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -131,6 +122,7 @@ export default function HostelFeesPage() {
                 <TableRow>
                   <TableHead className="pl-6">Invoice ID</TableHead>
                   <TableHead>Student ID</TableHead>
+                  <TableHead>Method</TableHead>
                   <TableHead>Amount</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Status</TableHead>
@@ -139,18 +131,26 @@ export default function HostelFeesPage() {
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={6} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing Ledger...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground italic">Syncing Ledger...</TableCell></TableRow>
                 ) : filteredData.length > 0 ? filteredData.map((item) => (
                   <TableRow key={item.id} className="hover:bg-slate-50 transition-colors group">
-                    <TableCell className="pl-6 py-4 font-mono text-xs font-bold">{item.id}</TableCell>
+                    <TableCell className="pl-6 py-4 font-mono text-xs font-bold text-primary">{item.id}</TableCell>
                     <TableCell className="font-mono text-xs">{item.studentId}</TableCell>
-                    <TableCell className="font-bold text-sm">₹{item.amount.toLocaleString()}</TableCell>
-                    <TableCell className="text-xs text-muted-foreground">{item.date || item.dueDate}</TableCell>
+                    <TableCell>
+                      {item.paymentMethod ? (
+                        <div className="flex items-center gap-1 text-[9px] font-black uppercase text-muted-foreground">
+                          {item.paymentMethod === 'UPI' ? <Smartphone className="h-2.5 w-2.5" /> : item.paymentMethod === 'Card' ? <CreditCard className="h-2.5 w-2.5" /> : <Building2 className="h-2.5 w-2.5" />}
+                          {item.paymentMethod}
+                        </div>
+                      ) : <span className="text-[9px] opacity-40">--</span>}
+                    </TableCell>
+                    <TableCell className="font-black text-sm">₹{item.amount.toLocaleString()}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground font-medium">{item.date || item.dueDate}</TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline" 
                         className={cn(
-                          "text-[10px] font-black uppercase tracking-widest border-none px-3",
+                          "text-[9px] font-black uppercase tracking-widest border-none px-3 py-1",
                           item.status === 'Paid' ? 'bg-green-100 text-green-700' :
                           item.status === 'Overdue' ? 'bg-red-100 text-red-700' :
                           'bg-amber-100 text-amber-700'
@@ -162,12 +162,12 @@ export default function HostelFeesPage() {
                     <TableCell className="text-right pr-6">
                       <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         {item.status === 'Paid' ? (
-                          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold" onClick={() => handleReceipt(item.id)}>
+                          <Button variant="ghost" size="sm" className="h-8 text-[10px] font-black uppercase" onClick={() => toast({ title: "Invoicing", description: "Receipt generation logic in progress." })}>
                             <FileText className="h-3 w-3 mr-1" /> Receipt
                           </Button>
                         ) : (
                           <>
-                            <Button variant="ghost" size="sm" className="h-8 text-[10px] font-bold text-primary" onClick={() => handleNotify(item.studentId)}>
+                            <Button variant="ghost" size="sm" className="h-8 text-[10px] font-black uppercase text-primary" onClick={() => toast({ title: "Alert Dispatch", description: "Reminder sent to student portal." })}>
                               <Bell className="h-3 w-3 mr-1" /> Notify
                             </Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600" onClick={() => handleUpdateStatus(item, 'Paid')}><CheckCircle2 className="h-4 w-4" /></Button>
@@ -177,11 +177,7 @@ export default function HostelFeesPage() {
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow>
-                    <TableCell colSpan={6} className="h-32 text-center text-muted-foreground italic">
-                      No matching records found in institutional database.
-                    </TableCell>
-                  </TableRow>
+                  <TableRow><TableCell colSpan={7} className="h-32 text-center text-muted-foreground italic">No matching records found in institutional database.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

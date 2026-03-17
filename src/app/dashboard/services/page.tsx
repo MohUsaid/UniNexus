@@ -110,32 +110,32 @@ export default function ServicesPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8 animate-in fade-in duration-500">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 className="text-4xl font-black tracking-tight font-headline text-primary">Campus Services</h1>
-            <p className="text-muted-foreground font-medium">Digital requests and document automation.</p>
+      <div className="space-y-10 animate-in fade-in duration-500 pb-12">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="space-y-1">
+            <h1 className="text-5xl font-black tracking-tighter text-primary uppercase">Campus Services</h1>
+            <p className="text-muted-foreground font-bold text-sm uppercase tracking-[0.2em] opacity-70">Document Automation & Support Node</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="icon" onClick={() => user && fetchRequests(user.id)} disabled={loading}>
-              <RefreshCcw className={cn("h-4 w-4", loading && "animate-spin")} />
+          <div className="flex gap-3">
+            <Button variant="outline" size="icon" onClick={() => user && fetchRequests(user.id)} disabled={loading} className="h-12 w-12 rounded-2xl border-2">
+              <RefreshCcw className={cn("h-5 w-5", loading && "animate-spin")} />
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button size="lg" className="shadow-lg shadow-primary/20">
-                  <Plus className="mr-2 h-5 w-5" /> New Service Request
+                <Button size="lg" className="shadow-2xl shadow-primary/30 font-black text-[10px] uppercase tracking-widest h-12 px-8 rounded-2xl bg-primary">
+                  <Plus className="mr-2 h-5 w-5" /> New Service Node
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader>
-                  <DialogTitle>Apply for Campus Service</DialogTitle>
-                  <DialogDescription>Select the type of service or document you require from the administration.</DialogDescription>
+              <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] border-none shadow-2xl">
+                <DialogHeader className="p-4">
+                  <DialogTitle className="text-3xl font-black uppercase tracking-tighter text-primary">Apply for Service</DialogTitle>
+                  <DialogDescription className="font-bold text-xs uppercase tracking-widest opacity-60">Initialize institutional document workflow.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleNewRequest} className="space-y-6 pt-4">
+                <form onSubmit={handleNewRequest} className="space-y-6 p-4">
                   <div className="space-y-2">
-                    <Label>Service Category</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Service Category</Label>
                     <Select onValueChange={(v) => setFormData({...formData, type: v})} required>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-12 rounded-2xl bg-slate-50 border-slate-100 font-bold">
                         <SelectValue placeholder="Choose service type..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -149,9 +149,9 @@ export default function ServicesPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Priority</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Priority</Label>
                     <Select onValueChange={(v) => setFormData({...formData, priority: v})} defaultValue="Medium">
-                      <SelectTrigger>
+                      <SelectTrigger className="h-12 rounded-2xl bg-slate-50 border-slate-100 font-bold">
                         <SelectValue placeholder="Select priority" />
                       </SelectTrigger>
                       <SelectContent>
@@ -163,98 +163,81 @@ export default function ServicesPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Purpose / Remarks</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Purpose / Remarks</Label>
                     <Textarea 
-                      placeholder="Explain the issue or purpose (e.g., Login problems, Password reset)..." 
-                      className="min-h-[100px]" 
+                      placeholder="Explain the purpose in detail..." 
+                      className="min-h-[120px] rounded-2xl bg-slate-50 border-slate-100 font-medium" 
                       value={formData.remarks}
                       onChange={(e) => setFormData({...formData, remarks: e.target.value})}
                       required 
                     />
                   </div>
-                  <DialogFooter>
-                    <Button type="submit" className="w-full" disabled={isSubmitting}>
-                      {isSubmitting ? <Loader2 className="animate-spin" /> : "Submit Application"}
-                    </Button>
-                  </DialogFooter>
+                  <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/20" disabled={isSubmitting}>
+                    {isSubmitting ? <Loader2 className="animate-spin" /> : "Deploy Application Node"}
+                  </Button>
                 </form>
               </DialogContent>
             </Dialog>
           </div>
         </div>
 
+        {/* Visual Category Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
-            <CardHeader className="pb-2">
-              <FileText className="h-8 w-8 text-primary mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg">Bonafide</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-[10px] text-muted-foreground">Standardized documents for bank or passport. 24h approval.</p>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
-            <CardHeader className="pb-2">
-              <IdCard className="h-8 w-8 text-primary mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg">ID Card</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-[10px] text-muted-foreground">Lost or damaged card? Request a high-security reissue.</p>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm bg-primary/5 hover:bg-primary/10 transition-colors cursor-pointer group">
-            <CardHeader className="pb-2">
-              <Home className="h-8 w-8 text-primary mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg">Hostel Leave</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-[10px] text-muted-foreground">Stay out after curfew or weekend trips. Auto-routed to Warden.</p>
-            </CardContent>
-          </Card>
-          <Card className="border-none shadow-sm bg-amber-50 hover:bg-amber-100 transition-colors cursor-pointer group border-l-4 border-l-amber-500">
-            <CardHeader className="pb-2">
-              <Monitor className="h-8 w-8 text-amber-600 mb-2 transition-transform group-hover:scale-110" />
-              <CardTitle className="text-lg text-amber-900">IT / Portal Support</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-[10px] text-amber-800/70 font-medium">Report login issues or password resets for fast-track IT response.</p>
-            </CardContent>
-          </Card>
+          {[
+            { title: 'Bonafide', icon: FileText, desc: 'Institutional verification for bank/passport.', color: 'bg-primary/5', iconColor: 'text-primary' },
+            { title: 'ID Card', icon: IdCard, desc: 'High-security reissue for lost/damaged IDs.', color: 'bg-blue-50', iconColor: 'text-blue-600' },
+            { title: 'Hostel Leave', icon: Home, desc: 'Authorized absence requests for residents.', color: 'bg-indigo-50', iconColor: 'text-indigo-600' },
+            { title: 'IT Support', icon: Monitor, desc: 'Fast-track resolution for portal/login nodes.', color: 'bg-amber-50', iconColor: 'text-amber-600', border: 'border-l-4 border-l-amber-500' }
+          ].map((cat, i) => (
+            <Card key={i} className={cn("border-none shadow-sm hover:shadow-2xl transition-all cursor-pointer group rounded-[2rem] overflow-hidden", cat.color, cat.border)}>
+              <CardHeader className="pb-4">
+                <div className={cn("h-14 w-14 rounded-2xl flex items-center justify-center mb-4 shadow-inner group-hover:scale-110 transition-transform", cat.iconColor, "bg-white")}>
+                  <cat.icon className="h-7 w-7" />
+                </div>
+                <CardTitle className="text-xl font-black tracking-tight uppercase">{cat.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase leading-relaxed tracking-wider opacity-70">{cat.desc}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
+        {/* Request History Node */}
+        <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden">
+          <CardHeader className="bg-slate-50/50 border-b p-8">
             <div className="flex justify-between items-center">
               <div>
-                <CardTitle>Request History</CardTitle>
-                <CardDescription>Monitor the approval status of your submitted applications.</CardDescription>
+                <CardTitle className="text-2xl font-black uppercase tracking-tighter">Request History</CardTitle>
+                <CardDescription className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Status surveillance of institutional nodes.</CardDescription>
               </div>
+              <Badge variant="outline" className="bg-white px-4 py-1.5 font-black text-[9px] uppercase border-slate-200">{requests.length} Total Nodes</Badge>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-slate-50/80">
                 <TableRow>
-                  <TableHead className="pl-6">Request ID</TableHead>
-                  <TableHead>Service Type</TableHead>
-                  <TableHead>Date Submitted</TableHead>
-                  <TableHead>Current Status</TableHead>
-                  <TableHead className="text-right pr-6">Action</TableHead>
+                  <TableHead className="pl-8 py-5 text-[10px] font-black uppercase tracking-widest">ID Node</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Service Type</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Timestamp</TableHead>
+                  <TableHead className="text-[10px] font-black uppercase tracking-widest">Status</TableHead>
+                  <TableHead className="text-right pr-8 text-[10px] font-black uppercase tracking-widest">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {loading ? (
-                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-xs font-black uppercase tracking-widest text-muted-foreground">Syncing history...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="h-48 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground animate-pulse italic">Synchronizing Service Registry...</TableCell></TableRow>
                 ) : requests.length > 0 ? requests.map((req) => (
-                  <TableRow key={req.id}>
-                    <TableCell className="pl-6 font-mono text-[11px] font-bold">{req.id}</TableCell>
-                    <TableCell className="font-semibold text-xs">{req.type}</TableCell>
-                    <TableCell className="text-muted-foreground text-xs">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
+                  <TableRow key={req.id} className="hover:bg-slate-50/50 transition-colors group">
+                    <TableCell className="pl-8 py-6 font-mono text-[11px] font-black text-primary group-hover:scale-105 transition-transform origin-left">{req.id}</TableCell>
+                    <TableCell className="font-black text-xs uppercase text-slate-800">{req.type}</TableCell>
+                    <TableCell className="text-muted-foreground text-xs font-bold uppercase">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
                     <TableCell>
                       <Badge 
                         variant="outline" 
                         className={cn(
-                          "px-3 py-1 border-none shadow-sm text-[10px] font-bold uppercase",
+                          "px-4 py-1.5 border-none shadow-sm text-[9px] font-black uppercase tracking-widest",
                           req.status === 'Approved' ? 'bg-green-100 text-green-700' :
                           req.status === 'Under Review' ? 'bg-amber-100 text-amber-700' :
                           req.status === 'Rejected' ? 'bg-red-100 text-red-700' :
@@ -264,14 +247,14 @@ export default function ServicesPage() {
                         {req.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <Button variant="ghost" size="sm" onClick={() => toast({ title: "Service Details", description: req.remarks || "No additional remarks." })}>
-                        Details <ArrowRight className="ml-2 h-3 w-3" />
+                    <TableCell className="text-right pr-8">
+                      <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase tracking-widest hover:bg-primary/5 h-10 px-4" onClick={() => toast({ title: "Service Details", description: req.remarks || "No additional remarks." })}>
+                        Inspect <ArrowRight className="ml-2 h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={5} className="h-32 text-center text-muted-foreground italic text-xs">No service requests found.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="h-48 text-center text-muted-foreground italic text-xs font-bold uppercase opacity-40">No institutional service requests detected in registry.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

@@ -120,25 +120,31 @@ export default function DashboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8 animate-in fade-in duration-500">
+        {/* Modern Header Node */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 text-slate-900 print:hidden">
-          <div>
-            <h1 className="text-4xl font-black tracking-tight font-headline text-primary mb-1 uppercase tracking-tighter">
+          <div className="space-y-1">
+            <h1 className="text-5xl font-black tracking-tighter text-primary uppercase leading-tight">
               {roleTitle}
             </h1>
-            <p className="text-muted-foreground font-bold text-sm tracking-tight">
-              {user.role === 'Student' 
-                ? `Academic Pulse • ${user.semester || 'Academic Year 2024-25'}` 
-                : `Welcome back, ${user.name}. Institutional metrics are synced.`}
-            </p>
+            <div className="flex items-center gap-3">
+              <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary font-black text-[9px] px-3 py-1 tracking-widest">
+                {user.role === 'Student' ? 'ACADEMIC PULSE' : 'INSTITUTIONAL HUB'}
+              </Badge>
+              <p className="text-muted-foreground font-bold text-xs tracking-tight uppercase opacity-60">
+                {user.role === 'Student' 
+                  ? `${user.semester || 'Session 2024-25'} • Vellore Node` 
+                  : `Welcome back, ${user.name}. Institutional metrics are synced.`}
+              </p>
+            </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => window.print()} className="font-black text-[10px] uppercase">
+            <Button variant="outline" size="sm" onClick={() => window.print()} className="font-black text-[10px] uppercase h-11 px-6 rounded-2xl border-2 hover:bg-slate-50">
               <FileText className="mr-2 h-4 w-4" /> System Audit
             </Button>
             {user.role === 'Student' && (
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="shadow-lg shadow-primary/20 font-black text-[10px] uppercase tracking-widest">
+                  <Button size="sm" className="shadow-2xl shadow-primary/30 font-black text-[10px] uppercase tracking-widest h-11 px-8 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all">
                     <IdCard className="mr-2 h-4 w-4" /> Digital ID
                   </Button>
                 </DialogTrigger>
@@ -147,28 +153,36 @@ export default function DashboardPage() {
                     <DialogTitle>Digital Student ID</DialogTitle>
                     <DialogDescription>Electronic identification card for campus verification.</DialogDescription>
                   </DialogHeader>
-                  <div className="bg-white rounded-3xl shadow-2xl overflow-hidden relative border-none">
-                    <div className="bg-primary p-6 text-white flex justify-between items-center relative overflow-hidden">
-                      <div className="relative z-10 flex items-center gap-2">
-                        <GraduationCap className="h-6 w-6" />
-                        <span className="font-black text-lg tracking-tight uppercase">UniNexus AI</span>
+                  <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden relative border-none">
+                    <div className="bg-primary p-8 text-white flex justify-between items-start relative overflow-hidden">
+                      <div className="absolute top-0 right-0 p-4 opacity-10"><GraduationCap className="h-32 w-32 -mr-8 -mt-8" /></div>
+                      <div className="relative z-10 flex flex-col gap-1">
+                        <div className="flex items-center gap-2">
+                          <GraduationCap className="h-6 w-6" />
+                          <span className="font-black text-xl tracking-tighter uppercase">UniNexus AI</span>
+                        </div>
+                        <span className="text-[8px] font-black tracking-[0.3em] opacity-70">ACADEMIC YEAR 2024-25</span>
                       </div>
-                      <Badge variant="outline" className="border-white/30 text-white bg-white/10 font-black text-[8px]">STUDENT ID</Badge>
+                      <Badge variant="outline" className="border-white/30 text-white bg-white/10 font-black text-[8px] px-3">STUDENT ID</Badge>
                     </div>
-                    <div className="p-8 text-center space-y-6">
-                      <Avatar className="h-32 w-32 mx-auto border-4 border-primary/10 shadow-xl">
-                        <AvatarImage src={`https://picsum.photos/seed/${user.id}/200/200`} />
-                        <AvatarFallback>{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
-                      </Avatar>
+                    <div className="p-10 text-center space-y-8">
+                      <div className="relative inline-block">
+                        <Avatar className="h-40 w-40 mx-auto border-[6px] border-white shadow-2xl bg-white relative z-10">
+                          <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
+                          <AvatarFallback className="text-5xl font-black">{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
+                        </Avatar>
+                        <div className="absolute inset-0 bg-primary/10 rounded-full blur-3xl" />
+                      </div>
                       <div className="space-y-1">
-                        <h2 className="text-2xl font-black text-foreground">{user.name}</h2>
-                        <p className="text-primary font-bold text-sm tracking-wide uppercase">{user.course || 'Enrolled Student'}</p>
+                        <h2 className="text-3xl font-black text-slate-900 tracking-tight uppercase">{user.name}</h2>
+                        <p className="text-primary font-black text-[10px] tracking-[0.2em] uppercase">{user.course || 'Enrolled Student'}</p>
                       </div>
-                      <div className="flex flex-col items-center justify-center p-6 bg-slate-50 rounded-2xl border-2 border-slate-100">
-                        <QrCode className="h-24 w-24 text-primary opacity-80" />
+                      <div className="flex flex-col items-center justify-center p-8 bg-slate-50 rounded-[2rem] border-2 border-slate-100 shadow-inner group transition-all hover:bg-white hover:border-primary/20">
+                        <QrCode className="h-28 w-24 text-primary opacity-80 group-hover:opacity-100 transition-opacity" />
+                        <p className="mt-4 font-mono text-[10px] font-bold text-muted-foreground">{user.id}</p>
                       </div>
-                      <div className="flex items-center justify-center gap-2 text-[10px] font-black text-green-600 bg-green-50 py-2 rounded-full px-4 uppercase tracking-widest">
-                        <ShieldCheck className="h-3 w-3" /> Verified Dynamic Identity
+                      <div className="flex items-center justify-center gap-2 text-[10px] font-black text-green-600 bg-green-50 py-3 rounded-full px-6 uppercase tracking-[0.1em] border border-green-100">
+                        <ShieldCheck className="h-4 w-4" /> Verified Identity Node
                       </div>
                     </div>
                   </div>
@@ -205,71 +219,106 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
   const pendingRequests = requests.filter(r => r.status === 'Under Review').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* High-Fidelity Stats Node */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard label="My Attendance" value={`${studentProfile?.attendance || 0}%`} icon={CheckCircle2} />
-        <StatCard label="Current CGPA" value={studentProfile?.cgpa || 0} icon={GraduationCap} />
-        <StatCard label="Active Requests" value={String(pendingRequests).padStart(2, '0')} icon={FileText} />
+        <StatCard 
+          label="My Attendance" 
+          value={`${studentProfile?.attendance || 0}%`} 
+          icon={CheckCircle2} 
+          description="Consistent Presence"
+          className="bg-white border-b-4 border-b-primary shadow-xl"
+        />
+        <StatCard 
+          label="Current CGPA" 
+          value={studentProfile?.cgpa || 0} 
+          icon={GraduationCap} 
+          description="Academic Standing"
+          className="bg-white border-b-4 border-b-blue-500 shadow-xl"
+        />
+        <StatCard 
+          label="Active Requests" 
+          value={String(pendingRequests).padStart(2, '0')} 
+          icon={FileText} 
+          description="Administrative Queue"
+          className="bg-white border-b-4 border-b-amber-500 shadow-xl"
+        />
         <StatCard 
           label="Admission Status" 
           value={studentProfile?.status || "Active"} 
           icon={BadgeCheck} 
-          className="bg-primary/5" 
-          description="Institutional Enrollment"
+          description="Institutional Sync"
+          className="bg-primary text-white border-none shadow-2xl shadow-primary/20"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase font-black tracking-tight">
-              <Sparkles className="h-5 w-5 text-primary" /> Personalized AI Insights
+        {/* Premium AI Insights */}
+        <Card className="border-none shadow-2xl bg-white overflow-hidden relative group">
+          <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><Brain className="h-32 w-32" /></div>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-2xl flex items-center gap-3 font-black uppercase tracking-tight text-slate-900">
+              <Sparkles className="h-6 w-6 text-primary animate-pulse" /> Neural Insights
             </CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest opacity-60">Personalized AI Academic Analysis</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 rounded-xl bg-primary/5 border border-primary/10">
-              <p className="text-sm font-medium leading-relaxed">
-                Based on your current attendance of <strong>{studentProfile?.attendance || 0}%</strong>, you are in the safe zone. Maintaining this will ensure eligibility for all end-semester certifications.
+          <CardContent className="space-y-6">
+            <div className="p-6 rounded-[2rem] bg-gradient-to-br from-primary/5 to-blue-50 border border-primary/10 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1.5 h-full bg-primary" />
+              <p className="text-sm font-bold text-slate-800 leading-relaxed italic">
+                "Your attendance of <strong>{studentProfile?.attendance || 0}%</strong> is optimal. Statistical data suggests maintaining this will result in a <strong>+0.2 GPA</strong> boost by finals."
               </p>
             </div>
-            <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border">
-              <div className="flex items-center gap-3">
-                <Brain className="h-5 w-5 text-primary" />
+            <div className="flex items-center justify-between p-5 rounded-[1.5rem] bg-slate-50 border-2 border-slate-100 group transition-all hover:bg-white hover:border-primary/20 hover:shadow-lg">
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner"><Brain className="h-6 w-6" /></div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-black uppercase tracking-widest">Learning Pathway</span>
-                  <span className="text-[10px] text-muted-foreground font-bold">AI optimized course map</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-primary">Learning Pathway</span>
+                  <span className="text-xs text-muted-foreground font-bold">Optimized course map node</span>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" className="text-[10px] font-black uppercase">Analyze <ChevronRight className="ml-1 h-3 w-3" /></Button>
+              <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase h-9 px-4 rounded-xl hover:bg-primary/5">Analyze <ChevronRight className="ml-1 h-3 w-3" /></Button>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm">
-          <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2 font-headline uppercase font-black tracking-tight">
-              <Activity className="h-5 w-5 text-primary" /> Recent Activity
+        {/* Activity Stream */}
+        <Card className="border-none shadow-2xl bg-white overflow-hidden">
+          <CardHeader className="pb-4 border-b bg-slate-50/50">
+            <CardTitle className="text-2xl flex items-center gap-3 font-black uppercase tracking-tight text-slate-900">
+              <Activity className="h-6 w-6 text-primary" /> Data Stream
             </CardTitle>
+            <CardDescription className="text-[10px] font-bold uppercase tracking-widest opacity-60">Recent Service interactions</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y">
-              {requests.length > 0 ? requests.slice(0, 3).map((req) => (
-                <div key={req.id} className="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold">{req.type}</p>
-                    <p className="text-[10px] text-muted-foreground font-bold uppercase">Submitted on {req.timestamp ? new Date(req.timestamp).toLocaleDateString() : 'N/A'}</p>
+            <div className="divide-y divide-slate-100">
+              {requests.length > 0 ? requests.slice(0, 4).map((req) => (
+                <div key={req.id} className="p-5 flex justify-between items-center hover:bg-slate-50/80 transition-colors group">
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-black text-slate-800 uppercase group-hover:text-primary transition-colors">{req.type}</p>
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-bold uppercase tracking-tight">
+                      <Clock className="h-3 w-3" /> {req.timestamp ? new Date(req.timestamp).toLocaleDateString() : 'N/A'}
+                    </div>
                   </div>
-                  <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-none bg-slate-100">{req.status}</Badge>
+                  <Badge className={cn(
+                    "px-4 py-1.5 border-none text-[9px] font-black uppercase tracking-widest shadow-sm",
+                    req.status === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                  )}>
+                    {req.status}
+                  </Badge>
                 </div>
               )) : (
-                <div className="p-8 text-center text-muted-foreground text-[10px] uppercase font-black tracking-widest italic">
-                  No recent service activities found.
+                <div className="p-16 text-center space-y-4">
+                  <Activity className="h-12 w-12 text-slate-200 mx-auto" />
+                  <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest italic">
+                    No recent service nodes detected.
+                  </p>
                 </div>
               )}
             </div>
             {requests.length > 0 && (
-              <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-widest h-12" asChild>
-                <Link href="/dashboard/services">View All Requests</Link>
+              <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-[0.2em] h-14 bg-slate-50/50 border-t hover:bg-slate-50" asChild>
+                <Link href="/dashboard/services">Access Full Archive <ChevronRight className="ml-2 h-3 w-3" /></Link>
               </Button>
             )}
           </CardContent>

@@ -8,7 +8,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User as UserIcon, Mail, Phone, MapPin, GraduationCap, Loader2, Camera, ShieldCheck, BadgeCheck, IdCard, Calendar, RefreshCcw, Activity } from 'lucide-react';
+import { 
+  User as UserIcon, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  GraduationCap, 
+  Loader2, 
+  Camera, 
+  ShieldCheck, 
+  BadgeCheck, 
+  IdCard, 
+  Calendar, 
+  RefreshCcw, 
+  Activity,
+  Clock 
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -112,7 +127,7 @@ export default function ProfilePage() {
                 <div className="absolute inset-0 bg-white/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-all duration-500" />
                 <Avatar className="h-48 w-44 border-[12px] border-white shadow-2xl bg-white relative z-10 rounded-[3rem]">
                   <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
-                  <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name.charAt(0)}</AvatarFallback>
+                  <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
                 </Avatar>
                 <div className="absolute -bottom-2 -right-2 bg-primary p-3 rounded-2xl shadow-xl text-white z-20 cursor-pointer hover:scale-110 transition-transform">
                   <Camera className="h-5 w-5" />

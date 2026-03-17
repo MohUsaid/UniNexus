@@ -105,7 +105,17 @@
       "timestamp": "2026-03-05T04:50:12.234Z"
     }
   ],
-  "grievances": [],
+  "grievances": [
+    {
+      "id": "MNT-1773773349733",
+      "studentId": "STU-101",
+      "studentName": "Bobby deol",
+      "category": "Hostel - WiFi",
+      "description": "slow network\n",
+      "status": "Open",
+      "timestamp": "2026-03-17T18:49:09.733Z"
+    }
+  ],
   "transport_routes": [
     {
       "id": "R-01",
@@ -197,7 +207,20 @@
       "timestamp": "2026-03-05T08:54:28.028Z"
     }
   ],
-  "leave_requests": [],
+  "leave_requests": [
+    {
+      "id": "LV-1773773290537",
+      "studentId": "STU-101",
+      "studentName": "Bobby deol",
+      "room": "101",
+      "type": "Vacation",
+      "fromDate": "2026-03-20",
+      "toDate": "2026-03-29",
+      "reason": "Personal reason\n",
+      "status": "Pending",
+      "timestamp": "2026-03-17T18:48:10.537Z"
+    }
+  ],
   "transport_absences": [],
   "applications": [
     {

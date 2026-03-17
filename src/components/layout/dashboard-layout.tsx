@@ -33,7 +33,8 @@ import {
   TrendingUp,
   BellRing,
   UserPlus,
-  Workflow
+  Workflow,
+  Inbox
 } from 'lucide-react';
 import { 
   Sidebar, 
@@ -85,6 +86,7 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'Overview', icon: LayoutDashboard, url: '/dashboard' },
     { title: 'Route Planner', icon: MapPin, url: '/dashboard/transport-routes' },
     { title: 'Seat Allocations', icon: UserPlus, url: '/dashboard/transport-allocations' },
+    { title: 'Service Queue', icon: Inbox, url: '/dashboard/transport-requests' },
     { title: 'Staff Ops', icon: Navigation, url: '/dashboard/transport-drivers' },
     { title: 'Fleet Analytics', icon: TrendingUp, url: '/dashboard/transport-analytics' },
     { title: 'Transit Alerts', icon: BellRing, url: '/dashboard/transport-notifications' },
@@ -105,6 +107,7 @@ const roleMenus: Record<Role, any[]> = {
     { title: 'Leave Registry', icon: CalendarDays, url: '/dashboard/hostel-leaves' },
     { title: 'Fleet Planner', icon: MapPin, url: '/dashboard/transport-routes' },
     { title: 'Seat Mapping', icon: UserPlus, url: '/dashboard/transport-allocations' },
+    { title: 'Service Queue', icon: Inbox, url: '/dashboard/transport-requests' },
     { title: 'Staff Analytics', icon: TrendingUp, url: '/dashboard/transport-analytics' },
   ],
 };

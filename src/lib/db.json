@@ -30,6 +30,13 @@
       "name": "Bobby deol",
       "role": "Student",
       "email": "stu-101@uninexus.edu"
+    },
+    {
+      "id": "STU-102",
+      "username": "diass",
+      "name": "Diass",
+      "role": "Student",
+      "email": "diass@uninexus.edu"
     }
   ],
   "students": [
@@ -49,8 +56,23 @@
       }
     },
     {
-      "id": "MCA-25",
+      "id": "STU-102",
       "name": "Diass",
+      "department": "B.Arch",
+      "contact": "+91-90000-11111",
+      "email": "diass@uninexus.edu",
+      "status": "Active",
+      "attendance": 90,
+      "cgpa": 3.5,
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "MCA-25",
+      "name": "Marko",
       "department": "MCA",
       "contact": "",
       "status": "Active",
@@ -58,7 +80,7 @@
       "cgpa": 3.4,
       "email": "mca-25@uninexus.edu",
       "services": {
-        "hostel": true,
+        "hostel": false,
         "transport": false,
         "fees": true
       }
@@ -73,6 +95,15 @@
       "floor": 1,
       "beds": 1,
       "availableBeds": 0
+    },
+    {
+      "id": "302",
+      "type": "Shared",
+      "floor": 2,
+      "beds": 10,
+      "status": "Partial",
+      "student": "Diass",
+      "availableBeds": 9
     }
   ],
   "fee_records": [
@@ -103,6 +134,33 @@
       "priority": "High",
       "status": "Approved",
       "timestamp": "2026-03-05T04:50:12.234Z"
+    },
+    {
+      "id": "REQ-4540",
+      "studentId": "STU-101",
+      "type": "Hostel Leave Request",
+      "remarks": "Need to leave immediatley to home for 3 days\n",
+      "priority": "High",
+      "status": "Under Review",
+      "timestamp": "2026-03-23T16:42:57.306Z"
+    },
+    {
+      "id": "REQ-5628",
+      "studentId": "STU-101",
+      "type": "Bus Pass Renewal",
+      "remarks": "I will pay my balance fees by next month",
+      "priority": "Medium",
+      "status": "Under Review",
+      "timestamp": "2026-03-23T16:43:22.412Z"
+    },
+    {
+      "id": "REQ-9738",
+      "studentId": "STU-101",
+      "type": "Fee Extension Request",
+      "remarks": "i need some more time for paying the fees",
+      "priority": "Medium",
+      "status": "Under Review",
+      "timestamp": "2026-03-23T16:43:48.730Z"
     }
   ],
   "grievances": [
@@ -114,6 +172,15 @@
       "description": "slow network\n",
       "status": "Open",
       "timestamp": "2026-03-17T18:49:09.733Z"
+    },
+    {
+      "id": "GRV-4287",
+      "studentId": "STU-101",
+      "category": "Hostel",
+      "description": "Food looks unhygenic",
+      "isAnonymous": false,
+      "status": "Open",
+      "timestamp": "2026-03-23T16:44:37.055Z"
     }
   ],
   "transport_routes": [
@@ -198,7 +265,16 @@
       "timestamp": "2026-03-04T10:19:57.456Z"
     }
   ],
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "TSK-876",
+      "title": "to check the fees",
+      "priority": "Medium",
+      "type": "Administrative",
+      "status": "In Progress",
+      "due": "Today"
+    }
+  ],
   "circulars": [
     {
       "id": "CIRC-1772700868028",
@@ -217,7 +293,7 @@
       "fromDate": "2026-03-20",
       "toDate": "2026-03-29",
       "reason": "Personal reason\n",
-      "status": "Pending",
+      "status": "Rejected",
       "timestamp": "2026-03-17T18:48:10.537Z"
     }
   ],

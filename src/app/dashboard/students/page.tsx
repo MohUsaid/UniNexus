@@ -7,7 +7,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw, Edit, Trash2 } from 'lucide-react';
+import { Search, UserPlus, MoreVertical, Loader2, RefreshCcw, Edit, Trash2, FileUp, AlertCircle } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 
 export default function StudentRecordsPage() {
@@ -35,7 +36,9 @@ export default function StudentRecordsPage() {
   const [searchQuery, setSearchQuery] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [isBulkOpen, setIsBulkOpen] = React.useState(false);
   const [editingStudent, setEditingStudent] = React.useState<any>(null);
+  const [bulkData, setBulkData] = React.useState('');
 
   const [formData, setFormData] = React.useState({
     id: '',
@@ -85,24 +88,81 @@ export default function StudentRecordsPage() {
       }
     };
 
-    try {
-      const response = await fetch('/api/data/students', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(studentData)
-      });
+    // Also update/create in users collection for login access
+    const userData = {
+      id: formData.id,
+      username: formData.id.toLowerCase(),
+      name: formData.name,
+      role: 'Student'
+    };
 
-      if (response.ok) {
-        toast({ title: editingStudent ? "Record Updated" : "Student Registered", description: `${formData.name} processed successfully.` });
-        setIsAddOpen(false);
-        setEditingStudent(null);
-        setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
-        fetchStudents();
-      } else {
-        throw new Error('Failed to save');
-      }
+    try {
+      await Promise.all([
+        fetch('/api/data/students', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(studentData)
+        }),
+        fetch('/api/data/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(userData)
+        })
+      ]);
+
+      toast({ title: editingStudent ? "Record Updated" : "Student Registered", description: `${formData.name} processed successfully.` });
+      setIsAddOpen(false);
+      setEditingStudent(null);
+      setFormData({ id: '', name: '', department: '', contact: '', hasHostel: false, hasTransport: false });
+      fetchStudents();
     } catch (e) {
       toast({ variant: "destructive", title: "API Error", description: "Could not persist student record." });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleBulkEnroll = async () => {
+    if (!bulkData.trim()) return;
+    setIsSubmitting(true);
+    
+    const lines = bulkData.trim().split('\n');
+    let successCount = 0;
+    
+    try {
+      for (const line of lines) {
+        const [id, name, dept, contact, hostel, transport] = line.split(',').map(s => s.trim());
+        if (!id || !name) continue;
+
+        const studentData = {
+          id, name, department: dept, contact, status: "Active",
+          email: `${id.toLowerCase()}@uninexus.edu`,
+          services: { hostel: hostel === 'true', transport: transport === 'true', fees: true }
+        };
+
+        const userData = { id, username: id.toLowerCase(), name, role: 'Student' };
+
+        await Promise.all([
+          fetch('/api/data/students', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(studentData)
+          }),
+          fetch('/api/data/users', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(userData)
+          })
+        ]);
+        successCount++;
+      }
+
+      toast({ title: "Bulk Enrollment Complete", description: `Successfully processed ${successCount} institutional nodes.` });
+      setIsBulkOpen(false);
+      setBulkData('');
+      fetchStudents();
+    } catch (e) {
+      toast({ variant: "destructive", title: "Bulk Error", description: "Operation partially failed. Check logs." });
     } finally {
       setIsSubmitting(false);
     }
@@ -153,6 +213,41 @@ export default function StudentRecordsPage() {
             <Button variant="outline" size="icon" onClick={fetchStudents} disabled={loading}>
               <RefreshCcw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
             </Button>
+            
+            <Dialog open={isBulkOpen} onOpenChange={setIsBulkOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="font-bold border-primary/20 hover:bg-primary/5">
+                  <FileUp className="mr-2 h-4 w-4" /> Bulk Enrollment
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle>Bulk Student Enrollment</DialogTitle>
+                  <DialogDescription>
+                    Paste student data in CSV format. Format: <code className="bg-slate-100 px-1 rounded">ID, Name, Dept, Contact, Hostel(true/false), Transport(true/false)</code>
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <Textarea 
+                    placeholder="STU-201, John Doe, B.Tech CS, +91-987, true, false" 
+                    className="min-h-[250px] font-mono text-xs" 
+                    value={bulkData}
+                    onChange={(e) => setBulkData(e.target.value)}
+                  />
+                  <div className="flex items-center gap-2 p-3 bg-amber-50 border border-amber-100 rounded-xl text-[10px] font-bold text-amber-800">
+                    <AlertCircle className="h-4 w-4" />
+                    Each line will be processed as a new institutional node. Ensure data integrity.
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button className="w-full h-11 font-black uppercase tracking-widest" onClick={handleBulkEnroll} disabled={isSubmitting}>
+                    {isSubmitting ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : null}
+                    Process Bulk Registry
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
             <Dialog open={isAddOpen} onOpenChange={(open) => {
               setIsAddOpen(open);
               if (!open) {

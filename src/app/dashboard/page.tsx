@@ -52,6 +52,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const [user, setUser] = React.useState<User | null>(null);
@@ -206,6 +207,8 @@ export default function DashboardPage() {
 
 function StudentDashboard({ user, studentProfile }: { user: User, studentProfile: any }) {
   const [requests, setRequests] = React.useState<any[]>([]);
+  const { toast } = useToast();
+  const [isAnalyzing, setIsAnalyzing] = React.useState(false);
 
   React.useEffect(() => {
     if (user?.id) {
@@ -215,6 +218,25 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
         .catch(() => setRequests([]));
     }
   }, [user.id]);
+
+  const handleAnalyze = () => {
+    setIsAnalyzing(true);
+    setTimeout(() => {
+      setIsAnalyzing(false);
+      const attendance = studentProfile?.attendance || 0;
+      const gpa = studentProfile?.cgpa || 0;
+      
+      let message = "";
+      if (attendance < 75) message = "CRITICAL: Attendance below threshold. Academic risk detected.";
+      else if (gpa > 3.5) message = "EXCELLENT: Maintaining Dean's List eligibility. Keep up the consistency!";
+      else message = "OPTIMAL: Current trajectory leads to steady GPA growth. Focus on project submissions.";
+
+      toast({
+        title: "Neural Analysis Complete",
+        description: message,
+      });
+    }, 1500);
+  };
 
   const pendingRequests = requests.filter(r => r.status === 'Under Review').length;
 
@@ -266,18 +288,28 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
             <div className="p-6 rounded-[2rem] bg-gradient-to-br from-primary/5 to-blue-50 border border-primary/10 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-primary" />
               <p className="text-sm font-bold text-slate-800 leading-relaxed italic">
-                "Your attendance of <strong>{studentProfile?.attendance || 0}%</strong> is optimal. Statistical data suggests maintaining this will result in a <strong>+0.2 GPA</strong> boost by finals."
+                "Your academic node is currently processing at <strong>{(studentProfile?.cgpa * 20).toFixed(1)}%</strong> efficiency. Statistical data suggests maintaining this will result in a <strong>+0.2 GPA</strong> boost by finals."
               </p>
             </div>
             <div className="flex items-center justify-between p-5 rounded-[1.5rem] bg-slate-50 border-2 border-slate-100 group transition-all hover:bg-white hover:border-primary/20 hover:shadow-lg">
               <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner"><Brain className="h-6 w-6" /></div>
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                  {isAnalyzing ? <Loader2 className="h-6 w-6 animate-spin" /> : <Brain className="h-6 w-6" />}
+                </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] font-black uppercase tracking-widest text-primary">Learning Pathway</span>
                   <span className="text-xs text-muted-foreground font-bold">Optimized course map node</span>
                 </div>
               </div>
-              <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase h-9 px-4 rounded-xl hover:bg-primary/5">Analyze <ChevronRight className="ml-1 h-3 w-3" /></Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="font-black text-[10px] uppercase h-9 px-4 rounded-xl hover:bg-primary/5"
+                onClick={handleAnalyze}
+                disabled={isAnalyzing}
+              >
+                {isAnalyzing ? "Processing..." : "Analyze"} <ChevronRight className="ml-1 h-3 w-3" />
+              </Button>
             </div>
           </CardContent>
         </Card>

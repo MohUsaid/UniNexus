@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -21,7 +20,8 @@ import {
   ArrowRight,
   History,
   XCircle,
-  RefreshCcw
+  RefreshCcw,
+  ShieldCheck
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -53,6 +53,7 @@ export default function TransportPage() {
   const [user, setUser] = React.useState<any>(null);
   const [requests, setRequests] = React.useState<TransportRequest[]>([]);
   const [routes, setRoutes] = React.useState<any[]>([]);
+  const [allocation, setAllocation] = React.useState<any>(null);
 
   const [requestForm, setRequestForm] = React.useState({
     type: '',
@@ -82,6 +83,18 @@ export default function TransportPage() {
     }
   };
 
+  const fetchAllocation = async (id: string) => {
+    try {
+      const res = await fetch(`/api/data/transport_allocations?studentId=${id}&t=${Date.now()}`);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        setAllocation(data[0]);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   React.useEffect(() => {
     const stored = localStorage.getItem('user');
     if (stored) {
@@ -89,6 +102,7 @@ export default function TransportPage() {
       setUser(u);
       fetchHistory(u.id);
       fetchRoutes();
+      fetchAllocation(u.id);
     }
   }, []);
 
@@ -123,7 +137,7 @@ export default function TransportPage() {
       });
 
       if (res.ok) {
-        toast({ title: "Absence Marked", description: "Fleet captain has been notified." });
+        toast({ title: "Absence Marked", description: "Fleet captain node has been notified." });
         setIsAbsenceOpen(false);
       }
     } catch (e) {
@@ -156,7 +170,7 @@ export default function TransportPage() {
       });
 
       if (res.ok) {
-        toast({ title: "Request Logged", description: "Transport office will review your request shortly." });
+        toast({ title: "Request Logged", description: "Transport office node will review your parameters." });
         setIsRequestOpen(false);
         setRequestForm({ type: '', details: '' });
         fetchHistory(user.id);
@@ -176,26 +190,26 @@ export default function TransportPage() {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div className="space-y-1">
-            <h1 className="text-5xl font-black tracking-tighter text-primary uppercase">Fleet Access</h1>
-            <p className="text-muted-foreground font-bold text-sm uppercase tracking-[0.2em] opacity-70">Transit Node • Route 2 Corridor</p>
+            <h1 className="text-5xl font-black tracking-tighter text-primary uppercase">Fleet Access Hub</h1>
+            <p className="text-muted-foreground font-bold text-sm uppercase tracking-[0.2em] opacity-70">Transit Node • Corridor Surviellance</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Dialog open={isRequestOpen} onOpenChange={setIsRequestOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl">
+                <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
                   <Settings2 className="mr-2 h-4 w-4" /> Manage Subscription
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-3xl sm:max-w-[500px]">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-black uppercase tracking-tight">Transport Request</DialogTitle>
-                  <DialogDescription className="font-medium">Apply for route changes, boarding point updates, or new services.</DialogDescription>
+              <DialogContent className="rounded-[2.5rem] border-none shadow-2xl">
+                <DialogHeader className="p-4">
+                  <DialogTitle className="text-2xl font-black uppercase tracking-tight">Transport Intelligence</DialogTitle>
+                  <DialogDescription className="font-bold text-xs uppercase opacity-60">Apply for route changes or new transit nodes.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubscriptionRequest} className="space-y-6 pt-4">
+                <form onSubmit={handleSubscriptionRequest} className="space-y-6 p-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Request Type</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1 opacity-70">Request Category</Label>
                     <Select onValueChange={(v) => setRequestForm({...requestForm, type: v})} required>
-                      <SelectTrigger className="h-12 rounded-xl bg-slate-50 border-slate-100">
+                      <SelectTrigger className="h-12 rounded-2xl bg-slate-50 border-slate-100 font-bold">
                         <SelectValue placeholder="Choose action..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -207,17 +221,17 @@ export default function TransportPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Request Details</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1 opacity-70">Operational Details</Label>
                     <Textarea 
-                      placeholder="Mention new point, preferred route, or reason for change..." 
-                      className="rounded-xl bg-slate-50 border-slate-100 min-h-[120px]" 
+                      placeholder="Mention new point, preferred route, or factual reason for change..." 
+                      className="rounded-2xl bg-slate-50 border-slate-100 min-h-[120px] font-medium" 
                       value={requestForm.details}
                       onChange={(e) => setRequestForm({...requestForm, details: e.target.value})}
                       required 
                     />
                   </div>
-                  <Button type="submit" className="w-full h-12 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/20" disabled={loading}>
-                    {loading ? <Loader2 className="animate-spin" /> : "Submit Service Request"}
+                  <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/20" disabled={loading}>
+                    {loading ? <Loader2 className="animate-spin h-5 w-5" /> : "Deploy Transit Request"}
                   </Button>
                 </form>
               </DialogContent>
@@ -225,22 +239,22 @@ export default function TransportPage() {
 
             <Dialog open={isAbsenceOpen} onOpenChange={setIsAbsenceOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl">
+                <Button size="sm" variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
                   <CalendarDays className="mr-2 h-4 w-4" /> Mark Absence
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-3xl">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-black uppercase tracking-tight">Planned Absence</DialogTitle>
-                  <DialogDescription className="font-medium">Notify the fleet captain to optimize seat allocation.</DialogDescription>
+              <DialogContent className="rounded-[2.5rem] border-none shadow-2xl">
+                <DialogHeader className="p-4">
+                  <DialogTitle className="text-2xl font-black uppercase tracking-tight">Planned Absence Node</DialogTitle>
+                  <DialogDescription className="font-bold text-xs uppercase opacity-60">Notify the fleet captain to optimize seat allocation nodes.</DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleMarkAbsence} className="space-y-4 pt-4">
+                <form onSubmit={handleMarkAbsence} className="space-y-4 p-4">
                   <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Date of Absence</Label>
-                    <Input name="absenceDate" type="date" className="h-12 rounded-xl bg-slate-50 border-slate-100" required />
+                    <Label className="text-[10px] font-black uppercase tracking-widest ml-1 opacity-70">Date of Absence</Label>
+                    <Input name="absenceDate" type="date" className="h-12 rounded-2xl bg-slate-50 border-slate-100 font-bold" required />
                   </div>
-                  <Button type="submit" className="w-full h-12 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/20" disabled={loading}>
-                    {loading ? <Loader2 className="animate-spin" /> : "Dispatch Notification"}
+                  <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/20" disabled={loading}>
+                    {loading ? <Loader2 className="animate-spin h-5 w-5" /> : "Dispatch Notification"}
                   </Button>
                 </form>
               </DialogContent>
@@ -248,44 +262,47 @@ export default function TransportPage() {
 
             <Dialog open={isTrackOpen} onOpenChange={setIsTrackOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" className="font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/20 h-11 px-6 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all text-white">
+                <Button size="sm" className="font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/30 h-11 px-8 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all text-white">
                   <Navigation className="mr-2 h-4 w-4" /> Live Tracking
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden border-none rounded-3xl shadow-2xl">
-                <DialogHeader className="p-6 bg-white border-b shrink-0">
-                  <DialogTitle className="text-xl font-black uppercase tracking-tight">Fleet Telemetry</DialogTitle>
-                  <DialogDescription className="font-medium text-xs">Real-time GPS nodes for Route 2 (Ranipet Express).</DialogDescription>
+              <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden border-none rounded-[3rem] shadow-2xl bg-white">
+                <DialogHeader className="p-8 bg-white border-b shrink-0">
+                  <DialogTitle className="text-2xl font-black uppercase tracking-tight text-primary">Fleet Telemetry</DialogTitle>
+                  <DialogDescription className="font-bold text-xs uppercase opacity-60">Real-time GPS nodes for Corridor Access.</DialogDescription>
                 </DialogHeader>
-                <div className="h-[400px] w-full bg-slate-100 relative overflow-hidden">
-                  <div className="absolute inset-0 p-8">
-                     <svg viewBox="0 0 800 400" className="w-full h-full text-primary/20">
-                        <path d="M50 200 Q 200 100, 400 200 T 750 200" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" />
+                <div className="h-[450px] w-full bg-slate-50 relative overflow-hidden">
+                  <div className="absolute inset-0 p-12">
+                     <svg viewBox="0 0 800 400" className="w-full h-full text-primary/10">
+                        <path d="M50 200 Q 200 100, 400 200 T 750 200" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" />
                      </svg>
                      <div className="absolute left-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <div className="h-4 w-4 bg-primary rounded-full animate-pulse shadow-lg shadow-primary/50" />
-                        <span className="text-[10px] font-black uppercase mt-2 text-muted-foreground tracking-widest">Ranipet</span>
+                        <div className="h-5 w-5 bg-primary rounded-full animate-pulse shadow-[0_0_20px_rgba(34,119,204,0.5)]" />
+                        <span className="text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Entry Node</span>
                      </div>
                      <div className="absolute left-[45%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <Bus className="h-10 w-10 text-primary animate-bounce filter drop-shadow-xl" />
-                        <Badge className="mt-2 bg-primary text-white text-[8px] font-black tracking-widest border-none px-3">VLR-07</Badge>
+                        <Bus className="h-12 w-12 text-primary animate-bounce filter drop-shadow-2xl" />
+                        <Badge className="mt-3 bg-primary text-white text-[9px] font-black tracking-widest border-none px-4 py-1 rounded-full uppercase shadow-lg shadow-primary/30">VLR-07</Badge>
                      </div>
                      <div className="absolute right-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <div className="h-4 w-4 bg-slate-400 rounded-full" />
-                        <span className="text-[10px] font-black uppercase mt-2 text-muted-foreground tracking-widest">Campus</span>
+                        <div className="h-5 w-5 bg-slate-300 rounded-full" />
+                        <span className="text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Campus Node</span>
                      </div>
                   </div>
-                  <div className="absolute bottom-6 left-6 right-6 p-5 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white flex justify-between items-center animate-in slide-in-from-bottom-4">
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
-                        <Clock className="h-6 w-6" />
+                  <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white flex justify-between items-center animate-in slide-in-from-bottom-6">
+                    <div className="flex items-center gap-5">
+                      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                        <Clock className="h-7 w-7" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Est. Reach</p>
-                        <p className="text-lg font-black text-primary">12 Minutes</p>
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] mb-1">Est. Arrival</p>
+                        <p className="text-2xl font-black text-primary tracking-tighter">12 MINUTES</p>
                       </div>
                     </div>
-                    <Badge variant="outline" className="bg-green-50 text-green-700 border-none px-4 py-1.5 font-black text-[10px] tracking-widest uppercase">SYCNED</Badge>
+                    <div className="flex flex-col items-end gap-2">
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl">SYNCED</Badge>
+                      <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-60">GPS Node Active</span>
+                    </div>
                   </div>
                 </div>
               </DialogContent>
@@ -295,51 +312,55 @@ export default function TransportPage() {
 
         {/* Dynamic Status Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="border-none shadow-sm bg-gradient-to-br from-primary to-blue-700 text-white overflow-hidden relative group transition-all hover:shadow-2xl">
+          <Card className="border-none shadow-sm bg-gradient-to-br from-primary to-blue-700 text-white overflow-hidden relative group transition-all hover:shadow-2xl rounded-[2rem]">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><Bus className="h-20 w-20" /></div>
-            <CardContent className="p-6 space-y-4">
-              <p className="text-[10px] font-black uppercase tracking-widest opacity-70">Current Assigned</p>
-              <h3 className="text-4xl font-black tracking-tighter">BUS VLR-07</h3>
+            <CardContent className="p-8 space-y-4">
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">Fleet Assignment</p>
+              <h3 className="text-4xl font-black tracking-tighter uppercase">{allocation?.busNo || "BUS VLR-07"}</h3>
               <div className="flex items-center gap-2">
-                <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1">ROUTE 2</Badge>
-                <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1">SEAT 12A</Badge>
+                <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1 uppercase">{allocation?.routeId ? "ROUTE " + allocation.routeId : "ROUTE 2"}</Badge>
+                <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1 uppercase">SEAT {allocation?.seatNo || "12A"}</Badge>
               </div>
             </CardContent>
           </Card>
 
-          <StatCard label="Pick-up Node" value="Arcot Bypass" icon={MapPin} className="bg-white" />
-          <StatCard label="Scheduled Time" value="07:30 AM" icon={Clock} className="bg-white" />
-          <StatCard label="Fleet Status" value="ON TRACK" icon={CheckCircle2} className="bg-white" />
+          <StatCard label="Pick-up Node" value={allocation?.stopName || "Arcot Bypass"} icon={MapPin} className="bg-white border-b-4 border-b-blue-500 rounded-2xl shadow-xl" />
+          <StatCard label="Scheduled Arrival" value="07:30 AM" icon={Clock} className="bg-white border-b-4 border-b-amber-500 rounded-2xl shadow-xl" />
+          <StatCard label="Fleet Status" value="ON TRACK" icon={CheckCircle2} className="bg-white border-b-4 border-b-green-500 rounded-2xl shadow-xl" />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* Route Map Section */}
-            <Card className="border-none shadow-sm overflow-hidden bg-white">
-              <CardHeader className="pb-6 border-b bg-slate-50/50 flex flex-row items-center justify-between">
+            <Card className="border-none shadow-2xl overflow-hidden bg-white rounded-[2.5rem]">
+              <CardHeader className="pb-6 border-b bg-slate-50/50 flex flex-row items-center justify-between p-8">
                 <div>
-                  <CardTitle className="text-xl flex items-center gap-3 font-black uppercase tracking-tight">
-                    <MapPin className="h-6 w-6 text-primary" /> Corridor Map
+                  <CardTitle className="text-2xl flex items-center gap-3 font-black uppercase tracking-tight text-slate-900">
+                    <MapPin className="h-7 w-7 text-primary" /> Corridor Intelligence
                   </CardTitle>
-                  <CardDescription className="text-xs font-bold uppercase tracking-widest opacity-60">Scheduled Stops & Timings</CardDescription>
+                  <CardDescription className="text-xs font-bold uppercase tracking-widest opacity-60">Scheduled Stops & Operational Timings</CardDescription>
                 </div>
-                <Badge variant="outline" className="bg-white text-[9px] font-black border-slate-200">ACTIVE ROUTE</Badge>
+                <Badge variant="outline" className="bg-white text-[9px] font-black border-slate-200 px-4 py-1.5 uppercase tracking-widest">ACTIVE ROUTE</Badge>
               </CardHeader>
-              <CardContent className="pt-8">
-                <div className="relative pl-8 space-y-8">
-                  <div className="absolute left-[19px] top-2 bottom-2 w-0.5 bg-primary/20" />
+              <CardContent className="p-8">
+                <div className="relative pl-10 space-y-8">
+                  <div className="absolute left-[23px] top-3 bottom-3 w-1 bg-gradient-to-b from-primary/10 via-primary/40 to-primary/10 rounded-full" />
                   {stops.map((stop, index) => (
-                    <div key={index} className="relative group flex justify-between items-center p-4 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100">
+                    <div key={index} className={cn(
+                      "relative group flex justify-between items-center p-5 rounded-2xl transition-all border border-transparent",
+                      stop.highlight ? "bg-primary/5 border-primary/10 shadow-lg scale-[1.02]" : "hover:bg-slate-50 hover:border-slate-100"
+                    )}>
                       <div className={cn(
-                        "absolute -left-[27px] top-1/2 -translate-y-1/2 h-4.5 w-4.5 rounded-full border-2 bg-white transition-all", 
-                        stop.highlight ? "border-primary ring-4 ring-primary/10 scale-110" : "border-slate-200 group-hover:border-primary/40"
+                        "absolute -left-[31px] top-1/2 -translate-y-1/2 h-6 w-6 rounded-full border-4 bg-white transition-all z-10", 
+                        stop.highlight ? "border-primary ring-8 ring-primary/10 scale-110" : "border-slate-200 group-hover:border-primary/40"
                       )} />
-                      <div className="space-y-0.5">
-                        <p className={cn("text-sm font-black tracking-tight", stop.highlight && "text-primary text-base")}>{stop.name}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{stop.type} Node</p>
+                      <div className="space-y-1">
+                        <p className={cn("text-base font-black tracking-tight uppercase", stop.highlight ? "text-primary" : "text-slate-800")}>{stop.name}</p>
+                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{stop.type} Node</p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-mono font-black text-primary bg-primary/5 px-3 py-1.5 rounded-xl">{stop.time}</span>
+                      <div className="flex items-center gap-3">
+                        {stop.highlight && <Badge className="bg-primary text-white font-black text-[8px] border-none px-3 uppercase tracking-widest">MY POINT</Badge>}
+                        <span className="text-sm font-mono font-black text-primary bg-white border border-primary/10 px-4 py-2 rounded-xl shadow-inner">{stop.time}</span>
                       </div>
                     </div>
                   ))}
@@ -348,54 +369,57 @@ export default function TransportPage() {
             </Card>
 
             {/* Request History Section */}
-            <Card className="border-none shadow-sm bg-white overflow-hidden">
-              <CardHeader className="bg-slate-50/50 border-b flex flex-row items-center justify-between">
+            <Card className="border-none shadow-2xl bg-white overflow-hidden rounded-[2.5rem]">
+              <CardHeader className="bg-slate-50/50 border-b flex flex-row items-center justify-between p-8">
                 <div>
-                  <CardTitle className="text-xl flex items-center gap-3 font-black uppercase tracking-tight">
-                    <History className="h-6 w-6 text-primary" /> Subscription History
+                  <CardTitle className="text-2xl flex items-center gap-3 font-black uppercase tracking-tight text-slate-900">
+                    <History className="h-7 w-7 text-primary" /> Service Ledger
                   </CardTitle>
-                  <CardDescription className="text-xs font-bold uppercase tracking-widest opacity-60">Status of your transit requests</CardDescription>
+                  <CardDescription className="text-xs font-bold uppercase tracking-widest opacity-60">Status surveillance of transit requests</CardDescription>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => user && fetchHistory(user.id)} disabled={requestsLoading}>
-                  <RefreshCcw className={cn("h-4 w-4", requestsLoading && "animate-spin")} />
+                <Button variant="ghost" size="icon" onClick={() => user && fetchHistory(user.id)} disabled={requestsLoading} className="h-12 w-12 rounded-2xl">
+                  <RefreshCcw className={cn("h-5 w-5", requestsLoading && "animate-spin")} />
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
                 {requestsLoading ? (
-                  <div className="p-12 text-center space-y-4">
+                  <div className="p-16 text-center space-y-4">
                     <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing Request Ledger...</p>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Syncing Request nodes...</p>
                   </div>
                 ) : requests.length > 0 ? (
-                  <div className="divide-y">
+                  <div className="divide-y divide-slate-100">
                     {requests.map((req) => (
-                      <div key={req.id} className="p-6 hover:bg-slate-50/50 transition-colors group">
-                        <div className="flex flex-col md:flex-row justify-between gap-4">
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-3">
-                              <Badge variant="secondary" className="bg-primary/5 text-primary text-[10px] font-black border-none uppercase tracking-widest px-3">
+                      <div key={req.id} className="p-8 hover:bg-slate-50/50 transition-colors group">
+                        <div className="flex flex-col md:flex-row justify-between gap-6">
+                          <div className="space-y-3 flex-1">
+                            <div className="flex items-center gap-4">
+                              <Badge variant="secondary" className="bg-primary/5 text-primary text-[10px] font-black border-none uppercase tracking-[0.2em] px-4 py-1 rounded-xl">
                                 {req.type}
                               </Badge>
-                              <span className="text-[10px] font-mono text-muted-foreground font-bold">ID: {req.id}</span>
+                              <span className="text-[10px] font-mono text-muted-foreground font-black">NODE ID: {req.id}</span>
                             </div>
-                            <p className="text-sm font-bold text-foreground/80 leading-relaxed italic">"{req.details}"</p>
+                            <p className="text-base font-bold text-slate-800 leading-relaxed italic">"{req.details}"</p>
                             {req.adminRemarks && (
-                              <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-100 mt-2">
-                                <MessageSquare className="h-3 w-3 text-amber-600 mt-0.5" />
-                                <p className="text-[10px] font-bold text-amber-800">Admin: {req.adminRemarks}</p>
+                              <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-100 mt-3 animate-in slide-in-from-left-2">
+                                <MessageSquare className="h-4 w-4 text-amber-600 mt-1 shrink-0" />
+                                <div>
+                                  <p className="text-[9px] font-black text-amber-800 uppercase tracking-widest mb-1">Administrative Remarks</p>
+                                  <p className="text-xs font-bold text-amber-900">{req.adminRemarks}</p>
+                                </div>
                               </div>
                             )}
                           </div>
-                          <div className="flex flex-col justify-center items-end gap-2">
+                          <div className="flex flex-col justify-center items-end gap-3 min-w-[180px]">
                             <Badge className={cn(
-                              "border-none px-4 py-1.5 text-[10px] font-black uppercase tracking-widest",
+                              "border-none px-6 py-2 text-[10px] font-black uppercase tracking-widest shadow-lg",
                               req.status === 'Approved' ? 'bg-green-500 text-white' : 
                               req.status === 'Rejected' ? 'bg-destructive text-white' : 'bg-primary text-white'
                             )}>
                               {req.status}
                             </Badge>
-                            <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">
-                              Logged: {new Date(req.timestamp).toLocaleDateString()}
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                              SYNCED: {new Date(req.timestamp).toLocaleDateString()}
                             </p>
                           </div>
                         </div>
@@ -403,8 +427,9 @@ export default function TransportPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-16 text-center">
-                    <p className="text-muted-foreground italic text-sm">No active service requests found in registry.</p>
+                  <div className="p-20 text-center flex flex-col items-center gap-4">
+                    <History className="h-12 w-12 text-slate-200" />
+                    <p className="text-muted-foreground italic text-xs font-black uppercase tracking-widest opacity-40">No active service requests detected in node registry.</p>
                   </div>
                 )}
               </CardContent>
@@ -413,52 +438,55 @@ export default function TransportPage() {
 
           <div className="space-y-6">
             {/* Captain Profile Card */}
-            <Card className="border-none shadow-sm text-center p-8 bg-white overflow-hidden relative rounded-3xl">
-                <div className="absolute top-0 inset-x-0 h-1.5 bg-primary" />
-                <Avatar className="mx-auto h-24 w-24 mb-4 border-4 border-slate-50 shadow-xl shadow-slate-200/50">
-                  <AvatarImage src="https://picsum.photos/seed/driver-murugan/200/200" />
-                  <AvatarFallback className="font-black text-xl">DM</AvatarFallback>
-                </Avatar>
-                <h3 className="text-xl font-black tracking-tight uppercase">Driver Murugan</h3>
-                <p className="text-[10px] font-black uppercase text-primary tracking-widest mt-1">Fleet Captain • Node VLR-07</p>
-                <div className="grid grid-cols-2 gap-3 mt-8">
-                  <Button variant="outline" size="sm" className="h-11 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all"><Phone className="mr-2 h-3 w-3" /> Call</Button>
-                  <Button variant="outline" size="sm" className="h-11 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all"><MessageSquare className="mr-2 h-3 w-3" /> Chat</Button>
+            <Card className="border-none shadow-xl text-center p-10 bg-white overflow-hidden relative rounded-[2.5rem]">
+                <div className="absolute top-0 inset-x-0 h-2 bg-primary" />
+                <div className="relative inline-block mb-6">
+                  <Avatar className="mx-auto h-32 w-32 border-8 border-slate-50 shadow-2xl">
+                    <AvatarImage src="https://picsum.photos/seed/driver-murugan/400/400" />
+                    <AvatarFallback className="font-black text-3xl">DM</AvatarFallback>
+                  </Avatar>
+                  <div className="absolute bottom-2 right-2 h-6 w-6 bg-green-500 rounded-full border-4 border-white shadow-lg animate-pulse" />
+                </div>
+                <h3 className="text-2xl font-black tracking-tight uppercase text-slate-900">Driver Murugan</h3>
+                <p className="text-[10px] font-black uppercase text-primary tracking-[0.2em] mt-2 mb-8">Fleet Captain • Node VLR-07</p>
+                <div className="grid grid-cols-2 gap-4">
+                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><Phone className="mr-2 h-4 w-4" /> Call Node</Button>
+                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><MessageSquare className="mr-2 h-4 w-4" /> Chat</Button>
                 </div>
             </Card>
 
             {/* Delay Alert Card */}
-            <Card className="border-none shadow-sm border-l-4 border-l-amber-500 bg-amber-50/30 overflow-hidden rounded-3xl">
-              <CardContent className="pt-6 pb-6 space-y-3">
-                <div className="flex items-center gap-2 text-amber-700">
-                  <AlertCircle className="h-5 w-5" />
-                  <span className="text-xs font-black uppercase tracking-widest">Fleet Advisory</span>
+            <Card className="border-none shadow-xl border-l-8 border-l-amber-500 bg-white overflow-hidden rounded-[2rem]">
+              <CardContent className="p-8 space-y-4">
+                <div className="flex items-center gap-3 text-amber-700">
+                  <AlertCircle className="h-6 w-6" />
+                  <span className="text-xs font-black uppercase tracking-[0.2em]">Fleet Advisory</span>
                 </div>
-                <p className="text-[11px] text-amber-900/80 leading-relaxed font-bold">
-                  Roadwork at <strong>Katpadi Junction</strong> may cause a <span className="text-amber-700 underline">15-minute delay</span> tomorrow. Status updates live via GPS node.
+                <p className="text-sm text-slate-800 leading-relaxed font-bold italic">
+                  "Roadwork at <strong>Katpadi Junction</strong> may cause a <span className="text-amber-700 underline">15-minute delay</span> tomorrow. Status updates live via GPS node."
                 </p>
               </CardContent>
             </Card>
 
             {/* Help Card */}
-            <Card className="border-none shadow-xl bg-slate-900 text-white overflow-hidden relative rounded-3xl">
-              <div className="absolute top-0 right-0 p-6 opacity-10"><Bus className="h-20 w-20" /></div>
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg flex items-center gap-2 uppercase font-black tracking-widest"><Settings2 className="h-5 w-5 text-primary" /> Fleet Policy</CardTitle>
+            <Card className="border-none shadow-2xl bg-slate-900 text-white overflow-hidden relative rounded-[2.5rem]">
+              <div className="absolute top-0 right-0 p-8 opacity-10"><Bus className="h-24 w-24" /></div>
+              <CardHeader className="p-8 pb-4">
+                <CardTitle className="text-xl flex items-center gap-3 uppercase font-black tracking-widest text-primary"><Settings2 className="h-6 w-6" /> Fleet SOP</CardTitle>
               </CardHeader>
-              <CardContent className="text-[10px] space-y-4 opacity-90 leading-relaxed font-bold">
-                <div className="flex gap-3">
-                  <Badge variant="outline" className="bg-white/10 border-none text-white h-5">ID</Badge>
-                  <p>Digital ID must be scanned for each entry node.</p>
+              <CardContent className="p-8 pt-0 text-[11px] space-y-5 opacity-90 leading-relaxed font-bold">
+                <div className="flex gap-4">
+                  <Badge variant="outline" className="bg-white/10 border-none text-white h-6 font-black text-[10px]">ID</Badge>
+                  <p>Digital ID node must be authenticated for each corridor entry.</p>
                 </div>
-                <div className="flex gap-3">
-                  <Badge variant="outline" className="bg-white/10 border-none text-white h-5">TIME</Badge>
-                  <p>Arrive 5 mins prior to the scheduled pick-up node.</p>
+                <div className="flex gap-4">
+                  <Badge variant="outline" className="bg-white/10 border-none text-white h-6 font-black text-[10px]">TIME</Badge>
+                  <p>Arrive 5 mins prior to the scheduled pick-up node for synchronization.</p>
                 </div>
               </CardContent>
-              <CardFooter className="pt-0">
-                <Button variant="ghost" className="w-full text-[9px] font-black uppercase tracking-[0.2em] text-white/50 hover:text-white hover:bg-white/5">
-                  Full Transport SOP <ArrowRight className="ml-2 h-3 w-3" />
+              <CardFooter className="p-8 pt-0">
+                <Button variant="ghost" className="w-full text-[10px] font-black uppercase tracking-[0.2em] text-white/50 hover:text-white hover:bg-white/5 h-12 rounded-xl">
+                  Institutional Fleet Policy <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardFooter>
             </Card>

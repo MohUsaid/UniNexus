@@ -123,6 +123,14 @@
       "status": "Paid",
       "dueDate": "2024-09-15",
       "date": "2026-03-04"
+    },
+    {
+      "id": "HF-303",
+      "studentId": "STU-101",
+      "type": "Hostel",
+      "amount": 5000,
+      "status": "Pending",
+      "dueDate": "2024-10-01"
     }
   ],
   "service_requests": [
@@ -130,7 +138,7 @@
       "id": "REQ-7461",
       "studentId": "STU-101",
       "type": "Bonafide Certificate",
-      "remarks": "fiv hv",
+      "remarks": "Required for bank education loan application.",
       "priority": "High",
       "status": "Approved",
       "timestamp": "2026-03-05T04:50:12.234Z"
@@ -139,45 +147,18 @@
       "id": "REQ-4540",
       "studentId": "STU-101",
       "type": "Hostel Leave Request",
-      "remarks": "Need to leave immediatley to home for 3 days\n",
+      "remarks": "Need to leave immediatley to home for 3 days",
       "priority": "High",
       "status": "Under Review",
       "timestamp": "2026-03-23T16:42:57.306Z"
-    },
-    {
-      "id": "REQ-5628",
-      "studentId": "STU-101",
-      "type": "Bus Pass Renewal",
-      "remarks": "I will pay my balance fees by next month",
-      "priority": "Medium",
-      "status": "Under Review",
-      "timestamp": "2026-03-23T16:43:22.412Z"
-    },
-    {
-      "id": "REQ-9738",
-      "studentId": "STU-101",
-      "type": "Fee Extension Request",
-      "remarks": "i need some more time for paying the fees",
-      "priority": "Medium",
-      "status": "Under Review",
-      "timestamp": "2026-03-23T16:43:48.730Z"
     }
   ],
   "grievances": [
     {
-      "id": "MNT-1773773349733",
-      "studentId": "STU-101",
-      "studentName": "Bobby deol",
-      "category": "Hostel - WiFi",
-      "description": "slow network\n",
-      "status": "Open",
-      "timestamp": "2026-03-17T18:49:09.733Z"
-    },
-    {
       "id": "GRV-4287",
       "studentId": "STU-101",
       "category": "Hostel",
-      "description": "Food looks unhygenic",
+      "description": "WiFi connectivity is unstable in Wing A, 1st Floor.",
       "isAnonymous": false,
       "status": "Open",
       "timestamp": "2026-03-23T16:44:37.055Z"
@@ -202,25 +183,6 @@
           "capacity": 15
         }
       ]
-    },
-    {
-      "id": "R-02",
-      "name": "Route 2 (Ranipet Express)",
-      "busNo": "BUS-VLR-07",
-      "capacity": 35,
-      "status": "Active",
-      "stops": [
-        {
-          "name": "Ranipet Muthukadai",
-          "time": "07:00 AM",
-          "capacity": 12
-        },
-        {
-          "name": "Walajah Road",
-          "time": "07:15 AM",
-          "capacity": 10
-        }
-      ]
     }
   ],
   "transport_drivers": [
@@ -230,13 +192,6 @@
       "license": "TN-23-2020-001",
       "status": "On Duty",
       "assignedBus": "BUS-VLR-01"
-    },
-    {
-      "id": "D-02",
-      "name": "Ravi Shankar",
-      "license": "TN-23-2018-045",
-      "status": "Resting",
-      "assignedBus": "BUS-VLR-07"
     }
   ],
   "transport_allocations": [
@@ -248,77 +203,10 @@
       "seatNo": "13"
     }
   ],
-  "transport_notifications": [
-    {
-      "id": "NOT-1",
-      "targetType": "all",
-      "type": "Update",
-      "message": "Welcome to the new academic session fleet. Please ensure your digital IDs are ready for verification.",
-      "timestamp": "2024-08-30T09:00:00Z"
-    },
-    {
-      "id": "NOT-1772619597456",
-      "targetType": "all",
-      "targetRoute": "all",
-      "type": "Update",
-      "message": "Upcoming saturday 19 mar 2026 the bus serives are being stopped so u are requested to make your own arrangement\n",
-      "timestamp": "2026-03-04T10:19:57.456Z"
-    }
-  ],
-  "tasks": [
-    {
-      "id": "TSK-876",
-      "title": "to check the fees",
-      "priority": "Medium",
-      "type": "Administrative",
-      "status": "In Progress",
-      "due": "Today"
-    }
-  ],
-  "circulars": [
-    {
-      "id": "CIRC-1772700868028",
-      "subject": "Fees pending",
-      "content": "OFFICIAL NOTICE:\n\nrequirde topay fees by today\n\nRegards,\nUniNexus Administration",
-      "timestamp": "2026-03-05T08:54:28.028Z"
-    }
-  ],
-  "leave_requests": [
-    {
-      "id": "LV-1773773290537",
-      "studentId": "STU-101",
-      "studentName": "Bobby deol",
-      "room": "101",
-      "type": "Vacation",
-      "fromDate": "2026-03-20",
-      "toDate": "2026-03-29",
-      "reason": "Personal reason\n",
-      "status": "Rejected",
-      "timestamp": "2026-03-17T18:48:10.537Z"
-    }
-  ],
+  "transport_notifications": [],
+  "tasks": [],
+  "circulars": [],
+  "leave_requests": [],
   "transport_absences": [],
-  "applications": [
-    {
-      "id": "APP-501",
-      "name": "Arjun Reddy",
-      "course": "B.Tech ME",
-      "date": "2024-08-20",
-      "status": "Pending"
-    },
-    {
-      "id": "APP-502",
-      "name": "Priya Sharma",
-      "course": "M.Sc Biotech",
-      "date": "2024-08-21",
-      "status": "Approved"
-    },
-    {
-      "id": "APP-503",
-      "name": "Vikram Singh",
-      "course": "BBA",
-      "date": "2024-08-22",
-      "status": "Under Review"
-    }
-  ]
+  "applications": []
 }

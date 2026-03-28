@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -19,7 +18,8 @@ import {
   Home,
   Loader2,
   RefreshCcw,
-  Monitor
+  Monitor,
+  Eye
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -44,6 +44,8 @@ export default function ServicesPage() {
   const [loading, setLoading] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [selectedRequest, setSelectedRequest] = React.useState<any>(null);
+  const [isInspectOpen, setIsInspectOpen] = React.useState(false);
 
   const [formData, setFormData] = React.useState({
     type: '',
@@ -56,7 +58,7 @@ export default function ServicesPage() {
     try {
       const res = await fetch(`/api/data/service_requests?studentId=${id}&t=${Date.now()}`);
       const data = await res.json();
-      setRequests(Array.isArray(data) ? data : []);
+      setRequests(Array.isArray(data) ? data.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Error", description: "Failed to fetch request history." });
     } finally {
@@ -106,6 +108,11 @@ export default function ServicesPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleInspect = (req: any) => {
+    setSelectedRequest(req);
+    setIsInspectOpen(true);
   };
 
   return (
@@ -248,8 +255,13 @@ export default function ServicesPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right pr-8">
-                      <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase tracking-widest hover:bg-primary/5 h-10 px-4" onClick={() => toast({ title: "Service Details", description: req.remarks || "No additional remarks." })}>
-                        Inspect <ArrowRight className="ml-2 h-3.5 w-3.5" />
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="font-black text-[10px] uppercase tracking-widest hover:bg-primary/5 h-10 px-4" 
+                        onClick={() => handleInspect(req)}
+                      >
+                        Inspect <Eye className="ml-2 h-3.5 w-3.5" />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -260,6 +272,43 @@ export default function ServicesPage() {
             </Table>
           </CardContent>
         </Card>
+
+        {/* Inspection Dialog */}
+        <Dialog open={isInspectOpen} onOpenChange={setIsInspectOpen}>
+          <DialogContent className="rounded-[2rem] border-none shadow-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-black uppercase tracking-tight">Request Intelligence</DialogTitle>
+              <DialogDescription className="font-bold text-xs uppercase opacity-60">Full node parameters for {selectedRequest?.id}</DialogDescription>
+            </DialogHeader>
+            {selectedRequest && (
+              <div className="space-y-6 py-4">
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-4">
+                  <div className="flex justify-between items-center border-b pb-3">
+                    <span className="text-[10px] font-black uppercase text-muted-foreground">Category</span>
+                    <span className="font-bold text-sm uppercase">{selectedRequest.type}</span>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[10px] font-black uppercase text-muted-foreground">My Purpose/Remarks</p>
+                    <p className="text-sm font-medium italic">"{selectedRequest.remarks || "No remarks provided."}"</p>
+                  </div>
+                  <div className="pt-3 border-t flex justify-between items-center">
+                    <span className="text-[10px] font-black uppercase text-muted-foreground">Current Status</span>
+                    <Badge className="bg-primary text-white font-black text-[10px] uppercase border-none px-3">{selectedRequest.status}</Badge>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-100 rounded-2xl">
+                  <Clock className="h-5 w-5 text-blue-600" />
+                  <p className="text-[10px] font-bold text-blue-800 uppercase tracking-tight leading-tight">
+                    Standard institutional processing takes 24-48 business hours. Your node is currently synchronized.
+                  </p>
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button className="w-full h-12 rounded-xl font-black uppercase tracking-widest" onClick={() => setIsInspectOpen(false)}>Close Node</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </DashboardLayout>
   );

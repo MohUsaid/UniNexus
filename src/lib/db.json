@@ -37,6 +37,66 @@
       "name": "Diass",
       "role": "Student",
       "email": "diass@uninexus.edu"
+    },
+    {
+      "id": "101",
+      "username": "101",
+      "name": "Aarav Sharma",
+      "role": "Student"
+    },
+    {
+      "id": "102",
+      "username": "102",
+      "name": "Ishani Gupta",
+      "role": "Student"
+    },
+    {
+      "id": "103",
+      "username": "103",
+      "name": "Rohan Verma",
+      "role": "Student"
+    },
+    {
+      "id": "104",
+      "username": "104",
+      "name": "Meera Iyer",
+      "role": "Student"
+    },
+    {
+      "id": "105",
+      "username": "105",
+      "name": "Kabir Singh",
+      "role": "Student"
+    },
+    {
+      "id": "106",
+      "username": "106",
+      "name": "Ananya Reddy",
+      "role": "Student"
+    },
+    {
+      "id": "107",
+      "username": "107",
+      "name": "Vikram Malhotra",
+      "role": "Student"
+    },
+    {
+      "id": "108",
+      "username": "108",
+      "name": "Sana Khan",
+      "role": "Student"
+    },
+    {
+      "id": "109",
+      "username": "109",
+      "name": "Arjun Das",
+      "role": "Student"
+    },
+    {
+      "id": "110",
+      "username": "110",
+      "name": "Zara Sheikh",
+      "role": "Student"
     }
   ],
   "students": [
@@ -82,6 +142,136 @@
       "services": {
         "hostel": false,
         "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "101",
+      "name": "Aarav Sharma",
+      "department": "Computer Science",
+      "contact": "+91-98765-43210",
+      "status": "Active",
+      "email": "101@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "102",
+      "name": "Ishani Gupta",
+      "department": "Electrical Engineering",
+      "contact": "+91-91234-56789",
+      "status": "Active",
+      "email": "102@uninexus.edu",
+      "services": {
+        "hostel": false,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "103",
+      "name": "Rohan Verma",
+      "department": "Mechanical Engineering",
+      "contact": "+91-99887-76655",
+      "status": "Active",
+      "email": "103@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "104",
+      "name": "Meera Iyer",
+      "department": "Civil Engineering",
+      "contact": "+91-94433-22110",
+      "status": "Active",
+      "email": "104@uninexus.edu",
+      "services": {
+        "hostel": false,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "105",
+      "name": "Kabir Singh",
+      "department": "Data Science",
+      "contact": "+91-90011-22334",
+      "status": "Active",
+      "email": "105@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "106",
+      "name": "Ananya Reddy",
+      "department": "Artificial Intelligence",
+      "contact": "+91-95566-77889",
+      "status": "Active",
+      "email": "106@uninexus.edu",
+      "services": {
+        "hostel": false,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "107",
+      "name": "Vikram Malhotra",
+      "department": "Information Technology",
+      "contact": "+91-92211-33445",
+      "status": "Active",
+      "email": "107@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "108",
+      "name": "Sana Khan",
+      "department": "Biotechnology",
+      "contact": "+91-93344-55667",
+      "status": "Active",
+      "email": "108@uninexus.edu",
+      "services": {
+        "hostel": false,
+        "transport": false,
+        "fees": true
+      }
+    },
+    {
+      "id": "109",
+      "name": "Arjun Das",
+      "department": "Electronics",
+      "contact": "+91-97788-99001",
+      "status": "Active",
+      "email": "109@uninexus.edu",
+      "services": {
+        "hostel": true,
+        "transport": true,
+        "fees": true
+      }
+    },
+    {
+      "id": "110",
+      "name": "Zara Sheikh",
+      "department": "Cybersecurity",
+      "contact": "+91-91122-33445",
+      "status": "Active",
+      "email": "110@uninexus.edu",
+      "services": {
+        "hostel": false,
+        "transport": true,
         "fees": true
       }
     }
@@ -149,7 +339,7 @@
       "type": "Hostel Leave Request",
       "remarks": "Need to leave immediatley to home for 3 days",
       "priority": "High",
-      "status": "Under Review",
+      "status": "Approved",
       "timestamp": "2026-03-23T16:42:57.306Z"
     }
   ],
@@ -204,7 +394,16 @@
     }
   ],
   "transport_notifications": [],
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "TSK-770",
+      "title": "Check the fees defaulter",
+      "priority": "Medium",
+      "type": "Administrative",
+      "status": "Completed",
+      "due": "Today"
+    }
+  ],
   "circulars": [],
   "leave_requests": [],
   "transport_absences": [],

@@ -1,3 +1,4 @@
+
 import { User, Notification, ServiceRequest, Grievance } from './types';
 
 export const mockUsers: User[] = [
@@ -41,8 +42,9 @@ export const mockUsers: User[] = [
 ];
 
 export const mockNotifications: Notification[] = [
-  { id: '1', title: 'Fee Reminder', message: 'Your semester fee is due by 15th Sept.', priority: 'High', timestamp: '2024-08-30T10:00:00Z', isRead: false },
-  { id: '2', title: 'Campus Update', message: 'The library will be open 24/7 during final week.', priority: 'Medium', timestamp: '2024-08-25T14:30:00Z', isRead: true },
+  { id: 'sys-1', title: 'FEE SETTLEMENT ALERT', message: 'Semester III tuition node requires immediate settlement to avoid registry lock.', priority: 'High', timestamp: new Date().toISOString(), isRead: false },
+  { id: 'sys-2', title: 'LIBRARY NODE UPDATE', message: 'Global library access extended to 24/7 for mid-term simulation week.', priority: 'Medium', timestamp: new Date(Date.now() - 86400000).toISOString(), isRead: true },
+  { id: 'sys-3', title: 'FLEET CORRIDOR SYNC', message: 'Route 07 GPS node is now live. Track transit parameters via Fleet Hub.', priority: 'Low', timestamp: new Date(Date.now() - 172800000).toISOString(), isRead: true },
 ];
 
 export const studentSpecificData: Record<string, any> = {

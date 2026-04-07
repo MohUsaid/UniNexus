@@ -58,7 +58,8 @@ export async function POST(request: Request) {
           semester: studentProfile?.semester || 'Academic Year 2024-25',
           attendance: studentProfile?.attendance || 0,
           cgpa: studentProfile?.cgpa || 0,
-          contact: studentProfile?.contact || finalUser.contact || ''
+          contact: studentProfile?.contact || finalUser.contact || '',
+          services: studentProfile?.services || { hostel: false, transport: false, fees: true }
         } 
       });
     }

@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -246,13 +245,23 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
   };
 
   const pendingRequests = requests.filter(r => r.status === 'Under Review').length;
+  const services = user.services || studentProfile?.services || { hostel: false, transport: false };
 
   return (
     <div className="space-y-10">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         <StatCard label="Live Attendance" value={`${studentProfile?.attendance || 0}%`} icon={CheckCircle2} description="Consistent Node Presence" className="bg-white border-b-8 border-b-primary shadow-2xl rounded-[2rem]" />
         <StatCard label="Academic CGPA" value={studentProfile?.cgpa || 0} icon={GraduationCap} description="Current GPA Parameter" className="bg-white border-b-8 border-b-blue-500 shadow-2xl rounded-[2rem]" />
-        <StatCard label="Service Queue" value={String(pendingRequests).padStart(2, '0')} icon={FileText} description="Pending Service Nodes" className="bg-white border-b-8 border-b-amber-500 shadow-2xl rounded-[2rem]" />
+        
+        {/* Conditional Service Cards */}
+        {services.hostel ? (
+          <StatCard label="Hostel Status" value="Resident" icon={HomeIcon} description="Wing A Reconciled" className="bg-white border-b-8 border-b-amber-500 shadow-2xl rounded-[2rem]" />
+        ) : services.transport ? (
+          <StatCard label="Fleet Status" value="Active" icon={Bus} description="Route 07 Assigned" className="bg-white border-b-8 border-b-green-500 shadow-2xl rounded-[2rem]" />
+        ) : (
+          <StatCard label="Service Queue" value={String(pendingRequests).padStart(2, '0')} icon={FileText} description="Pending Service Nodes" className="bg-white border-b-8 border-b-amber-500 shadow-2xl rounded-[2rem]" />
+        )}
+
         <StatCard label="Registry Status" value={studentProfile?.status || "Active"} icon={BadgeCheck} description="Institutional Sync Confirmed" className="bg-primary text-white border-none shadow-[0_25px_50px_-12px_rgba(34,119,204,0.4)] rounded-[2rem]" />
       </div>
 

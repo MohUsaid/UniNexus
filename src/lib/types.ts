@@ -11,6 +11,11 @@ export interface User {
   semester?: string;
   attendance?: number;
   cgpa?: number;
+  services?: {
+    hostel: boolean;
+    transport: boolean;
+    fees: boolean;
+  };
 }
 
 export interface Notification {

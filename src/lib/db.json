@@ -39,6 +39,13 @@
       "email": "diass@uninexus.edu"
     },
     {
+      "id": "MCA-25",
+      "username": "marko",
+      "name": "Marko",
+      "role": "Student",
+      "email": "marko@uninexus.edu"
+    },
+    {
       "id": "101",
       "username": "aarav_sharma",
       "name": "Aarav Sharma",
@@ -127,8 +134,8 @@
       "attendance": 90,
       "cgpa": 3.5,
       "services": {
-        "hostel": true,
-        "transport": false,
+        "hostel": false,
+        "transport": true,
         "fees": true
       }
     },
@@ -298,15 +305,6 @@
       "floor": 1,
       "beds": 1,
       "availableBeds": 0
-    },
-    {
-      "id": "302",
-      "type": "Shared",
-      "floor": 2,
-      "beds": 10,
-      "status": "Partial",
-      "student": "Diass",
-      "availableBeds": 9
     }
   ],
   "fee_records": [

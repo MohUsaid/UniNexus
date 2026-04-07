@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -179,7 +178,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  const menuItems = roleMenus[user.role] || [];
+  // Dynamic filtering based on subscribed services
+  const menuItems = (roleMenus[user.role] || []).filter(item => {
+    if (user.role === 'Student' && user.services) {
+      if (item.title === 'Hostel Stay') return user.services.hostel;
+      if (item.title === 'Transport') return user.services.transport;
+    }
+    return true;
+  });
+
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
   return (

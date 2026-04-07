@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -450,7 +449,7 @@ export default function TransportPage() {
                 <p className="text-[10px] font-black uppercase text-primary tracking-[0.2em] mt-2 mb-8">Fleet Captain • Node VLR-07</p>
                 <div className="grid grid-cols-2 gap-4">
                   <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><Phone className="mr-2 h-4 w-4" /> Call Node</Button>
-                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><MessageSquare className="mr-2 h-4 w-4" /> Chat</MessageSquare></Button>
+                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><MessageSquare className="mr-2 h-4 w-4" /> Chat</Button>
                 </div>
             </Card>
 

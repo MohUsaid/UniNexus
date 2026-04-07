@@ -66,6 +66,7 @@ export default function DashboardPage() {
   const fetchStats = async () => {
     try {
       const response = await fetch('/api/dashboard/stats?t=' + Date.now());
+      if (!response.ok) throw new Error("API Node Error");
       const data = await response.json();
       setStats(data);
     } catch (error) {
@@ -76,6 +77,7 @@ export default function DashboardPage() {
   const fetchStudentProfile = async (id: string) => {
     try {
       const response = await fetch(`/api/data/students?id=${id}&t=${Date.now()}`);
+      if (!response.ok) throw new Error("API Node Error");
       const data = await response.json();
       if (Array.isArray(data) && data.length > 0) {
         setStudentProfile(data[0]);
@@ -267,7 +269,7 @@ function StudentDashboard({ user, studentProfile }: { user: User, studentProfile
             <div className="p-8 rounded-[2.5rem] bg-gradient-to-br from-primary/5 via-transparent to-blue-50/50 border-2 border-primary/5 relative overflow-hidden shadow-inner">
               <div className="absolute top-0 left-0 w-2 h-full bg-primary shadow-[0_0_15px_hsl(var(--primary))]" />
               <p className="text-lg font-bold text-slate-800 leading-relaxed italic tracking-tight">
-                "Your academic node is currently processing at <span className="text-primary">{(studentProfile?.cgpa * 20).toFixed(1)}%</span> efficiency. Statistical data suggests maintaining this will result in an optimized graduation node."
+                "Your academic node is currently processing at <span className="text-primary">{(studentProfile?.cgpa * 20 || 0).toFixed(1)}%</span> efficiency. Statistical data suggests maintaining this will result in an optimized graduation node."
               </p>
             </div>
             <div className="flex items-center justify-between p-6 rounded-3xl bg-slate-50 border-2 border-slate-100 group transition-all hover:bg-white hover:border-primary/30 hover:shadow-2xl">
@@ -423,11 +425,11 @@ function StaffDashboard({ stats }: { stats: any }) {
              <div className="space-y-4">
                 <div className="flex justify-between items-center p-6 rounded-2xl bg-slate-50 border-2 border-slate-100 shadow-inner group hover:bg-white hover:border-primary/20 transition-all">
                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Auth Sync</span>
-                   <Badge className="bg-green-100 text-green-700 border-none px-4 py-1.5 text-[9px] font-black uppercase rounded-lg">VERIFIED</Badge>
+                   <Badge className="bg-green-100 text-green-700 border-none px-4 py-1.5 text-[9px] font-black uppercase rounded-lg">Active</Badge>
                 </div>
                 <div className="flex justify-between items-center p-6 rounded-2xl bg-slate-50 border-2 border-slate-100 shadow-inner group hover:bg-white hover:border-primary/20 transition-all">
                    <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">DB Integrity</span>
-                   <Badge className="bg-blue-100 text-blue-700 border-none px-4 py-1.5 text-[9px] font-black uppercase rounded-lg">STABLE</Badge>
+                   <Badge className="bg-blue-100 text-blue-700 border-none px-4 py-1.5 text-[9px] font-black uppercase rounded-lg">Stable</Badge>
                 </div>
              </div>
           </Card>
@@ -579,7 +581,7 @@ function SuperAdminDashboard({ stats }: { stats: any }) {
                </div>
                <div className="flex justify-between items-center">
                  <span className="text-[11px] font-black uppercase text-muted-foreground tracking-widest">Approval Node Rate</span>
-                 <Badge className="bg-green-100 text-green-700 font-black border-none text-[10px] px-4 py-1.5 rounded-xl">78% SYNC</Badge>
+                 <Badge className="bg-green-100 text-green-700 font-black border-none text-[10px] px-4 py-1.5 rounded-xl">78% Sync</Badge>
                </div>
                <Button variant="outline" className="w-full text-[11px] font-black h-14 uppercase tracking-[0.2em] rounded-2xl border-2 hover:bg-primary hover:text-white transition-all shadow-sm" asChild>
                  <Link href="/dashboard/applications">Manage Global Queue</Link>
@@ -600,7 +602,7 @@ function SuperAdminDashboard({ stats }: { stats: any }) {
                </div>
                <div className="flex justify-between items-center">
                  <span className="text-[11px] font-black uppercase text-muted-foreground tracking-widest">Utilization Index</span>
-                 <Badge className="bg-blue-100 text-blue-700 font-black border-none text-[10px] px-4 py-1.5 rounded-xl">92% OPTIMAL</Badge>
+                 <Badge className="bg-blue-100 text-blue-700 font-black border-none text-[10px] px-4 py-1.5 rounded-xl">92% Optimal</Badge>
                </div>
                <Button variant="outline" className="w-full text-[11px] font-black h-14 uppercase tracking-[0.2em] rounded-2xl border-2 hover:bg-blue-600 hover:text-white transition-all shadow-sm" asChild>
                  <Link href="/dashboard/transport-analytics">Access Fleet Intel</Link>

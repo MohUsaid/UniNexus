@@ -65,10 +65,11 @@ export default function TransportPage() {
     setRequestsLoading(true);
     try {
       const res = await fetch(`/api/data/transport_requests?studentId=${id}&t=${Date.now()}`);
+      if (!res.ok) throw new Error("API Node Unreachable");
       const data = await res.json();
       setRequests(Array.isArray(data) ? data.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
     } catch (e) {
-      console.error(e);
+      console.error("Fetch Error:", e);
     } finally {
       setRequestsLoading(false);
     }
@@ -164,9 +165,11 @@ export default function TransportPage() {
         setIsRequestOpen(false);
         setRequestForm({ type: '', details: '' });
         fetchHistory(user.id);
+      } else {
+        throw new Error("POST failed");
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "Error", description: "Failed to submit request." });
+      toast({ variant: "destructive", title: "API Error", description: "Failed to communicate with institutional API." });
     } finally {
       setLoading(false);
     }
@@ -359,7 +362,7 @@ export default function TransportPage() {
               <CardFooter className="bg-blue-50/50 border-t py-4 px-8 flex items-center gap-3">
                 <BellRing className="h-4 w-4 text-blue-600 animate-pulse" />
                 <p className="text-[9px] font-black text-blue-800 uppercase tracking-widest">
-                  System Policy: Automated Informative Alerts dispatched 60 minutes prior to stop node arrival.
+                  System Policy: Automated arrival alerts dispatched 60 minutes prior to stop node arrival.
                 </p>
               </CardFooter>
             </Card>

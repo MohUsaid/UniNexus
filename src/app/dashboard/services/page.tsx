@@ -21,7 +21,8 @@ import {
   RefreshCcw,
   Monitor,
   Eye,
-  UserCog
+  UserCog,
+  ShieldCheck
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -59,10 +60,11 @@ export default function ServicesPage() {
     setLoading(true);
     try {
       const res = await fetch(`/api/data/service_requests?studentId=${id}&t=${Date.now()}`);
+      if (!res.ok) throw new Error("API Node Unreachable");
       const data = await res.json();
-      setRequests(Array.isArray(data) ? data.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
+      setRequests(Array.isArray(data) ? data.sort((a, b) => new Error(b.timestamp).getTime() - new Error(a.timestamp).getTime()) : []);
     } catch (e) {
-      toast({ variant: "destructive", title: "Sync Error", description: "Failed to fetch request history." });
+      toast({ variant: "destructive", title: "Sync Error", description: "Failed to communicate with institutional registry node." });
     } finally {
       setLoading(false);
     }
@@ -104,9 +106,11 @@ export default function ServicesPage() {
         setIsDialogOpen(false);
         setFormData({ type: '', remarks: '', priority: 'Medium' });
         fetchRequests(user.id);
+      } else {
+        throw new Error("POST failed");
       }
     } catch (e) {
-      toast({ variant: "destructive", title: "API Error", description: "Could not save request." });
+      toast({ variant: "destructive", title: "API Error", description: "Could not save request node." });
     } finally {
       setIsSubmitting(false);
     }
@@ -150,7 +154,7 @@ export default function ServicesPage() {
                       <SelectContent>
                         <SelectItem value="Bonafide Certificate">Bonafide Certificate</SelectItem>
                         <SelectItem value="ID Card Reissue">ID Card Reissue</SelectItem>
-                        <SelectItem value="Profile Update Request">Profile Data Correction</SelectItem>
+                        <SelectItem value="Profile Update Request">Profile Detail Correction</SelectItem>
                         <SelectItem value="Fee Extension Request">Fee Extension Request</SelectItem>
                         <SelectItem value="Hostel Leave Request">Hostel Leave Request</SelectItem>
                         <SelectItem value="Bus Pass Renewal">Bus Pass Renewal</SelectItem>
@@ -183,7 +187,7 @@ export default function ServicesPage() {
                     />
                   </div>
                   <Button type="submit" className="w-full h-14 rounded-2xl font-black uppercase tracking-[0.2em] shadow-xl shadow-primary/20" disabled={isSubmitting}>
-                    {isSubmitting ? <Loader2 className="animate-spin" /> : "Deploy Application Node"}
+                    {isSubmitting ? <Loader2 className="animate-spin mr-2 h-5 w-5" /> : "Deploy Application Node"}
                   </Button>
                 </form>
               </DialogContent>
@@ -306,7 +310,7 @@ export default function ServicesPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-100 rounded-2xl">
-                  <Clock className="h-5 w-5 text-blue-600 shrink-0" />
+                  <ShieldCheck className="h-5 w-5 text-blue-600 shrink-0" />
                   <p className="text-[9px] md:text-[10px] font-bold text-blue-800 uppercase tracking-tight leading-tight">
                     Standard institutional processing takes 24-48 business hours. Your node is currently synchronized.
                   </p>

@@ -11,7 +11,7 @@
     --card-foreground: 210 40% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 210 40% 10%;
-    --primary: 210 71% 47%; /* #2277CC */
+    --primary: 210 71% 47%; /* Default Blue #2277CC */
     --primary-foreground: 0 0% 100%;
     --secondary: 180 60% 40%; /* #29A3A3 */
     --secondary-foreground: 0 0% 100%;
@@ -34,6 +34,31 @@
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 210 71% 15%;
     --sidebar-ring: 210 71% 47%;
+  }
+
+  /* ROLE THEME OVERRIDES */
+  [data-theme="Office Staff"] {
+    --primary: 346 84% 50%; /* Modern Red */
+    --ring: 346 84% 50%;
+    --sidebar-primary: 346 84% 50%;
+  }
+
+  [data-theme="Super Admin"] {
+    --primary: 262 83% 58%; /* Futuristic Purple */
+    --ring: 262 83% 58%;
+    --sidebar-primary: 262 83% 58%;
+  }
+
+  [data-theme="Hostel Admin"] {
+    --primary: 31 90% 48%; /* Amber/Orange */
+    --ring: 31 90% 48%;
+    --sidebar-primary: 31 90% 48%;
+  }
+
+  [data-theme="Transport Admin"] {
+    --primary: 142 71% 45%; /* Fleet Green */
+    --ring: 142 71% 45%;
+    --sidebar-primary: 142 71% 45%;
   }
 
   .dark {
@@ -69,20 +94,26 @@
   }
 }
 
+@layer components {
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+  .futuristic-shadow {
+    @apply shadow-[0_20px_50px_rgba(0,0,0,0.1)];
+  }
+}
+
 @media print {
-  /* Default: Hide everything except the target area if specific ID exists */
   .print-only {
     display: block !important;
   }
   
-  /* If we are printing a receipt, hide everything else */
   body:has(#printable-receipt) header,
   body:has(#printable-receipt) aside,
   body:has(#printable-receipt) main > *:not(#printable-receipt) {
     display: none !important;
   }
 
-  /* Universal print classes */
   .print\:hidden {
     display: none !important;
   }

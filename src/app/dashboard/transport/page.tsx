@@ -185,7 +185,6 @@ export default function TransportPage() {
   return (
     <DashboardLayout>
       <div className="space-y-10 animate-in fade-in duration-700 pb-12">
-        {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div className="space-y-1">
             <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-primary uppercase">Fleet Access Hub</h1>
@@ -308,7 +307,6 @@ export default function TransportPage() {
           </div>
         </div>
 
-        {/* Dynamic Status Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="border-none shadow-sm bg-gradient-to-br from-primary to-blue-700 text-white overflow-hidden relative group transition-all hover:shadow-2xl rounded-[2rem]">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><Bus className="h-20 w-20" /></div>
@@ -329,7 +327,20 @@ export default function TransportPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
-            {/* Route Map Section */}
+            <Card className="border-none shadow-2xl bg-amber-50 border-l-8 border-l-amber-500 rounded-[2.5rem] overflow-hidden">
+              <CardContent className="p-8 flex items-center gap-6">
+                <div className="h-16 w-16 rounded-3xl bg-amber-100 flex items-center justify-center text-amber-700 shrink-0">
+                  <BellRing className="h-8 w-8 animate-pulse" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black uppercase tracking-tight text-amber-900">Critical Fleet Advisory</h3>
+                  <p className="text-sm text-amber-800 font-bold leading-relaxed italic">
+                    "Institutional policy requires students to be present at their scheduled stop node at least <span className="underline">5 minutes prior</span> to the pick-up timestamp. GPS-based arrival alerts are dispatched exactly 60 minutes before the bus enters your corridor segment."
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="border-none shadow-2xl overflow-hidden bg-white rounded-[2.5rem]">
               <CardHeader className="pb-6 border-b bg-slate-50/50 flex flex-row items-center justify-between p-8">
                 <div>
@@ -364,15 +375,8 @@ export default function TransportPage() {
                   ))}
                 </div>
               </CardContent>
-              <CardFooter className="bg-blue-50/50 border-t py-4 px-8 flex items-center gap-3">
-                <BellRing className="h-4 w-4 text-blue-600 animate-pulse shrink-0" />
-                <p className="text-[9px] font-black text-blue-800 uppercase tracking-widest">
-                  System Policy: Automated arrival alerts dispatched 60 minutes prior to stop node arrival.
-                </p>
-              </CardFooter>
             </Card>
 
-            {/* Request History Section */}
             <Card className="border-none shadow-2xl bg-white overflow-hidden rounded-[2.5rem]">
               <CardHeader className="bg-slate-50/50 border-b flex flex-row items-center justify-between p-8">
                 <div>
@@ -441,7 +445,6 @@ export default function TransportPage() {
           </div>
 
           <div className="space-y-6">
-            {/* Captain Profile Card */}
             <Card className="border-none shadow-xl text-center p-10 bg-white overflow-hidden relative rounded-[2.5rem]">
                 <div className="absolute top-0 inset-x-0 h-2 bg-primary" />
                 <div className="relative inline-block mb-6">
@@ -459,20 +462,6 @@ export default function TransportPage() {
                 </div>
             </Card>
 
-            {/* Delay Alert Card */}
-            <Card className="border-none shadow-xl border-l-8 border-l-amber-500 bg-white overflow-hidden rounded-[2rem]">
-              <CardContent className="p-8 space-y-4">
-                <div className="flex items-center gap-3 text-amber-700">
-                  <AlertCircle className="h-6 w-6" />
-                  <span className="text-xs font-black uppercase tracking-[0.2em]">Fleet Advisory</span>
-                </div>
-                <p className="text-sm text-slate-800 leading-relaxed font-bold italic">
-                  "Roadwork at <strong>Katpadi Junction</strong> may cause a <span className="text-amber-700 underline">15-minute delay</span> tomorrow. Status updates live via GPS node."
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Help Card */}
             <Card className="border-none shadow-2xl bg-slate-900 text-white overflow-hidden relative rounded-[2.5rem]">
               <div className="absolute top-0 right-0 p-8 opacity-10"><Bus className="h-24 w-24" /></div>
               <CardHeader className="p-8 pb-4">

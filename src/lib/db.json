@@ -2,31 +2,31 @@
   "users": [
     {
       "id": "admin-01",
-      "username": "super_admin",
+      "username": "superadmin",
       "name": "System Admin",
       "role": "Super Admin"
     },
     {
       "id": "staff-01",
-      "username": "office_jane",
+      "username": "offadmin",
       "name": "Jane Smith",
       "role": "Office Staff"
     },
     {
       "id": "hostel-01",
-      "username": "hostel_mgr",
+      "username": "hostadmin",
       "name": "Mike Ross",
       "role": "Hostel Admin"
     },
     {
       "id": "transport-01",
-      "username": "transport_mgr",
+      "username": "tranadmin",
       "name": "Sarah Connor",
       "role": "Transport Admin"
     },
     {
       "id": "STU-101",
-      "username": "stu-101",
+      "username": "mac_allister",
       "name": "MAC ALLISTER",
       "role": "Student",
       "email": "stu-101@uninexus.edu"
@@ -40,61 +40,61 @@
     },
     {
       "id": "101",
-      "username": "101",
+      "username": "aarav_sharma",
       "name": "Aarav Sharma",
       "role": "Student"
     },
     {
       "id": "102",
-      "username": "102",
+      "username": "ishani_gupta",
       "name": "Ishani Gupta",
       "role": "Student"
     },
     {
       "id": "103",
-      "username": "103",
+      "username": "rohan_verma",
       "name": "Rohan Verma",
       "role": "Student"
     },
     {
       "id": "104",
-      "username": "104",
+      "username": "meera_iyer",
       "name": "Meera Iyer",
       "role": "Student"
     },
     {
       "id": "105",
-      "username": "105",
+      "username": "kabir_singh",
       "name": "Kabir Singh",
       "role": "Student"
     },
     {
       "id": "106",
-      "username": "106",
+      "username": "ananya_reddy",
       "name": "Ananya Reddy",
       "role": "Student"
     },
     {
       "id": "107",
-      "username": "107",
+      "username": "vikram_malhotra",
       "name": "Vikram Malhotra",
       "role": "Student"
     },
     {
       "id": "108",
-      "username": "108",
+      "username": "sana_khan",
       "name": "Sana Khan",
       "role": "Student"
     },
     {
       "id": "109",
-      "username": "109",
+      "username": "arjun_das",
       "name": "Arjun Das",
       "role": "Student"
     },
     {
       "id": "110",
-      "username": "110",
+      "username": "zara_sheikh",
       "name": "Zara Sheikh",
       "role": "Student"
     }
@@ -102,6 +102,7 @@
   "students": [
     {
       "id": "STU-101",
+      "username": "mac_allister",
       "name": "MAC ALLISTER",
       "department": "B.Tech CS",
       "contact": "+91-98765-43210",
@@ -117,6 +118,7 @@
     },
     {
       "id": "STU-102",
+      "username": "diass",
       "name": "Diass",
       "department": "B.Arch",
       "contact": "+91-90000-11111",
@@ -132,6 +134,7 @@
     },
     {
       "id": "MCA-25",
+      "username": "marko",
       "name": "Marko",
       "department": "MCA",
       "contact": "",
@@ -147,6 +150,7 @@
     },
     {
       "id": "101",
+      "username": "aarav_sharma",
       "name": "Aarav Sharma",
       "department": "Computer Science",
       "contact": "+91-98765-43210",
@@ -160,6 +164,7 @@
     },
     {
       "id": "102",
+      "username": "ishani_gupta",
       "name": "Ishani Gupta",
       "department": "Electrical Engineering",
       "contact": "+91-91234-56789",
@@ -173,6 +178,7 @@
     },
     {
       "id": "103",
+      "username": "rohan_verma",
       "name": "Rohan Verma",
       "department": "Mechanical Engineering",
       "contact": "+91-99887-76655",
@@ -186,6 +192,7 @@
     },
     {
       "id": "104",
+      "username": "meera_iyer",
       "name": "Meera Iyer",
       "department": "Civil Engineering",
       "contact": "+91-94433-22110",
@@ -199,6 +206,7 @@
     },
     {
       "id": "105",
+      "username": "kabir_singh",
       "name": "Kabir Singh",
       "department": "Data Science",
       "contact": "+91-90011-22334",
@@ -212,6 +220,7 @@
     },
     {
       "id": "106",
+      "username": "ananya_reddy",
       "name": "Ananya Reddy",
       "department": "Artificial Intelligence",
       "contact": "+91-95566-77889",
@@ -225,6 +234,7 @@
     },
     {
       "id": "107",
+      "username": "vikram_malhotra",
       "name": "Vikram Malhotra",
       "department": "Information Technology",
       "contact": "+91-92211-33445",
@@ -238,6 +248,7 @@
     },
     {
       "id": "108",
+      "username": "sana_khan",
       "name": "Sana Khan",
       "department": "Biotechnology",
       "contact": "+91-93344-55667",
@@ -251,6 +262,7 @@
     },
     {
       "id": "109",
+      "username": "arjun_das",
       "name": "Arjun Das",
       "department": "Electronics",
       "contact": "+91-97788-99001",
@@ -264,6 +276,7 @@
     },
     {
       "id": "110",
+      "username": "zara_sheikh",
       "name": "Zara Sheikh",
       "department": "Cybersecurity",
       "contact": "+91-91122-33445",
@@ -281,7 +294,7 @@
       "id": "101",
       "type": "Single",
       "status": "Occupied",
-      "student": "Bobby deol",
+      "student": "MAC ALLISTER",
       "floor": 1,
       "beds": 1,
       "availableBeds": 0
@@ -413,7 +426,7 @@
     {
       "id": "ABS-1775191187016",
       "studentId": "STU-101",
-      "studentName": "Bobby deol",
+      "studentName": "MAC ALLISTER",
       "date": "2026-04-03",
       "status": "Reported",
       "timestamp": "2026-04-03T04:39:47.016Z"

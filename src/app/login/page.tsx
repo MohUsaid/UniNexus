@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -22,7 +21,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     const loginId = customUser || institutionalId.trim();
-    const loginPassword = customUser ? 'password' : password;
+    const loginPassword = customUser ? 'pass123' : password;
 
     try {
       const response = await fetch('/api/auth/login', {
@@ -64,7 +63,7 @@ export default function LoginPage() {
         <div className="text-center space-y-2">
           <div className="flex justify-center mb-4">
             <div className="bg-primary p-4 rounded-2xl shadow-lg shadow-primary/20 transition-transform hover:scale-105">
-              <GraduationCap className="w-10 h-10 text-white" />
+              < GraduationCap className="w-10 h-10 text-white" />
             </div>
           </div>
           <h1 className="text-4xl font-black tracking-tight text-primary font-headline uppercase">
@@ -87,13 +86,13 @@ export default function LoginPage() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="id" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">
-                    Institutional ID
+                    Institutional ID / Name
                   </Label>
                   <div className="relative group">
                     <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input 
                       id="id" 
-                      placeholder="Username or ID" 
+                      placeholder="Username or Name" 
                       className="pl-12 h-12 bg-slate-50 border-slate-100 focus:bg-white focus:ring-4 focus:ring-primary/10 rounded-2xl transition-all"
                       value={institutionalId}
                       onChange={(e) => setInstitutionalId(e.target.value)}
@@ -140,7 +139,7 @@ export default function LoginPage() {
                     variant="outline" 
                     size="sm" 
                     className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'STU-101')}
+                    onClick={() => handleLogin(undefined, 'mac_allister')}
                     disabled={isLoading}
                   >
                     <ArrowRight className="mr-1.5 h-2 w-2 text-primary group-hover:translate-x-1 transition-transform" />
@@ -151,7 +150,7 @@ export default function LoginPage() {
                     variant="outline" 
                     size="sm" 
                     className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'office_jane')}
+                    onClick={() => handleLogin(undefined, 'offadmin')}
                     disabled={isLoading}
                   >
                     <Briefcase className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
@@ -162,7 +161,7 @@ export default function LoginPage() {
                     variant="outline" 
                     size="sm" 
                     className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'hostel_mgr')}
+                    onClick={() => handleLogin(undefined, 'hostadmin')}
                     disabled={isLoading}
                   >
                     <Home className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
@@ -173,7 +172,7 @@ export default function LoginPage() {
                     variant="outline" 
                     size="sm" 
                     className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'transport_mgr')}
+                    onClick={() => handleLogin(undefined, 'tranadmin')}
                     disabled={isLoading}
                   >
                     <Bus className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
@@ -185,7 +184,7 @@ export default function LoginPage() {
                   variant="ghost" 
                   size="sm" 
                   className="w-full text-[9px] font-black uppercase tracking-widest h-9 text-muted-foreground hover:text-primary transition-colors"
-                  onClick={() => handleLogin(undefined, 'super_admin')}
+                  onClick={() => handleLogin(undefined, 'superadmin')}
                   disabled={isLoading}
                 >
                   <ShieldCheck className="mr-2 h-3 w-3" /> Root System Access

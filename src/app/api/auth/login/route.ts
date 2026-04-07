@@ -20,43 +20,45 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Identity required' }, { status: 400 });
     }
     
-    // Check student registry first
-    const student = (dbData.students || []).find((s: any) => 
-      s.id?.toLowerCase() === loginId.toLowerCase() || 
-      s.email?.toLowerCase() === loginId.toLowerCase()
+    // Check registry for user
+    const user = (dbData.users || []).find((u: any) => 
+      u.username?.toLowerCase() === loginId.toLowerCase() || 
+      u.id?.toLowerCase() === loginId.toLowerCase() ||
+      u.name?.toLowerCase() === loginId.toLowerCase()
     );
     
-    let user;
-
-    if (student) {
-      user = {
-        ...student,
-        role: 'Student', 
-        username: student.id
-      };
-    } else {
-      // Fallback to administrative users registry
-      user = (dbData.users || []).find((u: any) => 
-        u.username?.toLowerCase() === loginId.toLowerCase() || 
-        u.id?.toLowerCase() === loginId.toLowerCase()
+    // Fallback search in students if not in users
+    let finalUser = user;
+    if (!finalUser) {
+      const student = (dbData.students || []).find((s: any) => 
+        s.username?.toLowerCase() === loginId.toLowerCase() ||
+        s.id?.toLowerCase() === loginId.toLowerCase() ||
+        s.name?.toLowerCase() === loginId.toLowerCase() ||
+        s.email?.toLowerCase() === loginId.toLowerCase()
       );
+      if (student) {
+        finalUser = { ...student, role: 'Student', username: student.username || student.id };
+      }
     }
 
-    // Hardcoded password 'password' for all users in prototype
-    if (user && password === 'password') {
+    // New security key 'pass123'
+    if (finalUser && password === 'pass123') {
+      // Find full student profile for additional dashboard metrics
+      const studentProfile = (dbData.students || []).find((s: any) => s.id === finalUser.id);
+      
       return NextResponse.json({ 
         success: true, 
         user: {
-          id: user.id,
-          name: user.name || 'User',
-          username: user.username || user.id,
-          role: user.role || (student ? 'Student' : 'User'),
-          email: user.email || '',
-          course: user.department || user.course || 'Institutional Administration',
-          semester: user.semester || 'Academic Year 2024-25',
-          attendance: user.attendance || 0,
-          cgpa: user.cgpa || 0,
-          contact: user.contact || ''
+          id: finalUser.id,
+          name: finalUser.name || 'User',
+          username: finalUser.username || finalUser.id,
+          role: finalUser.role || 'User',
+          email: finalUser.email || '',
+          course: studentProfile?.department || finalUser.department || 'Institutional Administration',
+          semester: studentProfile?.semester || 'Academic Year 2024-25',
+          attendance: studentProfile?.attendance || 0,
+          cgpa: studentProfile?.cgpa || 0,
+          contact: studentProfile?.contact || finalUser.contact || ''
         } 
       });
     }

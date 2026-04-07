@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -21,7 +22,8 @@ import {
   History,
   XCircle,
   RefreshCcw,
-  ShieldCheck
+  ShieldCheck,
+  BellRing
 } from 'lucide-react';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Button } from '@/components/ui/button';
@@ -52,7 +54,6 @@ export default function TransportPage() {
   const [requestsLoading, setRequestsLoading] = React.useState(true);
   const [user, setUser] = React.useState<any>(null);
   const [requests, setRequests] = React.useState<TransportRequest[]>([]);
-  const [routes, setRoutes] = React.useState<any[]>([]);
   const [allocation, setAllocation] = React.useState<any>(null);
 
   const [requestForm, setRequestForm] = React.useState({
@@ -70,16 +71,6 @@ export default function TransportPage() {
       console.error(e);
     } finally {
       setRequestsLoading(false);
-    }
-  };
-
-  const fetchRoutes = async () => {
-    try {
-      const res = await fetch('/api/data/transport_routes');
-      const data = await res.json();
-      setRoutes(Array.isArray(data) ? data : []);
-    } catch (e) {
-      console.error(e);
     }
   };
 
@@ -101,7 +92,6 @@ export default function TransportPage() {
       const u = JSON.parse(stored);
       setUser(u);
       fetchHistory(u.id);
-      fetchRoutes();
       fetchAllocation(u.id);
     }
   }, []);
@@ -366,6 +356,12 @@ export default function TransportPage() {
                   ))}
                 </div>
               </CardContent>
+              <CardFooter className="bg-blue-50/50 border-t py-4 px-8 flex items-center gap-3">
+                <BellRing className="h-4 w-4 text-blue-600 animate-pulse" />
+                <p className="text-[9px] font-black text-blue-800 uppercase tracking-widest">
+                  System Policy: Automated Informative Alerts dispatched 60 minutes prior to stop node arrival.
+                </p>
+              </CardFooter>
             </Card>
 
             {/* Request History Section */}
@@ -451,7 +447,7 @@ export default function TransportPage() {
                 <p className="text-[10px] font-black uppercase text-primary tracking-[0.2em] mt-2 mb-8">Fleet Captain • Node VLR-07</p>
                 <div className="grid grid-cols-2 gap-4">
                   <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><Phone className="mr-2 h-4 w-4" /> Call Node</Button>
-                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><MessageSquare className="mr-2 h-4 w-4" /> Chat</Button>
+                  <Button variant="outline" size="lg" className="h-14 rounded-2xl font-black text-[10px] uppercase tracking-widest border-slate-200 hover:bg-primary/5 transition-all shadow-sm"><MessageSquare className="mr-2 h-4 w-4" /> Chat</MessageSquare></Button>
                 </div>
             </Card>
 

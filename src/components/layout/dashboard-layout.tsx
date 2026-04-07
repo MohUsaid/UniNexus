@@ -265,7 +265,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-96 p-0 mr-4 shadow-2xl border-none rounded-[2rem] overflow-hidden bg-white">
+                <PopoverContent className="w-[90vw] md:w-96 p-0 mr-4 shadow-2xl border-none rounded-2xl md:rounded-[2rem] overflow-hidden bg-white">
                   <div className="bg-primary p-6 text-white flex justify-between items-center relative overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-10"><Bell className="h-20 w-20 -mr-5 -mt-5" /></div>
                     <div className="relative z-10">

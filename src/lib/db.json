@@ -27,7 +27,7 @@
     {
       "id": "STU-101",
       "username": "stu-101",
-      "name": "Bobby deol",
+      "name": "MAC ALLISTER",
       "role": "Student",
       "email": "stu-101@uninexus.edu"
     },
@@ -102,7 +102,7 @@
   "students": [
     {
       "id": "STU-101",
-      "name": "Bobby deol",
+      "name": "MAC ALLISTER",
       "department": "B.Tech CS",
       "contact": "+91-98765-43210",
       "email": "stu-101@uninexus.edu",
@@ -319,8 +319,11 @@
       "studentId": "STU-101",
       "type": "Hostel",
       "amount": 5000,
-      "status": "Pending",
-      "dueDate": "2024-10-01"
+      "status": "Paid",
+      "dueDate": "2024-10-01",
+      "paymentMethod": "UPI",
+      "date": "2026-04-03",
+      "paidDate": "2026-04-03T04:51:54.676Z"
     }
   ],
   "service_requests": [
@@ -406,6 +409,15 @@
   ],
   "circulars": [],
   "leave_requests": [],
-  "transport_absences": [],
+  "transport_absences": [
+    {
+      "id": "ABS-1775191187016",
+      "studentId": "STU-101",
+      "studentName": "Bobby deol",
+      "date": "2026-04-03",
+      "status": "Reported",
+      "timestamp": "2026-04-03T04:39:47.016Z"
+    }
+  ],
   "applications": []
 }

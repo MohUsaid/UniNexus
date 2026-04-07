@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -62,7 +61,7 @@ export default function ServicesPage() {
       const res = await fetch(`/api/data/service_requests?studentId=${id}&t=${Date.now()}`);
       if (!res.ok) throw new Error("API Node Unreachable");
       const data = await res.json();
-      setRequests(Array.isArray(data) ? data.sort((a, b) => new Error(b.timestamp).getTime() - new Error(a.timestamp).getTime()) : []);
+      setRequests(Array.isArray(data) ? data.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
     } catch (e) {
       toast({ variant: "destructive", title: "Sync Error", description: "Failed to communicate with institutional registry node." });
     } finally {
@@ -154,7 +153,7 @@ export default function ServicesPage() {
                       <SelectContent>
                         <SelectItem value="Bonafide Certificate">Bonafide Certificate</SelectItem>
                         <SelectItem value="ID Card Reissue">ID Card Reissue</SelectItem>
-                        <SelectItem value="Profile Update Request">Profile Detail Correction</SelectItem>
+                        <SelectItem value="Profile Data Correction">Profile Detail Correction</SelectItem>
                         <SelectItem value="Fee Extension Request">Fee Extension Request</SelectItem>
                         <SelectItem value="Hostel Leave Request">Hostel Leave Request</SelectItem>
                         <SelectItem value="Bus Pass Renewal">Bus Pass Renewal</SelectItem>
@@ -195,7 +194,6 @@ export default function ServicesPage() {
           </div>
         </div>
 
-        {/* Visual Category Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {[
             { title: 'Bonafide', icon: FileText, desc: 'Institutional verification node.', color: 'bg-primary/5', iconColor: 'text-primary' },
@@ -217,7 +215,6 @@ export default function ServicesPage() {
           ))}
         </div>
 
-        {/* Request History Node */}
         <Card className="border-none shadow-2xl bg-white rounded-[2rem] md:rounded-[2.5rem] overflow-hidden">
           <CardHeader className="bg-slate-50/50 border-b p-6 md:p-8">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -228,59 +225,60 @@ export default function ServicesPage() {
               <Badge variant="outline" className="bg-white px-4 py-1.5 font-black text-[9px] uppercase border-slate-200">{requests.length} Total Nodes</Badge>
             </div>
           </CardHeader>
-          <CardContent className="p-0 overflow-x-auto">
-            <Table>
-              <TableHeader className="bg-slate-50/80">
-                <TableRow>
-                  <TableHead className="pl-6 md:pl-8 py-5 text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">ID Node</TableHead>
-                  <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Service Type</TableHead>
-                  <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Timestamp</TableHead>
-                  <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Status</TableHead>
-                  <TableHead className="text-right pr-6 md:pr-8 text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {loading ? (
-                  <TableRow><TableCell colSpan={5} className="h-48 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground animate-pulse italic">Synchronizing Service Registry...</TableCell></TableRow>
-                ) : requests.length > 0 ? requests.map((req) => (
-                  <TableRow key={req.id} className="hover:bg-slate-50/50 transition-colors group">
-                    <TableCell className="pl-6 md:pl-8 py-6 font-mono text-[10px] md:text-[11px] font-black text-primary group-hover:scale-105 transition-transform origin-left">{req.id}</TableCell>
-                    <TableCell className="font-black text-xs uppercase text-slate-800 whitespace-nowrap">{req.type}</TableCell>
-                    <TableCell className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase whitespace-nowrap">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
-                    <TableCell>
-                      <Badge 
-                        variant="outline" 
-                        className={cn(
-                          "px-3 md:px-4 py-1.5 border-none shadow-sm text-[8px] md:text-[9px] font-black uppercase tracking-widest",
-                          req.status === 'Approved' ? 'bg-green-100 text-green-700' :
-                          req.status === 'Under Review' ? 'bg-amber-100 text-amber-700' :
-                          req.status === 'Rejected' ? 'bg-red-100 text-red-700' :
-                          'bg-slate-100 text-slate-700'
-                        )}
-                      >
-                        {req.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right pr-6 md:pr-8">
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="font-black text-[9px] md:text-[10px] uppercase tracking-widest hover:bg-primary/5 h-10 px-4" 
-                        onClick={() => handleInspect(req)}
-                      >
-                        Inspect <Eye className="ml-2 h-3 w-3 md:h-3.5 md:w-3.5" />
-                      </Button>
-                    </TableCell>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-slate-50/80">
+                  <TableRow>
+                    <TableHead className="pl-6 md:pl-8 py-5 text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">ID Node</TableHead>
+                    <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Service Type</TableHead>
+                    <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Timestamp</TableHead>
+                    <TableHead className="text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Status</TableHead>
+                    <TableHead className="text-right pr-6 md:pr-8 text-[9px] md:text-[10px] font-black uppercase tracking-widest whitespace-nowrap">Action</TableHead>
                   </TableRow>
-                )) : (
-                  <TableRow><TableCell colSpan={5} className="h-48 text-center text-muted-foreground italic text-[10px] font-bold uppercase opacity-40">No institutional service requests detected in registry.</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow><TableCell colSpan={5} className="h-48 text-center text-[10px] font-black uppercase tracking-widest text-muted-foreground animate-pulse italic">Synchronizing Service Registry...</TableCell></TableRow>
+                  ) : requests.length > 0 ? requests.map((req) => (
+                    <TableRow key={req.id} className="hover:bg-slate-50/50 transition-colors group">
+                      <TableCell className="pl-6 md:pl-8 py-6 font-mono text-[10px] md:text-[11px] font-black text-primary group-hover:scale-105 transition-transform origin-left">{req.id}</TableCell>
+                      <TableCell className="font-black text-xs uppercase text-slate-800 whitespace-nowrap">{req.type}</TableCell>
+                      <TableCell className="text-muted-foreground text-[10px] md:text-xs font-bold uppercase whitespace-nowrap">{new Date(req.timestamp).toLocaleDateString()}</TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant="outline" 
+                          className={cn(
+                            "px-3 md:px-4 py-1.5 border-none shadow-sm text-[8px] md:text-[9px] font-black uppercase tracking-widest",
+                            req.status === 'Approved' ? 'bg-green-100 text-green-700' :
+                            req.status === 'Under Review' ? 'bg-amber-100 text-amber-700' :
+                            req.status === 'Rejected' ? 'bg-red-100 text-red-700' :
+                            'bg-slate-100 text-slate-700'
+                          )}
+                        >
+                          {req.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right pr-6 md:pr-8">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="font-black text-[9px] md:text-[10px] uppercase tracking-widest hover:bg-primary/5 h-10 px-4" 
+                          onClick={() => handleInspect(req)}
+                        >
+                          Inspect <Eye className="ml-2 h-3 w-3 md:h-3.5 md:w-3.5" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )) : (
+                    <TableRow><TableCell colSpan={5} className="h-48 text-center text-muted-foreground italic text-[10px] font-bold uppercase opacity-40">No institutional service requests detected in registry.</TableCell></TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
 
-        {/* Inspection Dialog */}
         <Dialog open={isInspectOpen} onOpenChange={setIsInspectOpen}>
           <DialogContent className="rounded-[2rem] border-none shadow-2xl w-[95vw] max-w-[450px]">
             <DialogHeader>

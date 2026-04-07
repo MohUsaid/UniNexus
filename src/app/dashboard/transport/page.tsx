@@ -64,11 +64,15 @@ export default function TransportPage() {
     setRequestsLoading(true);
     try {
       const res = await fetch(`/api/data/transport_requests?studentId=${id}&t=${Date.now()}`);
-      if (!res.ok) throw new Error("API Node Unreachable");
+      if (!res.ok) {
+        console.warn("Institutional Node Sync Warning: Requests history node not found in registry.");
+        setRequests([]);
+        return;
+      }
       const data = await res.json();
       setRequests(Array.isArray(data) ? data.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()) : []);
     } catch (e) {
-      console.error("Fetch Error:", e);
+      console.error("Critical Node Error:", e);
     } finally {
       setRequestsLoading(false);
     }
@@ -77,9 +81,11 @@ export default function TransportPage() {
   const fetchAllocation = async (id: string) => {
     try {
       const res = await fetch(`/api/data/transport_allocations?studentId=${id}&t=${Date.now()}`);
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        setAllocation(data[0]);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          setAllocation(data[0]);
+        }
       }
     } catch (e) {
       console.error(e);
@@ -182,17 +188,17 @@ export default function TransportPage() {
         {/* Header Section */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
           <div className="space-y-1">
-            <h1 className="text-5xl font-black tracking-tighter text-primary uppercase">Fleet Access Hub</h1>
-            <p className="text-muted-foreground font-bold text-sm uppercase tracking-[0.2em] opacity-70">Transit Node • Corridor Surviellance</p>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-primary uppercase">Fleet Access Hub</h1>
+            <p className="text-muted-foreground font-bold text-xs md:text-sm uppercase tracking-[0.2em] opacity-70">Transit Node • Corridor Surveillance</p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap w-full md:w-auto gap-3">
             <Dialog open={isRequestOpen} onOpenChange={setIsRequestOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
+                <Button variant="outline" className="flex-1 md:flex-none font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
                   <Settings2 className="mr-2 h-4 w-4" /> Manage Subscription
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] border-none shadow-2xl">
+              <DialogContent className="rounded-[2rem] md:rounded-[2.5rem] border-none shadow-2xl w-[95vw] max-w-[500px]">
                 <DialogHeader className="p-4">
                   <DialogTitle className="text-2xl font-black uppercase tracking-tight">Transport Intelligence</DialogTitle>
                   <DialogDescription className="font-bold text-xs uppercase opacity-60">Apply for route changes or new transit nodes.</DialogDescription>
@@ -231,11 +237,11 @@ export default function TransportPage() {
 
             <Dialog open={isAbsenceOpen} onOpenChange={setIsAbsenceOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" variant="outline" className="font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
+                <Button size="sm" variant="outline" className="flex-1 md:flex-none font-black text-[10px] uppercase tracking-widest border-primary/20 h-11 px-6 rounded-2xl hover:bg-primary/5 transition-all">
                   <CalendarDays className="mr-2 h-4 w-4" /> Mark Absence
                 </Button>
               </DialogTrigger>
-              <DialogContent className="rounded-[2.5rem] border-none shadow-2xl">
+              <DialogContent className="rounded-[2.5rem] border-none shadow-2xl w-[95vw] max-w-[450px]">
                 <DialogHeader className="p-4">
                   <DialogTitle className="text-2xl font-black uppercase tracking-tight">Planned Absence Node</DialogTitle>
                   <DialogDescription className="font-bold text-xs uppercase opacity-60">Notify the fleet captain to optimize seat allocation nodes.</DialogDescription>
@@ -254,46 +260,46 @@ export default function TransportPage() {
 
             <Dialog open={isTrackOpen} onOpenChange={setIsTrackOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" className="font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/30 h-11 px-8 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all text-white">
+                <Button size="sm" className="flex-1 md:flex-none font-black text-[10px] uppercase tracking-widest shadow-xl shadow-primary/30 h-11 px-8 rounded-2xl bg-primary hover:scale-105 active:scale-95 transition-all text-white">
                   <Navigation className="mr-2 h-4 w-4" /> Live Tracking
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden border-none rounded-[3rem] shadow-2xl bg-white">
-                <DialogHeader className="p-8 bg-white border-b shrink-0">
-                  <DialogTitle className="text-2xl font-black uppercase tracking-tight text-primary">Fleet Telemetry</DialogTitle>
+              <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden border-none rounded-[2rem] md:rounded-[3rem] shadow-2xl bg-white">
+                <DialogHeader className="p-6 md:p-8 bg-white border-b shrink-0">
+                  <DialogTitle className="text-xl md:text-2xl font-black uppercase tracking-tight text-primary">Fleet Telemetry</DialogTitle>
                   <DialogDescription className="font-bold text-xs uppercase opacity-60">Real-time GPS nodes for Corridor Access.</DialogDescription>
                 </DialogHeader>
-                <div className="h-[450px] w-full bg-slate-50 relative overflow-hidden">
-                  <div className="absolute inset-0 p-12">
+                <div className="h-[350px] md:h-[450px] w-full bg-slate-50 relative overflow-hidden">
+                  <div className="absolute inset-0 p-6 md:p-12">
                      <svg viewBox="0 0 800 400" className="w-full h-full text-primary/10">
                         <path d="M50 200 Q 200 100, 400 200 T 750 200" fill="none" stroke="currentColor" strokeWidth="12" strokeLinecap="round" />
                      </svg>
                      <div className="absolute left-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <div className="h-5 w-5 bg-primary rounded-full animate-pulse shadow-[0_0_20px_rgba(34,119,204,0.5)]" />
-                        <span className="text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Entry Node</span>
+                        <div className="h-4 w-4 md:h-5 md:w-5 bg-primary rounded-full animate-pulse shadow-[0_0_20px_rgba(34,119,204,0.5)]" />
+                        <span className="text-[8px] md:text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Entry Node</span>
                      </div>
                      <div className="absolute left-[45%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <Bus className="h-12 w-12 text-primary animate-bounce filter drop-shadow-2xl" />
-                        <Badge className="mt-3 bg-primary text-white text-[9px] font-black tracking-widest border-none px-4 py-1 rounded-full uppercase shadow-lg shadow-primary/30">VLR-07</Badge>
+                        <Bus className="h-8 w-8 md:h-12 md:w-12 text-primary animate-bounce filter drop-shadow-2xl" />
+                        <Badge className="mt-3 bg-primary text-white text-[8px] md:text-[9px] font-black tracking-widest border-none px-3 md:px-4 py-1 rounded-full uppercase shadow-lg shadow-primary/30">VLR-07</Badge>
                      </div>
                      <div className="absolute right-[10%] top-[50%] -translate-y-1/2 flex flex-col items-center">
-                        <div className="h-5 w-5 bg-slate-300 rounded-full" />
-                        <span className="text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Campus Node</span>
+                        <div className="h-4 w-4 md:h-5 md:w-5 bg-slate-300 rounded-full" />
+                        <span className="text-[8px] md:text-[10px] font-black uppercase mt-3 text-muted-foreground tracking-widest">Campus Node</span>
                      </div>
                   </div>
-                  <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white flex justify-between items-center animate-in slide-in-from-bottom-6">
-                    <div className="flex items-center gap-5">
-                      <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
-                        <Clock className="h-7 w-7" />
+                  <div className="absolute bottom-4 md:bottom-8 left-4 md:left-8 right-4 md:right-8 p-4 md:p-6 bg-white/95 backdrop-blur-2xl rounded-2xl md:rounded-3xl shadow-2xl border border-white flex justify-between items-center animate-in slide-in-from-bottom-6">
+                    <div className="flex items-center gap-3 md:gap-5">
+                      <div className="h-10 w-10 md:h-14 md:w-14 rounded-xl md:rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
+                        <Clock className="h-5 w-5 md:h-7 md:w-7" />
                       </div>
                       <div>
-                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] mb-1">Est. Arrival</p>
-                        <p className="text-2xl font-black text-primary tracking-tighter">12 MINUTES</p>
+                        <p className="text-[8px] md:text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] mb-1">Est. Arrival</p>
+                        <p className="text-lg md:text-2xl font-black text-primary tracking-tighter">12 MINUTES</p>
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <Badge variant="outline" className="bg-green-50 text-green-700 border-none px-5 py-2 font-black text-[10px] tracking-widest uppercase rounded-xl">SYNCED</Badge>
-                      <span className="text-[9px] font-bold text-muted-foreground uppercase opacity-60">GPS Node Active</span>
+                    <div className="flex flex-col items-end gap-1 md:gap-2">
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-none px-3 md:px-5 py-1 md:py-2 font-black text-[8px] md:text-[10px] tracking-widest uppercase rounded-lg md:rounded-xl">SYNCED</Badge>
+                      <span className="text-[7px] md:text-[9px] font-bold text-muted-foreground uppercase opacity-60">GPS Node Active</span>
                     </div>
                   </div>
                 </div>
@@ -303,12 +309,12 @@ export default function TransportPage() {
         </div>
 
         {/* Dynamic Status Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <Card className="border-none shadow-sm bg-gradient-to-br from-primary to-blue-700 text-white overflow-hidden relative group transition-all hover:shadow-2xl rounded-[2rem]">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><Bus className="h-20 w-20" /></div>
             <CardContent className="p-8 space-y-4">
               <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-70">Fleet Assignment</p>
-              <h3 className="text-4xl font-black tracking-tighter uppercase">{allocation?.busNo || "BUS VLR-07"}</h3>
+              <h3 className="text-3xl md:text-4xl font-black tracking-tighter uppercase">{allocation?.busNo || "BUS VLR-07"}</h3>
               <div className="flex items-center gap-2">
                 <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1 uppercase">{allocation?.routeId ? "ROUTE " + allocation.routeId : "ROUTE 2"}</Badge>
                 <Badge className="bg-white/20 border-none text-white text-[9px] font-black px-3 py-1 uppercase">SEAT {allocation?.seatNo || "12A"}</Badge>
@@ -339,18 +345,18 @@ export default function TransportPage() {
                   <div className="absolute left-[23px] top-3 bottom-3 w-1 bg-gradient-to-b from-primary/10 via-primary/40 to-primary/10 rounded-full" />
                   {stops.map((stop, index) => (
                     <div key={index} className={cn(
-                      "relative group flex justify-between items-center p-5 rounded-2xl transition-all border border-transparent",
+                      "relative group flex flex-col md:flex-row justify-between items-start md:items-center p-5 rounded-2xl transition-all border border-transparent gap-4",
                       stop.highlight ? "bg-primary/5 border-primary/10 shadow-lg scale-[1.02]" : "hover:bg-slate-50 hover:border-slate-100"
                     )}>
                       <div className={cn(
-                        "absolute -left-[31px] top-1/2 -translate-y-1/2 h-6 w-6 rounded-full border-4 bg-white transition-all z-10", 
+                        "absolute -left-[31px] top-[2.25rem] md:top-1/2 md:-translate-y-1/2 h-6 w-6 rounded-full border-4 bg-white transition-all z-10", 
                         stop.highlight ? "border-primary ring-8 ring-primary/10 scale-110" : "border-slate-200 group-hover:border-primary/40"
                       )} />
                       <div className="space-y-1">
                         <p className={cn("text-base font-black tracking-tight uppercase", stop.highlight ? "text-primary" : "text-slate-800")}>{stop.name}</p>
                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{stop.type} Node</p>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
                         {stop.highlight && <Badge className="bg-primary text-white font-black text-[8px] border-none px-3 uppercase tracking-widest">MY POINT</Badge>}
                         <span className="text-sm font-mono font-black text-primary bg-white border border-primary/10 px-4 py-2 rounded-xl shadow-inner">{stop.time}</span>
                       </div>
@@ -359,7 +365,7 @@ export default function TransportPage() {
                 </div>
               </CardContent>
               <CardFooter className="bg-blue-50/50 border-t py-4 px-8 flex items-center gap-3">
-                <BellRing className="h-4 w-4 text-blue-600 animate-pulse" />
+                <BellRing className="h-4 w-4 text-blue-600 animate-pulse shrink-0" />
                 <p className="text-[9px] font-black text-blue-800 uppercase tracking-widest">
                   System Policy: Automated arrival alerts dispatched 60 minutes prior to stop node arrival.
                 </p>
@@ -408,7 +414,7 @@ export default function TransportPage() {
                               </div>
                             )}
                           </div>
-                          <div className="flex flex-col justify-center items-end gap-3 min-w-[180px]">
+                          <div className="flex flex-col justify-center items-start md:items-end gap-3 min-w-[180px]">
                             <Badge className={cn(
                               "border-none px-6 py-2 text-[10px] font-black uppercase tracking-widest shadow-lg",
                               req.status === 'Approved' ? 'bg-green-500 text-white' : 

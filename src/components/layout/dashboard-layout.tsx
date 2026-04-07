@@ -130,13 +130,14 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           .filter(c => {
             if (c.targetAudience === 'all') return true;
             if (c.targetAudience === 'dept' && c.targetDetail === currentUser.course) return true;
+            if (c.targetAudience === 'defaulters' && currentUser.role === 'Student') return true; // Show to all for now or check fee status
             return false;
           })
           .map(c => ({
             id: c.id,
             title: `OFFICIAL: ${c.subject}`,
             message: c.content,
-            priority: 'Medium',
+            priority: c.targetAudience === 'defaulters' ? 'High' : 'Medium',
             timestamp: c.timestamp,
             isRead: false
           }));
@@ -178,11 +179,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
   };
 
-  // Dynamic filtering based on subscribed services
   const menuItems = (roleMenus[user.role] || []).filter(item => {
     if (user.role === 'Student' && user.services) {
-      if (item.title === 'Hostel Stay') return user.services.hostel;
-      if (item.title === 'Transport') return user.services.transport;
+      if (item.title === 'Hostel Stay') return user.services.hostel === true;
+      if (item.title === 'Transport') return user.services.transport === true;
     }
     return true;
   });

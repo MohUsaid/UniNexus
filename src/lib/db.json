@@ -134,8 +134,8 @@
       "attendance": 90,
       "cgpa": 3.5,
       "services": {
-        "hostel": false,
-        "transport": true,
+        "hostel": true,
+        "transport": false,
         "fees": true
       }
     },
@@ -305,6 +305,15 @@
       "floor": 1,
       "beds": 1,
       "availableBeds": 0
+    },
+    {
+      "id": "102",
+      "type": "Single",
+      "status": "Occupied",
+      "student": "Diass",
+      "floor": 1,
+      "beds": 1,
+      "availableBeds": 0
     }
   ],
   "fee_records": [
@@ -333,8 +342,31 @@
       "status": "Paid",
       "dueDate": "2024-10-01",
       "paymentMethod": "UPI",
-      "date": "2026-04-03",
-      "paidDate": "2026-04-03T04:51:54.676Z"
+      "date": "2026-04-03"
+    },
+    {
+      "id": "F-102",
+      "studentId": "STU-102",
+      "type": "Tuition",
+      "amount": 15000,
+      "status": "Paid",
+      "date": "2024-08-01"
+    },
+    {
+      "id": "HF-102",
+      "studentId": "STU-102",
+      "type": "Hostel",
+      "amount": 5000,
+      "status": "Pending",
+      "dueDate": "2024-10-01"
+    },
+    {
+      "id": "F-MCA",
+      "studentId": "MCA-25",
+      "type": "Tuition",
+      "amount": 12000,
+      "status": "Pending",
+      "dueDate": "2024-09-01"
     }
   ],
   "service_requests": [

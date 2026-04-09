@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -107,7 +108,6 @@ export default function HostelFeesPage() {
                   <SelectItem value="all">All Status</SelectItem>
                   <SelectItem value="Paid">Paid</SelectItem>
                   <SelectItem value="Pending">Pending</SelectItem>
-                  <SelectItem value="Overdue">Overdue</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -139,7 +139,7 @@ export default function HostelFeesPage() {
                     <TableCell>
                       {item.paymentMethod ? (
                         <div className="flex items-center gap-1 text-[9px] font-black uppercase text-muted-foreground">
-                          {item.paymentMethod === 'UPI' ? <Smartphone className="h-2.5 w-2.5" /> : item.paymentMethod === 'Card' ? <CreditCard className="h-2.5 w-2.5" /> : <Building2 className="h-2.5 w-2.5" />}
+                          {item.paymentMethod === 'UPI' ? <Smartphone className="h-2.5 w-2.5" /> : item.paymentMethod === 'Bank Transfer' ? <Building2 className="h-2.5 w-2.5" /> : <Building2 className="h-2.5 w-2.5" />}
                           {item.paymentMethod}
                         </div>
                       ) : <span className="text-[9px] opacity-40">--</span>}
@@ -151,9 +151,7 @@ export default function HostelFeesPage() {
                         variant="outline" 
                         className={cn(
                           "text-[9px] font-black uppercase tracking-widest border-none px-3 py-1",
-                          item.status === 'Paid' ? 'bg-green-100 text-green-700' :
-                          item.status === 'Overdue' ? 'bg-red-100 text-red-700' :
-                          'bg-amber-100 text-amber-700'
+                          item.status === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
                         )}
                       >
                         {item.status}

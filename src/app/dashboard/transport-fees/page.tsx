@@ -131,9 +131,7 @@ export default function TransportFeesPage() {
                         variant="outline" 
                         className={cn(
                           "text-[9px] font-black uppercase tracking-widest border-none px-3 py-1",
-                          item.status === 'Paid' ? 'bg-green-100 text-green-700' : 
-                          item.status === 'Overdue' ? 'bg-red-100 text-red-700' :
-                          'bg-amber-100 text-amber-700'
+                          item.status === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
                         )}
                       >
                         {item.status}

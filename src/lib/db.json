@@ -1,3 +1,4 @@
+
 {
   "users": [
     {
@@ -359,7 +360,7 @@
       "studentId": "STU-102",
       "type": "Hostel",
       "amount": 95000,
-      "status": "Overdue",
+      "status": "Pending",
       "dueDate": "2024-10-01"
     },
     {
@@ -417,7 +418,7 @@
       "studentId": "103",
       "type": "Hostel",
       "amount": 75000,
-      "status": "Overdue",
+      "status": "Pending",
       "dueDate": "2024-10-01"
     },
     {
@@ -433,7 +434,7 @@
       "studentId": "105",
       "type": "Tuition",
       "amount": 115000,
-      "status": "Overdue",
+      "status": "Pending",
       "dueDate": "2024-08-01"
     },
     {
@@ -461,28 +462,8 @@
       "dueDate": "2024-08-01"
     }
   ],
-  "service_requests": [
-    {
-      "id": "REQ-7461",
-      "studentId": "STU-101",
-      "type": "Bonafide Certificate",
-      "remarks": "Required for bank education loan application.",
-      "priority": "High",
-      "status": "Approved",
-      "timestamp": "2026-03-05T04:50:12.234Z"
-    }
-  ],
-  "grievances": [
-    {
-      "id": "GRV-4287",
-      "studentId": "STU-101",
-      "category": "Hostel",
-      "description": "WiFi connectivity is unstable in Wing A, 1st Floor.",
-      "isAnonymous": false,
-      "status": "Open",
-      "timestamp": "2026-03-23T16:44:37.055Z"
-    }
-  ],
+  "service_requests": [],
+  "grievances": [],
   "transport_routes": [
     {
       "id": "R-01",
@@ -491,16 +472,8 @@
       "capacity": 40,
       "status": "Active",
       "stops": [
-        {
-          "name": "Katpadi",
-          "time": "07:30 AM",
-          "capacity": 10
-        },
-        {
-          "name": "Sathuvachari",
-          "time": "07:45 AM",
-          "capacity": 15
-        }
+        { "name": "Katpadi", "time": "07:30 AM", "capacity": 10 },
+        { "name": "Sathuvachari", "time": "07:45 AM", "capacity": 15 }
       ]
     }
   ],
@@ -513,26 +486,9 @@
       "assignedBus": "BUS-VLR-01"
     }
   ],
-  "transport_allocations": [
-    {
-      "id": "AL-1772619037202",
-      "studentId": "STU-101",
-      "routeId": "R-01",
-      "stopName": "Sathuvachari",
-      "seatNo": "13"
-    }
-  ],
+  "transport_allocations": [],
   "transport_notifications": [],
-  "tasks": [
-    {
-      "id": "TSK-770",
-      "title": "Check the fees defaulter",
-      "priority": "Medium",
-      "type": "Administrative",
-      "status": "Completed",
-      "due": "Today"
-    }
-  ],
+  "tasks": [],
   "circulars": [],
   "leave_requests": [],
   "transport_absences": [],

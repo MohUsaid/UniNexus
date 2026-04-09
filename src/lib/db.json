@@ -77,7 +77,7 @@
     },
     {
       "id": "106",
-      "username": "ananya_reddy",
+      "username": "106",
       "name": "Ananya Reddy",
       "role": "Student"
     },
@@ -234,8 +234,8 @@
       "status": "Active",
       "email": "106@uninexus.edu",
       "services": {
-        "hostel": false,
-        "transport": true,
+        "hostel": true,
+        "transport": false,
         "fees": true
       }
     },

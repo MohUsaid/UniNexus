@@ -77,7 +77,7 @@
     },
     {
       "id": "106",
-      "username": "106",
+      "username": "ananya_reddy",
       "name": "Ananya Reddy",
       "role": "Student"
     },
@@ -232,7 +232,7 @@
       "department": "Artificial Intelligence",
       "contact": "+91-95566-77889",
       "status": "Active",
-      "email": "106@uninexus.edu",
+      "email": "106@unineus.edu",
       "services": {
         "hostel": true,
         "transport": false,
@@ -318,55 +318,147 @@
   ],
   "fee_records": [
     {
-      "id": "F-101",
+      "id": "F-CS-101",
       "studentId": "STU-101",
       "type": "Tuition",
-      "amount": 15000,
+      "amount": 115000,
       "status": "Paid",
-      "date": "2024-08-01"
+      "date": "2024-08-01",
+      "paymentMethod": "Bank Transfer"
     },
     {
-      "id": "TF-202",
+      "id": "TF-VLR-101",
       "studentId": "STU-101",
       "type": "Transport",
-      "amount": 2500,
+      "amount": 18000,
       "status": "Paid",
       "dueDate": "2024-09-15",
-      "date": "2026-03-04"
+      "date": "2024-09-10",
+      "paymentMethod": "UPI"
     },
     {
-      "id": "HF-303",
+      "id": "HF-SGL-101",
       "studentId": "STU-101",
       "type": "Hostel",
-      "amount": 5000,
+      "amount": 95000,
       "status": "Paid",
       "dueDate": "2024-10-01",
-      "paymentMethod": "UPI",
-      "date": "2026-04-03"
+      "date": "2024-09-28",
+      "paymentMethod": "Cash in Office"
     },
     {
-      "id": "F-102",
+      "id": "F-AR-102",
       "studentId": "STU-102",
       "type": "Tuition",
-      "amount": 15000,
-      "status": "Paid",
-      "date": "2024-08-01"
+      "amount": 85000,
+      "status": "Pending",
+      "dueDate": "2024-08-01"
     },
     {
-      "id": "HF-102",
+      "id": "HF-SGL-102",
       "studentId": "STU-102",
       "type": "Hostel",
-      "amount": 5000,
+      "amount": 95000,
+      "status": "Overdue",
+      "dueDate": "2024-10-01"
+    },
+    {
+      "id": "F-MCA-25",
+      "studentId": "MCA-25",
+      "type": "Tuition",
+      "amount": 65000,
+      "status": "Pending",
+      "dueDate": "2024-09-01"
+    },
+    {
+      "id": "F-CS-101-A",
+      "studentId": "101",
+      "type": "Tuition",
+      "amount": 115000,
+      "status": "Paid",
+      "date": "2024-08-05",
+      "paymentMethod": "UPI"
+    },
+    {
+      "id": "HF-SHR-101",
+      "studentId": "101",
+      "type": "Hostel",
+      "amount": 75000,
       "status": "Pending",
       "dueDate": "2024-10-01"
     },
     {
-      "id": "F-MCA",
-      "studentId": "MCA-25",
+      "id": "F-EE-102",
+      "studentId": "102",
       "type": "Tuition",
-      "amount": 12000,
+      "amount": 95000,
+      "status": "Paid",
+      "date": "2024-08-12",
+      "paymentMethod": "Bank Transfer"
+    },
+    {
+      "id": "TF-RNP-102",
+      "studentId": "102",
+      "type": "Transport",
+      "amount": 28000,
       "status": "Pending",
-      "dueDate": "2024-09-01"
+      "dueDate": "2024-09-15"
+    },
+    {
+      "id": "F-ME-103",
+      "studentId": "103",
+      "type": "Tuition",
+      "amount": 95000,
+      "status": "Pending",
+      "dueDate": "2024-08-01"
+    },
+    {
+      "id": "HF-SHR-103",
+      "studentId": "103",
+      "type": "Hostel",
+      "amount": 75000,
+      "status": "Overdue",
+      "dueDate": "2024-10-01"
+    },
+    {
+      "id": "F-CE-104",
+      "studentId": "104",
+      "type": "Tuition",
+      "amount": 85000,
+      "status": "Pending",
+      "dueDate": "2024-08-01"
+    },
+    {
+      "id": "F-DS-105",
+      "studentId": "105",
+      "type": "Tuition",
+      "amount": 115000,
+      "status": "Overdue",
+      "dueDate": "2024-08-01"
+    },
+    {
+      "id": "TF-GDY-105",
+      "studentId": "105",
+      "type": "Transport",
+      "amount": 38000,
+      "status": "Pending",
+      "dueDate": "2024-09-15"
+    },
+    {
+      "id": "F-AI-106",
+      "studentId": "106",
+      "type": "Tuition",
+      "amount": 115000,
+      "status": "Pending",
+      "dueDate": "2024-08-01"
+    },
+    {
+      "id": "F-BT-108",
+      "studentId": "108",
+      "type": "Tuition",
+      "amount": 70000,
+      "status": "Pending",
+      "dueDate": "2024-08-01"
     }
   ],
   "service_requests": [
@@ -378,15 +470,6 @@
       "priority": "High",
       "status": "Approved",
       "timestamp": "2026-03-05T04:50:12.234Z"
-    },
-    {
-      "id": "REQ-4540",
-      "studentId": "STU-101",
-      "type": "Hostel Leave Request",
-      "remarks": "Need to leave immediatley to home for 3 days",
-      "priority": "High",
-      "status": "Approved",
-      "timestamp": "2026-03-23T16:42:57.306Z"
     }
   ],
   "grievances": [
@@ -452,16 +535,7 @@
   ],
   "circulars": [],
   "leave_requests": [],
-  "transport_absences": [
-    {
-      "id": "ABS-1775191187016",
-      "studentId": "STU-101",
-      "studentName": "MAC ALLISTER",
-      "date": "2026-04-03",
-      "status": "Reported",
-      "timestamp": "2026-04-03T04:39:47.016Z"
-    }
-  ],
+  "transport_absences": [],
   "applications": [],
   "transport_requests": []
 }

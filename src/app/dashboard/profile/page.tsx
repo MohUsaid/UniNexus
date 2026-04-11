@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -45,13 +44,6 @@ export default function ProfilePage() {
   const [user, setUser] = React.useState<any>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [lastSynced, setLastSynced] = React.useState<string>('');
-  const [isSuiteMode, setIsSuiteMode] = React.useState(true);
-  const [isProcessingSuite, setIsProcessingSuite] = React.useState(false);
-  const [capturedImage, setCapturedImage] = React.useState<string | null>(null);
-  const [isCameraOpen, setIsCameraOpen] = React.useState(false);
-  const [hasCameraPermission, setHasCameraPermission] = React.useState<boolean | null>(null);
-  const videoRef = React.useRef<HTMLVideoElement>(null);
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   const [formData, setFormData] = React.useState({
     name: '',
@@ -73,79 +65,12 @@ export default function ProfilePage() {
         location: u.location || 'Vellore, Tamil Nadu'
       });
       setLastSynced(new Date().toLocaleTimeString());
-      
-      const pref = localStorage.getItem(`suite_mode_${u.id}`);
-      if (pref !== null) setIsSuiteMode(pref === 'true');
-      
-      const img = localStorage.getItem(`captured_photo_${u.id}`);
-      if (img) setCapturedImage(img);
     }
   }, []);
-
-  const getCameraPermission = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 400 } });
-      setHasCameraPermission(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch (error) {
-      console.error('Error accessing camera:', error);
-      setHasCameraPermission(false);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to use this feature.',
-      });
-    }
-  };
-
-  const handleCapture = () => {
-    if (videoRef.current && canvasRef.current) {
-      const context = canvasRef.current.getContext('2d');
-      if (context) {
-        context.drawImage(videoRef.current, 0, 0, 400, 400);
-        const imageData = canvasRef.current.toDataURL('image/jpeg');
-        setCapturedImage(imageData);
-        localStorage.setItem(`captured_photo_${user.id}`, imageData);
-        
-        // Stop the stream
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream?.getTracks().forEach(track => track.stop());
-        
-        setIsCameraOpen(false);
-        toast({
-          title: "Identity Captured",
-          description: "New photo node has been mapped to your profile.",
-        });
-      }
-    }
-  };
-
-  const closeCamera = () => {
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-    }
-    setIsCameraOpen(false);
-  };
 
   if (!user) return null;
 
   const isStudent = user.role === 'Student';
-
-  const handleToggleSuite = (checked: boolean) => {
-    setIsProcessingSuite(true);
-    setTimeout(() => {
-      setIsSuiteMode(checked);
-      setIsProcessingSuite(false);
-      localStorage.setItem(`suite_mode_${user.id}`, String(checked));
-      toast({
-        title: checked ? "Professional Node Active" : "Original Node Restored",
-        description: checked ? "AI Suite template has been applied to your institutional identity." : "Profile photo reset to original state.",
-      });
-    }, 1200);
-  };
 
   const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,43 +119,10 @@ export default function ProfilePage() {
            
            <div className="absolute -bottom-16 left-4 md:left-12 flex items-end gap-6 md:gap-10">
               <div className="relative group">
-                <div className="relative">
-                  <Avatar className="h-40 w-36 md:h-52 md:w-48 border-[10px] md:border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden">
-                    <AvatarImage src={capturedImage || `https://picsum.photos/seed/${user.id}/400/400`} className={cn("object-cover", isSuiteMode && "opacity-90")} />
-                    <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
-                    
-                    {isSuiteMode && (
-                      <div className="absolute inset-0 z-20 pointer-events-none flex items-end animate-in fade-in zoom-in-95 duration-500">
-                        <svg viewBox="0 0 400 400" className="w-full h-full text-slate-900 drop-shadow-2xl">
-                          <path d="M50 400 Q 50 320, 100 280 L 300 280 Q 350 320, 350 400 Z" fill="currentColor" />
-                          <path d="M160 280 L 200 320 L 240 280 Z" fill="white" />
-                          <path d="M190 320 L 210 320 L 215 380 L 200 400 L 185 380 Z" fill="#2277CC" />
-                          <path d="M190 315 L 210 315 L 215 335 L 185 335 Z" fill="#1a3a5f" />
-                        </svg>
-                      </div>
-                    )}
-
-                    {isProcessingSuite && (
-                      <div className="absolute inset-0 z-30 bg-primary/20 backdrop-blur-sm flex items-center justify-center">
-                        <Loader2 className="h-10 w-10 animate-spin text-white" />
-                      </div>
-                    )}
-                  </Avatar>
-                  
-                  <div className="absolute -top-4 -right-4 z-30 bg-white p-2 rounded-2xl shadow-xl border-2 border-primary/10">
-                    <div className="bg-primary/5 p-3 rounded-xl flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-                      <span className="text-[8px] font-black uppercase tracking-widest text-primary">AI Enhanced</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div 
-                  className="absolute -bottom-2 -right-2 bg-primary p-3 md:p-4 rounded-2xl shadow-2xl text-white z-40 cursor-pointer hover:scale-110 active:scale-95 transition-transform border-4 border-white"
-                  onClick={() => { setIsCameraOpen(true); getCameraPermission(); }}
-                >
-                  <Camera className="h-5 w-5 md:h-6 md:w-6" />
-                </div>
+                <Avatar className="h-40 w-36 md:h-52 md:w-48 border-[10px] md:border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden">
+                  <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} className="object-cover" />
+                  <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
+                </Avatar>
               </div>
               <div className="pb-20 md:pb-24 space-y-2 md:space-y-3">
                  <div className="flex items-center gap-2 md:gap-4">
@@ -250,25 +142,6 @@ export default function ProfilePage() {
 
         <div className="pt-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-8">
-             <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all border-2 border-primary/5">
-               <CardHeader className="bg-primary/5 border-b border-primary/10 p-8">
-                 <div className="flex items-center justify-between">
-                   <div className="space-y-1">
-                     <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                       <Sparkles className="h-4 w-4 text-primary" /> AI Suite Template
-                     </CardTitle>
-                     <CardDescription className="text-[9px] font-bold uppercase opacity-60">Generate professional node imagery</CardDescription>
-                   </div>
-                   <Switch checked={isSuiteMode} onCheckedChange={handleToggleSuite} disabled={isProcessingSuite} />
-                 </div>
-               </CardHeader>
-               <CardContent className="p-8">
-                 <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight italic">
-                   Enable the Professional Suite Template to automatically process your profile photo for official institutional ID nodes and documents.
-                 </p>
-               </CardContent>
-             </Card>
-
              <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all">
                 <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-5 p-8">
                   <CardTitle className="text-[11px] uppercase font-black tracking-[0.3em] text-primary flex items-center justify-between">
@@ -390,50 +263,6 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
-
-      {/* Camera Capture Dialog */}
-      <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
-        <DialogContent className="sm:max-w-[500px] rounded-[3rem] border-none shadow-2xl p-0 overflow-hidden">
-          <DialogHeader className="p-8 bg-primary text-white">
-            <DialogTitle className="text-2xl font-black uppercase tracking-tight flex items-center gap-3">
-              <Video className="h-6 w-6" /> Identity Capture Node
-            </DialogTitle>
-            <DialogDescription className="text-white/70 font-bold text-xs uppercase">Align your face within the capture node segment.</DialogDescription>
-          </DialogHeader>
-          <div className="p-8 space-y-6 bg-white">
-            <div className="relative aspect-square w-full bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-inner border-4 border-slate-100">
-              <video 
-                ref={videoRef} 
-                autoPlay 
-                muted 
-                playsInline 
-                className="w-full h-full object-cover grayscale brightness-110 contrast-125" 
-              />
-              <div className="absolute inset-0 border-[40px] border-black/40 pointer-events-none">
-                <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-full animate-pulse" />
-              </div>
-              <canvas ref={canvasRef} width="400" height="400" className="hidden" />
-            </div>
-
-            {hasCameraPermission === false && (
-              <Alert variant="destructive" className="rounded-2xl border-2">
-                <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Hardware Access Denied</AlertTitle>
-                <AlertDescription>
-                  Enable camera access in your system preferences to reconcile your identity node.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <div className="flex gap-4">
-              <Button variant="ghost" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest" onClick={closeCamera}>Abort</Button>
-              <Button className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/30" onClick={handleCapture} disabled={hasCameraPermission === false}>
-                <Camera className="mr-2 h-5 w-5" /> Execute Capture
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </DashboardLayout>
   );
 }

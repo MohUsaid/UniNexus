@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from 'react';
@@ -57,8 +56,6 @@ export default function DashboardPage() {
   const [isMounted, setIsMounted] = React.useState(false);
   const [stats, setStats] = React.useState<any>(null);
   const [studentProfile, setStudentProfile] = React.useState<any>(null);
-  const [isSuiteMode, setIsSuiteMode] = React.useState(false);
-  const [capturedImage, setCapturedImage] = React.useState<string | null>(null);
   const router = useRouter();
 
   const fetchStats = async () => {
@@ -96,10 +93,6 @@ export default function DashboardPage() {
         setUser(parsedUser);
         if (parsedUser.role === 'Student') {
           fetchStudentProfile(parsedUser.id);
-          const pref = localStorage.getItem(`suite_mode_${parsedUser.id}`);
-          setIsSuiteMode(pref === 'true');
-          const img = localStorage.getItem(`captured_photo_${parsedUser.id}`);
-          if (img) setCapturedImage(img);
         }
         fetchStats();
       } catch (e) {
@@ -178,19 +171,8 @@ export default function DashboardPage() {
                       <div className="relative inline-block">
                         <div className="relative overflow-hidden rounded-[3rem]">
                           <Avatar className="h-48 w-48 mx-auto border-[10px] border-white shadow-2xl bg-white relative z-10 rounded-[3rem] overflow-hidden">
-                            <AvatarImage src={capturedImage || `https://picsum.photos/seed/${user.id}/400/400`} />
+                            <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
                             <AvatarFallback className="text-6xl font-black">{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
-                            
-                            {isSuiteMode && (
-                              <div className="absolute inset-0 z-20 pointer-events-none flex items-end">
-                                <svg viewBox="0 0 400 400" className="w-full h-full text-slate-900 drop-shadow-2xl">
-                                  <path d="M50 400 Q 50 320, 100 280 L 300 280 Q 350 320, 350 400 Z" fill="currentColor" />
-                                  <path d="M160 280 L 200 320 L 240 280 Z" fill="white" />
-                                  <path d="M190 320 L 210 320 L 215 380 L 200 400 L 185 380 Z" fill="#2277CC" />
-                                  <path d="M190 315 L 210 315 L 215 335 L 185 335 Z" fill="#1a3a5f" />
-                                </svg>
-                              </div>
-                            )}
                           </Avatar>
                         </div>
                         <div className="absolute inset-0 bg-primary/20 rounded-[3rem] blur-3xl" />
@@ -214,7 +196,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {user.role === 'Student' && <StudentDashboard user={user} studentProfile={studentProfile} capturedImage={capturedImage} />}
+        {user.role === 'Student' && <StudentDashboard user={user} studentProfile={studentProfile} />}
         {(user.role === 'Office Staff') && <StaffDashboard stats={stats} />}
         {user.role === 'Hostel Admin' && <HostelAdminDashboard stats={stats} />}
         {user.role === 'Transport Admin' && <TransportAdminDashboard stats={stats} />}
@@ -226,7 +208,7 @@ export default function DashboardPage() {
   );
 }
 
-function StudentDashboard({ user, studentProfile, capturedImage }: { user: User, studentProfile: any, capturedImage: string | null }) {
+function StudentDashboard({ user, studentProfile }: { user: User, studentProfile: any }) {
   const [requests, setRequests] = React.useState<any[]>([]);
   const { toast } = useToast();
   const [isAnalyzing, setIsAnalyzing] = React.useState(false);

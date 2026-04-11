@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -22,17 +23,22 @@ import {
   RefreshCcw, 
   Activity,
   Clock,
-  AlertCircle
+  AlertCircle,
+  Sparkles,
+  Check
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { Switch } from '@/components/ui/switch';
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<any>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [lastSynced, setLastSynced] = React.useState<string>('');
+  const [isSuiteMode, setIsSuiteMode] = React.useState(true);
+  const [isProcessingSuite, setIsProcessingSuite] = React.useState(false);
   const [formData, setFormData] = React.useState({
     name: '',
     email: '',
@@ -53,12 +59,28 @@ export default function ProfilePage() {
         location: u.location || 'Vellore, Tamil Nadu'
       });
       setLastSynced(new Date().toLocaleTimeString());
+      // Check if suite mode was previously enabled in local pref (optional for MVP)
+      const pref = localStorage.getItem(`suite_mode_${u.id}`);
+      if (pref !== null) setIsSuiteMode(pref === 'true');
     }
   }, []);
 
   if (!user) return null;
 
   const isStudent = user.role === 'Student';
+
+  const handleToggleSuite = (checked: boolean) => {
+    setIsProcessingSuite(true);
+    setTimeout(() => {
+      setIsSuiteMode(checked);
+      setIsProcessingSuite(false);
+      localStorage.setItem(`suite_mode_${user.id}`, String(checked));
+      toast({
+        title: checked ? "Professional Node Active" : "Original Node Restored",
+        description: checked ? "AI Suite template has been applied to your institutional identity." : "Profile photo reset to original state.",
+      });
+    }, 1200);
+  };
 
   const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,19 +98,6 @@ export default function ProfilePage() {
           email: formData.email
         })
       });
-
-      if (user.role === 'Student') {
-        await fetch('/api/data/students', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: user.id,
-            name: formData.name,
-            email: formData.email,
-            contact: formData.contact
-          })
-        });
-      }
 
       if (userUpdate.ok) {
         const updatedUser = { ...user, name: formData.name, email: formData.email };
@@ -120,12 +129,46 @@ export default function ProfilePage() {
            
            <div className="absolute -bottom-16 left-12 flex items-end gap-10">
               <div className="relative group">
-                <Avatar className="h-52 w-48 border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[3.5rem]">
-                  <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
-                  <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
-                </Avatar>
+                <div className="relative">
+                  <Avatar className="h-52 w-48 border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[3.5rem] overflow-hidden">
+                    <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} className={cn("object-cover", isSuiteMode && "opacity-90")} />
+                    <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
+                    
+                    {/* Professional Suite Overlay Template */}
+                    {isSuiteMode && (
+                      <div className="absolute inset-0 z-20 pointer-events-none flex items-end animate-in fade-in zoom-in-95 duration-500">
+                        <svg viewBox="0 0 400 400" className="w-full h-full text-slate-900 drop-shadow-2xl">
+                          {/* Shoulders of the suit */}
+                          <path d="M50 400 Q 50 320, 100 280 L 300 280 Q 350 320, 350 400 Z" fill="currentColor" />
+                          {/* Shirt collar */}
+                          <path d="M160 280 L 200 320 L 240 280 Z" fill="white" />
+                          {/* Tie */}
+                          <path d="M190 320 L 210 320 L 215 380 L 200 400 L 185 380 Z" fill="#2277CC" />
+                          {/* Tie knot */}
+                          <path d="M190 315 L 210 315 L 215 335 L 185 335 Z" fill="#1a3a5f" />
+                        </svg>
+                      </div>
+                    )}
+
+                    {isProcessingSuite && (
+                      <div className="absolute inset-0 z-30 bg-primary/20 backdrop-blur-sm flex items-center justify-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-white" />
+                      </div>
+                    )}
+                  </Avatar>
+                  
+                  {isStudent && (
+                    <div className="absolute -top-4 -right-4 z-30 bg-white p-2 rounded-2xl shadow-xl border-2 border-primary/10">
+                      <div className="bg-primary/5 p-3 rounded-xl flex items-center gap-2">
+                        <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                        <span className="text-[8px] font-black uppercase tracking-widest text-primary">AI Enhanced</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {!isStudent && (
-                  <div className="absolute -bottom-2 -right-2 bg-primary p-4 rounded-2xl shadow-2xl text-white z-20 cursor-pointer hover:scale-110 active:scale-95 transition-transform border-4 border-white">
+                  <div className="absolute -bottom-2 -right-2 bg-primary p-4 rounded-2xl shadow-2xl text-white z-40 cursor-pointer hover:scale-110 active:scale-95 transition-transform border-4 border-white">
                     <Camera className="h-6 w-6" />
                   </div>
                 )}
@@ -148,6 +191,27 @@ export default function ProfilePage() {
 
         <div className="pt-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-8">
+             {isStudent && (
+               <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all border-2 border-primary/5">
+                 <CardHeader className="bg-primary/5 border-b border-primary/10 p-8">
+                   <div className="flex items-center justify-between">
+                     <div className="space-y-1">
+                       <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                         <Sparkles className="h-4 w-4 text-primary" /> AI Suite Template
+                       </CardTitle>
+                       <CardDescription className="text-[9px] font-bold uppercase opacity-60">Generate professional node imagery</CardDescription>
+                     </div>
+                     <Switch checked={isSuiteMode} onCheckedChange={handleToggleSuite} disabled={isProcessingSuite} />
+                   </div>
+                 </CardHeader>
+                 <CardContent className="p-8">
+                   <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight italic">
+                     Enable the Professional Suite Template to automatically process your profile photo for official institutional ID nodes and documents.
+                   </p>
+                 </CardContent>
+               </Card>
+             )}
+
              <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all">
                 <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-5 p-8">
                   <CardTitle className="text-[11px] uppercase font-black tracking-[0.3em] text-primary flex items-center justify-between">

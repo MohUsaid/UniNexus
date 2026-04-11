@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from 'react';
@@ -60,6 +61,7 @@ export default function DashboardPage() {
   const [isMounted, setIsMounted] = React.useState(false);
   const [stats, setStats] = React.useState<any>(null);
   const [studentProfile, setStudentProfile] = React.useState<any>(null);
+  const [isSuiteMode, setIsSuiteMode] = React.useState(false);
   const router = useRouter();
 
   const fetchStats = async () => {
@@ -97,6 +99,9 @@ export default function DashboardPage() {
         setUser(parsedUser);
         if (parsedUser.role === 'Student') {
           fetchStudentProfile(parsedUser.id);
+          // Check suite preference
+          const pref = localStorage.getItem(`suite_mode_${parsedUser.id}`);
+          setIsSuiteMode(pref === 'true');
         }
         fetchStats();
       } catch (e) {
@@ -174,10 +179,24 @@ export default function DashboardPage() {
                     </div>
                     <div className="p-12 text-center space-y-8">
                       <div className="relative inline-block">
-                        <Avatar className="h-48 w-48 mx-auto border-[10px] border-white shadow-2xl bg-white relative z-10 rounded-[3rem]">
-                          <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
-                          <AvatarFallback className="text-6xl font-black">{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
-                        </Avatar>
+                        <div className="relative overflow-hidden rounded-[3rem]">
+                          <Avatar className="h-48 w-48 mx-auto border-[10px] border-white shadow-2xl bg-white relative z-10 rounded-[3rem] overflow-hidden">
+                            <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} />
+                            <AvatarFallback className="text-6xl font-black">{user.name ? user.name.charAt(0) : 'S'}</AvatarFallback>
+                            
+                            {/* Professional Suite Overlay Template */}
+                            {isSuiteMode && (
+                              <div className="absolute inset-0 z-20 pointer-events-none flex items-end">
+                                <svg viewBox="0 0 400 400" className="w-full h-full text-slate-900 drop-shadow-2xl">
+                                  <path d="M50 400 Q 50 320, 100 280 L 300 280 Q 350 320, 350 400 Z" fill="currentColor" />
+                                  <path d="M160 280 L 200 320 L 240 280 Z" fill="white" />
+                                  <path d="M190 320 L 210 320 L 215 380 L 200 400 L 185 380 Z" fill="#2277CC" />
+                                  <path d="M190 315 L 210 315 L 215 335 L 185 335 Z" fill="#1a3a5f" />
+                                </svg>
+                              </div>
+                            )}
+                          </Avatar>
+                        </div>
                         <div className="absolute inset-0 bg-primary/20 rounded-[3rem] blur-3xl" />
                       </div>
                       <div className="space-y-2">

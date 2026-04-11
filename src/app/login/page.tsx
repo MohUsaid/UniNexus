@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { GraduationCap, ShieldCheck, User as UserIcon, ArrowRight, Loader2, Briefcase, Home, Bus } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User as UserIcon, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
@@ -16,12 +16,12 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleLogin = async (e?: React.FormEvent, customUser?: string) => {
-    if (e) e.preventDefault();
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setIsLoading(true);
 
-    const loginId = customUser || institutionalId.trim();
-    const loginPassword = customUser ? 'pass123' : password;
+    const loginId = institutionalId.trim();
+    const loginPassword = password;
 
     try {
       const response = await fetch('/api/auth/login', {
@@ -124,70 +124,6 @@ export default function LoginPage() {
 
                 <Button type="submit" className="w-full h-12 font-black uppercase tracking-widest rounded-2xl shadow-xl shadow-primary/20 bg-primary hover:scale-[1.02] active:scale-95 transition-all" disabled={isLoading}>
                   {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Authorizing...</> : "Sign In"}
-                </Button>
-              </div>
-
-              <div className="space-y-4 pt-4">
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-                  <div className="relative flex justify-center text-[10px] uppercase"><span className="bg-white px-3 text-muted-foreground font-bold">Fast-Track Access</span></div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'mac_allister')}
-                    disabled={isLoading}
-                  >
-                    <ArrowRight className="mr-1.5 h-2 w-2 text-primary group-hover:translate-x-1 transition-transform" />
-                    <span className="font-bold">Student Node</span>
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'offadmin')}
-                    disabled={isLoading}
-                  >
-                    <Briefcase className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-bold">Office Node</span>
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'hostadmin')}
-                    disabled={isLoading}
-                  >
-                    <Home className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-bold">Hostel Node</span>
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm" 
-                    className="text-[9px] h-10 rounded-xl flex items-center justify-start px-3 bg-slate-50 hover:bg-slate-100 border-slate-100 transition-all group"
-                    onClick={() => handleLogin(undefined, 'tranadmin')}
-                    disabled={isLoading}
-                  >
-                    <Bus className="mr-1.5 h-3 w-3 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="font-bold">Transport Node</span>
-                  </Button>
-                </div>
-                <Button 
-                  type="button" 
-                  variant="ghost" 
-                  size="sm" 
-                  className="w-full text-[9px] font-black uppercase tracking-widest h-9 text-muted-foreground hover:text-primary transition-colors"
-                  onClick={() => handleLogin(undefined, 'superadmin')}
-                  disabled={isLoading}
-                >
-                  <ShieldCheck className="mr-2 h-3 w-3" /> Root System Access
                 </Button>
               </div>
             </CardContent>

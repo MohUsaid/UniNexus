@@ -13,18 +13,17 @@ import {
   Mail, 
   Phone, 
   MapPin, 
-  GraduationCap, 
   Loader2, 
   Camera, 
   ShieldCheck, 
   BadgeCheck, 
   IdCard, 
-  Calendar, 
   RefreshCcw, 
   Activity,
   Clock,
   AlertCircle,
   Sparkles,
+  Video,
   Check
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -32,6 +31,15 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 
 export default function ProfilePage() {
   const [user, setUser] = React.useState<any>(null);
@@ -39,6 +47,12 @@ export default function ProfilePage() {
   const [lastSynced, setLastSynced] = React.useState<string>('');
   const [isSuiteMode, setIsSuiteMode] = React.useState(true);
   const [isProcessingSuite, setIsProcessingSuite] = React.useState(false);
+  const [capturedImage, setCapturedImage] = React.useState<string | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = React.useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = React.useState<boolean | null>(null);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+
   const [formData, setFormData] = React.useState({
     name: '',
     email: '',
@@ -59,11 +73,62 @@ export default function ProfilePage() {
         location: u.location || 'Vellore, Tamil Nadu'
       });
       setLastSynced(new Date().toLocaleTimeString());
-      // Check if suite mode was previously enabled in local pref (optional for MVP)
+      
       const pref = localStorage.getItem(`suite_mode_${u.id}`);
       if (pref !== null) setIsSuiteMode(pref === 'true');
+      
+      const img = localStorage.getItem(`captured_photo_${u.id}`);
+      if (img) setCapturedImage(img);
     }
   }, []);
+
+  const getCameraPermission = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 400 } });
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings to use this feature.',
+      });
+    }
+  };
+
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+      const context = canvasRef.current.getContext('2d');
+      if (context) {
+        context.drawImage(videoRef.current, 0, 0, 400, 400);
+        const imageData = canvasRef.current.toDataURL('image/jpeg');
+        setCapturedImage(imageData);
+        localStorage.setItem(`captured_photo_${user.id}`, imageData);
+        
+        // Stop the stream
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream?.getTracks().forEach(track => track.stop());
+        
+        setIsCameraOpen(false);
+        toast({
+          title: "Identity Captured",
+          description: "New photo node has been mapped to your profile.",
+        });
+      }
+    }
+  };
+
+  const closeCamera = () => {
+    if (videoRef.current?.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+    }
+    setIsCameraOpen(false);
+  };
 
   if (!user) return null;
 
@@ -127,24 +192,19 @@ export default function ProfilePage() {
         <div className="relative h-72 w-full rounded-[3rem] bg-gradient-to-r from-[#1a3a5f] via-[#2277CC] to-[#1a3a5f] overflow-hidden shadow-[0_30px_60px_-12px_rgba(0,0,0,0.25)]">
            <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
            
-           <div className="absolute -bottom-16 left-12 flex items-end gap-10">
+           <div className="absolute -bottom-16 left-4 md:left-12 flex items-end gap-6 md:gap-10">
               <div className="relative group">
                 <div className="relative">
-                  <Avatar className="h-52 w-48 border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[3.5rem] overflow-hidden">
-                    <AvatarImage src={`https://picsum.photos/seed/${user.id}/400/400`} className={cn("object-cover", isSuiteMode && "opacity-90")} />
+                  <Avatar className="h-40 w-36 md:h-52 md:w-48 border-[10px] md:border-[14px] border-white shadow-2xl bg-white relative z-10 rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden">
+                    <AvatarImage src={capturedImage || `https://picsum.photos/seed/${user.id}/400/400`} className={cn("object-cover", isSuiteMode && "opacity-90")} />
                     <AvatarFallback className="text-6xl font-black bg-slate-50 text-primary">{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
                     
-                    {/* Professional Suite Overlay Template */}
                     {isSuiteMode && (
                       <div className="absolute inset-0 z-20 pointer-events-none flex items-end animate-in fade-in zoom-in-95 duration-500">
                         <svg viewBox="0 0 400 400" className="w-full h-full text-slate-900 drop-shadow-2xl">
-                          {/* Shoulders of the suit */}
                           <path d="M50 400 Q 50 320, 100 280 L 300 280 Q 350 320, 350 400 Z" fill="currentColor" />
-                          {/* Shirt collar */}
                           <path d="M160 280 L 200 320 L 240 280 Z" fill="white" />
-                          {/* Tie */}
                           <path d="M190 320 L 210 320 L 215 380 L 200 400 L 185 380 Z" fill="#2277CC" />
-                          {/* Tie knot */}
                           <path d="M190 315 L 210 315 L 215 335 L 185 335 Z" fill="#1a3a5f" />
                         </svg>
                       </div>
@@ -157,33 +217,32 @@ export default function ProfilePage() {
                     )}
                   </Avatar>
                   
-                  {isStudent && (
-                    <div className="absolute -top-4 -right-4 z-30 bg-white p-2 rounded-2xl shadow-xl border-2 border-primary/10">
-                      <div className="bg-primary/5 p-3 rounded-xl flex items-center gap-2">
-                        <Sparkles className="h-4 w-4 text-primary animate-pulse" />
-                        <span className="text-[8px] font-black uppercase tracking-widest text-primary">AI Enhanced</span>
-                      </div>
+                  <div className="absolute -top-4 -right-4 z-30 bg-white p-2 rounded-2xl shadow-xl border-2 border-primary/10">
+                    <div className="bg-primary/5 p-3 rounded-xl flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                      <span className="text-[8px] font-black uppercase tracking-widest text-primary">AI Enhanced</span>
                     </div>
-                  )}
+                  </div>
                 </div>
 
-                {!isStudent && (
-                  <div className="absolute -bottom-2 -right-2 bg-primary p-4 rounded-2xl shadow-2xl text-white z-40 cursor-pointer hover:scale-110 active:scale-95 transition-transform border-4 border-white">
-                    <Camera className="h-6 w-6" />
-                  </div>
-                )}
+                <div 
+                  className="absolute -bottom-2 -right-2 bg-primary p-3 md:p-4 rounded-2xl shadow-2xl text-white z-40 cursor-pointer hover:scale-110 active:scale-95 transition-transform border-4 border-white"
+                  onClick={() => { setIsCameraOpen(true); getCameraPermission(); }}
+                >
+                  <Camera className="h-5 w-5 md:h-6 md:w-6" />
+                </div>
               </div>
-              <div className="pb-24 space-y-3">
-                 <div className="flex items-center gap-4">
-                    <h1 className="text-6xl font-black text-white drop-shadow-2xl font-headline tracking-tighter uppercase">{user.name}</h1>
-                    <BadgeCheck className="h-10 w-10 text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.5)] animate-pulse" />
+              <div className="pb-20 md:pb-24 space-y-2 md:space-y-3">
+                 <div className="flex items-center gap-2 md:gap-4">
+                    <h1 className="text-3xl md:text-6xl font-black text-white drop-shadow-2xl font-headline tracking-tighter uppercase">{user.name}</h1>
+                    <BadgeCheck className="h-6 w-6 md:h-10 md:w-10 text-green-400 drop-shadow-[0_0_15px_rgba(74,222,128,0.5)] animate-pulse" />
                  </div>
-                 <div className="flex items-center gap-4">
-                    <Badge className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-2xl text-[10px] uppercase font-black tracking-[0.3em] px-6 py-2.5 rounded-xl border-2">
+                 <div className="flex items-center gap-2 md:gap-4">
+                    <Badge className="bg-white/10 hover:bg-white/20 text-white border-white/20 backdrop-blur-2xl text-[8px] md:text-[10px] uppercase font-black tracking-[0.3em] px-4 md:px-6 py-1.5 md:py-2.5 rounded-xl border-2">
                       {user.role} ACCESS NODE
                     </Badge>
                     <div className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_15px_#4ade80] animate-ping" />
-                    <span className="text-[10px] font-black text-white/70 uppercase tracking-widest">Institutional Verified</span>
+                    <span className="text-[8px] md:text-[10px] font-black text-white/70 uppercase tracking-widest hidden sm:inline">Institutional Verified</span>
                  </div>
               </div>
            </div>
@@ -191,26 +250,24 @@ export default function ProfilePage() {
 
         <div className="pt-20 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-8">
-             {isStudent && (
-               <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all border-2 border-primary/5">
-                 <CardHeader className="bg-primary/5 border-b border-primary/10 p-8">
-                   <div className="flex items-center justify-between">
-                     <div className="space-y-1">
-                       <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                         <Sparkles className="h-4 w-4 text-primary" /> AI Suite Template
-                       </CardTitle>
-                       <CardDescription className="text-[9px] font-bold uppercase opacity-60">Generate professional node imagery</CardDescription>
-                     </div>
-                     <Switch checked={isSuiteMode} onCheckedChange={handleToggleSuite} disabled={isProcessingSuite} />
+             <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all border-2 border-primary/5">
+               <CardHeader className="bg-primary/5 border-b border-primary/10 p-8">
+                 <div className="flex items-center justify-between">
+                   <div className="space-y-1">
+                     <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                       <Sparkles className="h-4 w-4 text-primary" /> AI Suite Template
+                     </CardTitle>
+                     <CardDescription className="text-[9px] font-bold uppercase opacity-60">Generate professional node imagery</CardDescription>
                    </div>
-                 </CardHeader>
-                 <CardContent className="p-8">
-                   <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight italic">
-                     Enable the Professional Suite Template to automatically process your profile photo for official institutional ID nodes and documents.
-                   </p>
-                 </CardContent>
-               </Card>
-             )}
+                   <Switch checked={isSuiteMode} onCheckedChange={handleToggleSuite} disabled={isProcessingSuite} />
+                 </div>
+               </CardHeader>
+               <CardContent className="p-8">
+                 <p className="text-[10px] font-bold text-muted-foreground leading-relaxed uppercase tracking-tight italic">
+                   Enable the Professional Suite Template to automatically process your profile photo for official institutional ID nodes and documents.
+                 </p>
+               </CardContent>
+             </Card>
 
              <Card className="border-none shadow-2xl bg-white rounded-[2.5rem] overflow-hidden group hover:shadow-primary/10 transition-all">
                 <CardHeader className="bg-slate-50/80 border-b border-slate-100 pb-5 p-8">
@@ -333,6 +390,50 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
+
+      {/* Camera Capture Dialog */}
+      <Dialog open={isCameraOpen} onOpenChange={setIsCameraOpen}>
+        <DialogContent className="sm:max-w-[500px] rounded-[3rem] border-none shadow-2xl p-0 overflow-hidden">
+          <DialogHeader className="p-8 bg-primary text-white">
+            <DialogTitle className="text-2xl font-black uppercase tracking-tight flex items-center gap-3">
+              <Video className="h-6 w-6" /> Identity Capture Node
+            </DialogTitle>
+            <DialogDescription className="text-white/70 font-bold text-xs uppercase">Align your face within the capture node segment.</DialogDescription>
+          </DialogHeader>
+          <div className="p-8 space-y-6 bg-white">
+            <div className="relative aspect-square w-full bg-slate-900 rounded-[2.5rem] overflow-hidden shadow-inner border-4 border-slate-100">
+              <video 
+                ref={videoRef} 
+                autoPlay 
+                muted 
+                playsInline 
+                className="w-full h-full object-cover grayscale brightness-110 contrast-125" 
+              />
+              <div className="absolute inset-0 border-[40px] border-black/40 pointer-events-none">
+                <div className="w-full h-full border-2 border-primary/50 border-dashed rounded-full animate-pulse" />
+              </div>
+              <canvas ref={canvasRef} width="400" height="400" className="hidden" />
+            </div>
+
+            {hasCameraPermission === false && (
+              <Alert variant="destructive" className="rounded-2xl border-2">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Hardware Access Denied</AlertTitle>
+                <AlertDescription>
+                  Enable camera access in your system preferences to reconcile your identity node.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex gap-4">
+              <Button variant="ghost" className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest" onClick={closeCamera}>Abort</Button>
+              <Button className="flex-1 h-14 rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-primary/30" onClick={handleCapture} disabled={hasCameraPermission === false}>
+                <Camera className="mr-2 h-5 w-5" /> Execute Capture
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
